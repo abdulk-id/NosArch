@@ -32,7 +32,7 @@
     // Appearance
     "theme": {
         "mode": "system",
-        "light": "Ayu Light",
+        "light": "One Light",
         "dark": "One Dark",
     },
     "icon_theme": {
@@ -155,23 +155,11 @@
     // AI
     "disable_ai": false,
     "agent": {
-        "dock": "right",
-        "sidebar_side": "right",
-        "default_profile": "ask",
-        "default_model": {
-            "effort": "low",
-            "provider": "zed.dev",
-            "model": "claude-opus-5",
-            "enable_thinking": true,
+        "threads_sidebar": {
+            "position": "right",
         },
-        "favorite_models": [
-            {
-                "provider": "zed.dev",
-                "model": "claude-opus-5",
-                "enable_thinking": true,
-                "effort": "low",
-            },
-        ],
+        "dock": "right",
+        "default_profile": "ask",
         "model_parameters": [],
         "play_sound_when_agent_done": "always",
         "single_file_review": true,

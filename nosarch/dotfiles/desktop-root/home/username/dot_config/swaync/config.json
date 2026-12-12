@@ -20,7 +20,7 @@
     "timeout": 5,
     "timeout-low": 5,
     "timeout-critical": 0,
-    "notification-window-width": 500,
+    "notification-window-width": 340,
     "notification-window-height": -1,
     "notification-window-preferred-output": "",
     "keyboard-shortcuts": true,

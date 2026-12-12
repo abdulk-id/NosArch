@@ -2,9 +2,5 @@
 
 [[entries]]
 default = true
-name = "Google"
+name = "Search Google"
 url = "https://www.google.com/search?udm=14&q=%TERM%"
-
-[[entries]]
-name = "Arch Wiki"
-url = "https://wiki.archlinux.org/index.php?search=%TERM%"

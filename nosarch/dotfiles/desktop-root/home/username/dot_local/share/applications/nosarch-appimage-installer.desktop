@@ -9,6 +9,6 @@ Comment=Install an AppImage application
 Exec=/usr/local/bin/nosarch/nosarch-package install appimage --confirm %F
 Icon=system-software-install
 Terminal=false
-NoDisplay=false
+NoDisplay=true
 MimeType=application/x-appimage;application/x-iso9660-appimage;
 Categories=System;PackageManager;

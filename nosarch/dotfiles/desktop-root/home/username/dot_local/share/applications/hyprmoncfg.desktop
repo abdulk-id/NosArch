@@ -1,0 +1,13 @@
+# Managed by NosArch
+# Overrides the hyprmoncfg-provided /usr/share/applications entry so launchers don't show it.
+
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=hyprmoncfg
+GenericName=Monitor Profile Manager
+Comment=Configure Hyprland monitor layouts from a terminal UI
+Exec=xdg-terminal-exec --app-id=TUI.float -e hyprmoncfg
+Icon=hyprmoncfg
+Terminal=false
+NoDisplay=true

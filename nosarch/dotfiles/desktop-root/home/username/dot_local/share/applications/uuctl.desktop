@@ -1,0 +1,13 @@
+# Managed by NosArch
+# Overrides the uwsm-provided /usr/share/applications entry so launchers don't show it.
+
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=uuctl
+GenericName=User unit manager
+Comment=Select and perform actions on user systemd units
+Exec=uuctl
+Icon=applications-system
+Terminal=false
+NoDisplay=true

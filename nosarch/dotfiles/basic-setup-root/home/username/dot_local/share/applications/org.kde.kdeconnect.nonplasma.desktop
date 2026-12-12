@@ -1,0 +1,11 @@
+# Managed by NosArch
+# Overrides the kdeconnect-provided /usr/share/applications entry so launchers don't show it.
+
+[Desktop Entry]
+Type=Application
+Name=KDE Connect Indicator
+Comment=Display information about your devices
+Exec=kdeconnect-indicator
+Icon=kdeconnect
+Terminal=false
+NoDisplay=true

@@ -21,9 +21,18 @@ class BasicSetupModule(nosarch.engine.Module):
 
     @override
     def files(self) -> dict[str, File]:
-        return self._userhome_dotfiles.files(
-            "/.config/obsidian/user-flags.conf", "/.local/share/applications/dua-cli.desktop"
+        files: dict[str, File] = {}
+
+        files.update(
+            self._userhome_dotfiles.files(
+                "/.config/obsidian/user-flags.conf", "/.local/share/applications/dua-cli.desktop"
+            )
         )
+
+        # Hiding unneeded desktop entries
+        files.update(self._userhome_dotfiles.files("/.local/share/applications/org.kde.kdeconnect.nonplasma.desktop"))
+
+        return files
 
     @pacman.packages
     def pkgs(self) -> set[str]:

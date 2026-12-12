@@ -156,9 +156,9 @@ class DesktopModule(nosarch.engine.Module):
         )
 
         # ~/.local/ files
-        files.update(self._userhome_dotfiles.files("/.local/share/applications/nosarch-appimage-installer.desktop"))
         files.update(
             self._userhome_dotfiles.files(
+                "/.local/share/applications/nosarch-appimage-installer.desktop",
                 "/.local/share/nautilus-python/extensions/localsend-share.py",
                 "/.local/share/nautilus-python/extensions/open-in-terminal.py",
             )
@@ -169,6 +169,20 @@ class DesktopModule(nosarch.engine.Module):
                     content=nosarch.utils.dotfile.mimeapps_list.get_mimeapps_content(), owner=f"{self._username}"
                 )
             }
+        )
+
+        # Hiding unneeded desktop entries
+        files.update(
+            self._userhome_dotfiles.files(
+                "/.local/share/applications/fcitx5-configtool.desktop",
+                "/.local/share/applications/hyprmoncfg.desktop",
+                "/.local/share/applications/qv4l2.desktop",
+                "/.local/share/applications/qvidcap.desktop",
+                "/.local/share/applications/uuctl.desktop",
+                "/.local/share/applications/wiremix.desktop",
+                "/.local/share/applications/xgps.desktop",
+                "/.local/share/applications/xgpsspeed.desktop",
+            )
         )
 
         # /usr files

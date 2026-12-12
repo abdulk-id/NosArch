@@ -1,0 +1,12 @@
+# Managed by NosArch
+# Overrides the gpsd-provided /usr/share/applications entry (pulled in by waybar) so launchers don't show it.
+
+[Desktop Entry]
+Type=Application
+Name=xgps
+GenericName=GPS information
+Comment=Display GPS information from a gpsd daemon
+Exec=xgps
+Icon=/usr/share/gpsd/icons/gpsd-logo.png
+Terminal=false
+NoDisplay=true

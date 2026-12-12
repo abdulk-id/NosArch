@@ -1,0 +1,11 @@
+# Managed by NosArch
+# Overrides the wiremix-provided /usr/share/applications entry so launchers don't show it.
+
+[Desktop Entry]
+Type=Application
+Name=Wiremix
+GenericName=Audio Mixer
+Comment=Configure audio device settings
+Exec=wiremix
+Terminal=true
+NoDisplay=true

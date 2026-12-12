@@ -1,0 +1,11 @@
+# Managed by NosArch
+# Overrides the fcitx5-provided /usr/share/applications entry so launchers don't show it.
+
+[Desktop Entry]
+Type=Application
+Name=Fcitx 5 Configuration
+GenericName=Input Method Configuration
+Comment=Change Fcitx 5 Configuration
+Exec=/usr/bin/fcitx5-configtool
+Icon=fcitx
+NoDisplay=true

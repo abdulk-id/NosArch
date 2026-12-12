@@ -61,6 +61,13 @@ class DevSetupModule(nosarch.engine.Module):
             )
         )
 
+        # Hiding unneeded desktop entries
+        files.update(
+            self._userhome_dotfiles.files(
+                "/.local/share/applications/cmake-gui.desktop", "/.local/share/applications/lstopo.desktop"
+            )
+        )
+
         ## ~/.config files
         files.update(
             self._userhome_dotfiles.files(

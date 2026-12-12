@@ -1,0 +1,11 @@
+# Managed by NosArch
+# Overrides the v4l-utils-provided /usr/share/applications entry (pulled in by ffmpeg) so launchers don't show it.
+
+[Desktop Entry]
+Type=Application
+Name=Qt V4L2 test Utility
+Comment=Allow testing Video4Linux devices
+Exec=qv4l2
+Icon=qv4l2
+Terminal=false
+NoDisplay=true

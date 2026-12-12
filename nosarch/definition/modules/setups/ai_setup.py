@@ -59,6 +59,10 @@ class AISetupModule(nosarch.engine.Module):
         if "gemini-cli" in self._agents:
             pkgs.add("gemini-cli")
 
+        # Apps
+        if "opencode-desktop" in self._apps:
+            pkgs.add("opencode-desktop")
+
         return pkgs
 
     @aur.packages
@@ -126,9 +130,6 @@ class AISetupModule(nosarch.engine.Module):
         if "devin-desktop" in self._apps:
             custom_pkgs.add("devin-desktop-nosarch")
 
-        if "opencode-desktop" in self._apps:
-            custom_pkgs.add("opencode-desktop-nosarch")
-
         if "github-copilot-app" in self._apps:
             custom_pkgs.add("github-copilot-app-nosarch")
 
@@ -168,7 +169,7 @@ class AISetupModule(nosarch.engine.Module):
 # - cursor-desktop -> aur.custom_packages
 # - devin-desktop -> aur.packages
 # - github-copilot-app -> aur.custom_packages
-# - opencode-desktop -> aur.custom_packages
+# - opencode-desktop -> pacman.packages
 #
 # Control planes:
 # - openchamber -> aur.custom_packages

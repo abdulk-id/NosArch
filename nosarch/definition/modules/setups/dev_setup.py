@@ -58,7 +58,6 @@ class DevSetupModule(nosarch.engine.Module):
                 "/Codespace/Language-Tooling/.npmrc",
                 "/Codespace/Language-Tooling/.trackerignore",
                 "/Codespace/Tries/.trackerignore",
-                "/.ideavimrc",
             )
         )
 

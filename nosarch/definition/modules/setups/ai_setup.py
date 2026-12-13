@@ -93,11 +93,8 @@ class AISetupModule(nosarch.engine.Module):
         if "copilot-cli" in self._agents:
             custom_pkgs.add("github-copilot-cli-nosarch")
 
-        if "cursor-cli" in self._agents:
-            custom_pkgs.add("cursor-cli-nosarch")
-
-        if "grok-build" in self._agents:
-            custom_pkgs.add("grok-build-nosarch")
+        if "grok-build-cli" in self._agents:
+            custom_pkgs.add("grok-build-cli-nosarch")
 
         if "devin-cli" in self._agents:
             custom_pkgs.add("devin-cli-nosarch")
@@ -124,8 +121,8 @@ class AISetupModule(nosarch.engine.Module):
         if "claude-desktop" in self._apps:
             custom_pkgs.add("claude-desktop-nosarch")
 
-        if "cursor-desktop" in self._apps:
-            custom_pkgs.add("cursor-desktop-nosarch")
+        if "grok-build" in self._apps:
+            custom_pkgs.add("grok-build-nosarch")
 
         if "devin-desktop" in self._apps:
             custom_pkgs.add("devin-desktop-nosarch")
@@ -153,10 +150,9 @@ class AISetupModule(nosarch.engine.Module):
 # - codex -> pacman.packages
 # - copilot-cli -> homebrew.formulae
 # - crush -> aur.custom_packages
-# - cursor-cli -> aur.custom_packages
 # - devin-cli -> aur.custom_packages
 # - gemini-cli -> pacman.packages
-# - grok-build -> aur.custom_packages
+# - grok-build-cli -> aur.custom_packages
 # - kilocode -> aur.packages
 # - muse-code -> aur.custom_packages
 # - omp -> aur.custom_packages
@@ -166,7 +162,7 @@ class AISetupModule(nosarch.engine.Module):
 # Apps:
 # - chatgpt-desktop -> aur.packages
 # - claude-desktop -> aur.packages
-# - cursor-desktop -> aur.custom_packages
+# - grok-build-desktop -> aur.custom_packages
 # - devin-desktop -> aur.packages
 # - github-copilot-app -> aur.custom_packages
 # - opencode-desktop -> pacman.packages

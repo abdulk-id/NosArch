@@ -334,3 +334,8 @@ def test_directories_the_engine_creates_are_open_to_read_under_a_strict_umask(bo
     assert box.mode("deep") == 0o755
     assert box.mode("deep/er") == 0o755
     assert stat.S_IMODE(os.stat(os.path.dirname(nosarch.engine.state.STATE_FILE)).st_mode) == 0o755
+
+
+def test_two_modules_with_one_name_are_an_error(box: harness.Box) -> None:
+    with pytest.raises(ValueError, match="Two modules are named 'm'"):
+        box.apply(box.rec("m", units={"a.service"}), box.rec("m", units={"b.service"}))

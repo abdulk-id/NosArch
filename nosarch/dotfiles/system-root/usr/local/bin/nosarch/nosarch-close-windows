@@ -56,8 +56,7 @@ close_windows() {
     done
 
     # Leave a usable workspace behind; the launcher may have been on another one.
-    hyprctl dispatch 'o.workspaces.focus(1)' >/dev/null 2>&1 ||
-        hyprctl dispatch workspace 1 >/dev/null 2>&1 || true
+    hyprctl dispatch 'hl.dsp.focus({ workspace = "1" })' >/dev/null 2>&1 || true
 
     if [ -n "$waiter" ]; then
         # No matching process left means the applications have already exited.

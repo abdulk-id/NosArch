@@ -79,6 +79,7 @@ _AGENTS: tuple[Option, ...] = (
     Option("grok-build-cli", "Grok Build CLI"),
     Option("kilocode", "Kilo Code"),
     Option("mimocode", "MiMo-Code"),
+    Option("muse-code", "Muse Code"),
     Option("omp", "Oh My Pi"),
     Option("opencode", "OpenCode"),
     Option("pi", "Pi"),
@@ -87,9 +88,9 @@ _AGENTS: tuple[Option, ...] = (
 _APPS: tuple[Option, ...] = (
     Option("chatgpt-desktop", "ChatGPT Desktop"),
     Option("claude-desktop", "Claude Desktop"),
-    Option("grok-build", "Grok Build"),
     Option("devin-desktop", "Devin Desktop"),
     Option("github-copilot-app", "GitHub Copilot App"),
+    Option("grok-build", "Grok Build"),
     Option("opencode-desktop", "OpenCode Desktop"),
 )
 

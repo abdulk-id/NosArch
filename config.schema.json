@@ -67,6 +67,7 @@
                                     { "const": "grok-build-cli", "title": "Grok Build CLI" },
                                     { "const": "kilocode", "title": "Kilo Code" },
                                     { "const": "mimocode", "title": "MiMo-Code" },
+                                    { "const": "muse-code", "title": "Muse Code" },
                                     { "const": "omp", "title": "Oh My Pi" },
                                     { "const": "opencode", "title": "OpenCode" },
                                     { "const": "pi", "title": "Pi" }
@@ -83,9 +84,9 @@
                                 "anyOf": [
                                     { "const": "chatgpt-desktop", "title": "ChatGPT Desktop" },
                                     { "const": "claude-desktop", "title": "Claude Desktop" },
-                                    { "const": "grok-build", "title": "Grok Build" },
                                     { "const": "devin-desktop", "title": "Devin Desktop" },
                                     { "const": "github-copilot-app", "title": "GitHub Copilot App" },
+                                    { "const": "grok-build", "title": "Grok Build" },
                                     { "const": "opencode-desktop", "title": "OpenCode Desktop" }
                                 ]
                             },

@@ -13,7 +13,7 @@ Read before changing:
 - `docs/internal/appimages.md`: AppImage install.
 - `docs/internal/glossary.md`: the meaning of a term used in the docs.
 
-`docs/operations/` holds maintainer setup, release, and debugging procedures.
+`docs/operations/` holds maintainer setup, testing, and release procedures.
 
 Most code changes need no internal documentation change. Before adding to `docs/internal/`, ask what a maintainer would
 get wrong without it; reading the code answers most questions.

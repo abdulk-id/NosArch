@@ -11,7 +11,7 @@
         { "action": "edit", "resource": ".zed/*", "effect": "ask" },
         { "action": "edit", "resource": ".editorconfig", "effect": "ask" },
         { "action": "edit", "resource": ".gitignore", "effect": "ask" },
-        { "action": "edit", "resource": ".ruff.toml", "effect": "ask" },
+        { "action": "edit", "resource": "pyproject.toml", "effect": "ask" },
         { "action": "edit", "resource": "CODE_STYLE.md", "effect": "ask" },
         { "action": "edit", "resource": "CONTRIBUTING.md", "effect": "ask" },
         { "action": "edit", "resource": "opencode.jsonc", "effect": "ask" },

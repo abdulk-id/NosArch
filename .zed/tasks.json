@@ -1,7 +1,7 @@
 [
     {
         "label": "Files only dry-run",
-        "command": "nosarch/apply.py --only files --dry-run",
+        "command": "python3 -B -m nosarch --only files --dry-run",
         "use_new_terminal": false,
         "allow_concurrent_runs": false,
         "reveal": "always",
@@ -10,7 +10,7 @@
     },
     {
         "label": "Apply files only",
-        "command": "nosarch/apply.py --only files",
+        "command": "mise apply --only files",
         "use_new_terminal": false,
         "allow_concurrent_runs": false,
         "reveal": "always",
@@ -19,7 +19,7 @@
     },
     {
         "label": "Dry-run",
-        "command": "nosarch/apply.py --dry-run",
+        "command": "mise dryrun",
         "use_new_terminal": false,
         "allow_concurrent_runs": false,
         "reveal": "always",

@@ -17,8 +17,8 @@ Btrfs stays required.
 
 ## Installing
 
-On Arch Linux, [manual-install.md](docs/user/manual-install.md) installs NosArch from the latest release. NosArch is
-alpha: every version is `0.x`, and an upgrade can break a machine.
+On Arch Linux, [manual-install.md](docs/user/manual-install.md) installs NosArch from the newest dev build, as there is
+no stable release yet. NosArch is alpha: every version is `0.x`, and an upgrade can break a machine.
 
 ## Usage
 

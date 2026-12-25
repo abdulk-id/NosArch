@@ -11,7 +11,9 @@ pkgdesc='Arch Linux system configuration, applied by its own engine'
 arch=(any)
 url='https://github.com/abdulk-id/NosArch'
 license=(MIT)
-depends=('python>=3.12' sudo)
+# git: the engine clones AUR repositories (nosarch/engine/aur.py). The build also runs git, and a runtime dependency
+# is already installed for it, so it is not repeated in makedepends.
+depends=('python>=3.12' sudo git)
 install=nosarch.install
 # The tree is the repository, so there is nothing to download.
 source=()

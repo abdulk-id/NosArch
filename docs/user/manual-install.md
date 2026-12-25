@@ -40,11 +40,14 @@ In Disk > File system, ensure that there are six btrfs subvolumes configured:
 ## Installing NosArch on top of Arch Linux
 
 After Arch Linux has been installed, reboot and log in as the user you set up. Install `curl` if the machine does
-not have it, then install the latest release:
+not have it, then install the newest dev build:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/abdulk-id/NosArch/master/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/abdulk-id/NosArch/master/install.sh | sh -s -- --dev
 ```
+
+`--dev` is needed until the first stable release: without it, the installer stops with "there is no stable release
+yet". Once one exists, the command without `--dev` installs the latest stable release.
 
 This installs the `nosarch` package and writes `~/.nosarch_config.json` with your username, the only setting NosArch
 requires. An existing config is kept. It does not apply NosArch. To choose what NosArch sets up, add

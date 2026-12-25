@@ -3,6 +3,11 @@
 source ~/.config/uwsm/fcitx
 source ~/.config/uwsm/wayland
 
+# Written by the desktop module on NVIDIA-only machines, so it is absent elsewhere
+if [ -f "$HOME/.config/uwsm/env-nvidia" ]; then
+    . "$HOME/.config/uwsm/env-nvidia"
+fi
+
 # The login shell only adds this in .bashrc after its interactive check, so the graphical session
 # lacked it. AppImages and Steam (steamos-session-select) are linked into it.
 export PATH="$HOME/.local/bin:$PATH"

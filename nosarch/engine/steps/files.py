@@ -196,27 +196,7 @@ def _install(
             written[target] = entry.module
 
 
-def run(ctx: nosarch.engine.setup.Context) -> None:
-    nosarch.engine.output.print_summary("Checking files.")
-
-    entries: dict[str, _Entry] = _gather(ctx)
-    updated: list[str] = []
-    unreadable: list[str] = []
-    written: dict[str, str] = {}
-
-    try:
-        _install(ctx, entries, updated, unreadable, written)
-    except BaseException:
-        nosarch.engine.output.print_list("Updated files:", updated, one_per_line=True)
-        # What was written so far is owned now, so a later run removes it once it is no longer declared. Nothing was
-        # removed yet, so every path owned before stays recorded too.
-        if not ctx.dry_run:
-            for target, module in written.items():
-                owned: list[str] = ctx.state.files.setdefault(module, [])
-                if target not in owned:
-                    owned.append(target)
-        raise
-
+def _remove_undeclared(ctx: nosarch.engine.setup.Context, entries: dict[str, _Entry]) -> list[str]:
     previous_owner: dict[str, str] = {path: module for module, paths in ctx.state.files.items() for path in paths}
 
     removed: list[str] = []
@@ -233,6 +213,31 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
                 os.remove(path)
             except OSError as error:
                 nosarch.engine.output.print_warning(f"Could not remove '{path}': {error.strerror or error}.")
+
+    return removed
+
+
+def run(ctx: nosarch.engine.setup.Context) -> None:
+    nosarch.engine.output.print_summary("Checking files.")
+
+    entries: dict[str, _Entry] = _gather(ctx)
+    updated: list[str] = []
+    unreadable: list[str] = []
+    written: dict[str, str] = {}
+
+    try:
+        _install(ctx, entries, updated, unreadable, written)
+        removed: list[str] = _remove_undeclared(ctx, entries)
+    except BaseException:
+        nosarch.engine.output.print_list("Updated files:", updated, one_per_line=True)
+        # What was written so far is owned now, so a later run removes it once it is no longer declared. Every path
+        # owned before stays recorded too: a later run skips one that is already gone.
+        if not ctx.dry_run:
+            for target, module in written.items():
+                owned: list[str] = ctx.state.files.setdefault(module, [])
+                if target not in owned:
+                    owned.append(target)
+        raise
 
     nosarch.engine.output.print_list("Updated files:", updated, one_per_line=True)
     nosarch.engine.output.print_list("Removed files:", removed, one_per_line=True)

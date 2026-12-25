@@ -29,7 +29,7 @@ def local_packages() -> dict[str, LocalPackage]:
     except nosarch.engine.command.CommandFailedError as error:
         raise RuntimeError(
             "pacman could not tell repository packages from foreign ones (`pacman -Qqn` failed). "
-            "Check that the sync databases are downloaded, for example with `pacman -Sy`."
+            "Check that the sync databases are downloaded: the pacman step syncs them, or run `pacman -Syu`."
         ) from error
     packages: dict[str, LocalPackage] = {}
 

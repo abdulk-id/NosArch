@@ -138,30 +138,50 @@ def _aur_answers(monkeypatch: pytest.MonkeyPatch, info: list[dict], providers: t
     monkeypatch.setattr(nosarch.engine.aur.Rpc, "_request", answer)
 
 
-@pytest.mark.usefixtures("no_terminal")
-def test_a_build_that_needs_review_stops_without_a_terminal(
-    box: harness.Box, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    # Without a terminal every prompt takes its default, which would build the PKGBUILD unread.
+def _host_build(tmp_path: Path) -> nosarch.engine.setup.AurSettings:
+    return nosarch.engine.setup.AurSettings(
+        build_dir=str(tmp_path / "build"), package_cache_dir=str(tmp_path / "packages"), clean_chroot=False
+    )
+
+
+def _builds_foo(box: harness.Box, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """`foo` 1-1 in the AUR at commit abc123, not installed, and a makepkg that produces its package file."""
     _aur_answers(monkeypatch, [{"Name": "foo", "PackageBase": "foo", "Version": "1-1"}])
     monkeypatch.setattr(nosarch.engine.pacman_db, "local_packages", dict)
-    monkeypatch.setattr(nosarch.engine.setup.AurSettings, "package_cache_dir", str(tmp_path / "packages"))
+    box.commands.answer("git", "-C", output="abc123\n")
 
-    with pytest.raises(nosarch.engine.aur.AurError, match="--aur-noconfirm"):
-        box.apply(_DeclaresAur(box.log, {"foo"}), steps=STEPS)
+    def package(cmd: list[str]) -> None:
+        (tmp_path / "build" / "foo").mkdir(parents=True, exist_ok=True)
+        (tmp_path / "build" / "foo" / "foo-1-1-any.pkg.tar.zst").touch()
 
-    assert box.argv == []
+    box.commands.on("makepkg", effect=package)
 
 
 @pytest.mark.usefixtures("no_terminal")
-def test_a_review_without_a_terminal_is_not_recorded(tmp_path: Path) -> None:
-    state: nosarch.engine.state.State = nosarch.engine.state.State()
-    builder: nosarch.engine.aur.Builder = nosarch.engine.aur.Builder(nosarch.engine.setup.AurSettings(), state)
+def test_a_new_aur_commit_is_not_built_or_recorded_without_a_terminal(
+    box: harness.Box, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Without a terminal the prompts take their default of yes, which would build the PKGBUILD unread.
+    _builds_foo(box, monkeypatch, tmp_path)
 
-    with pytest.raises(nosarch.engine.aur.AurError):
-        builder._review("foo", str(tmp_path))  # pyright: ignore[reportPrivateUsage]
+    with pytest.raises(nosarch.engine.aur.AurError, match="--aur-noconfirm"):
+        box.apply(_DeclaresAur(box.log, {"foo"}), steps=STEPS, aur=_host_build(tmp_path))
 
-    assert state.aur_reviewed == {}
+    assert not any(argv[0] == "makepkg" for argv in box.argv)
+    assert box.state().aur_reviewed == {}  # pyright: ignore[reportOptionalMemberAccess]
+
+
+@pytest.mark.usefixtures("no_terminal")
+def test_a_reviewed_aur_commit_builds_without_a_terminal(
+    box: harness.Box, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    nosarch.engine.state.State(aur_reviewed={"foo": "abc123"}).save()
+    _builds_foo(box, monkeypatch, tmp_path)
+
+    box.apply(_DeclaresAur(box.log, {"foo"}), steps=STEPS, aur=_host_build(tmp_path))
+
+    assert ["makepkg", "--noconfirm", "--cleanbuild"] in box.argv
+    assert ["pacman", "-D", "--asexplicit", "foo"] in box.argv
 
 
 @pytest.mark.usefixtures("no_terminal")

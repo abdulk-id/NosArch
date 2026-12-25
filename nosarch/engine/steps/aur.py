@@ -103,10 +103,10 @@ def _build_and_install(
 
     nosarch.engine.output.print_list("Foreign packages to build:", to_build)
     nosarch.engine.output.print_list("Foreign dependencies to install:", to_install - targets)
-    if to_build and ctx.setup.aur.confirm_builds:
-        nosarch.engine.aur.require_terminal("Building foreign packages")
-        if not nosarch.engine.output.prompt_confirm("Proceed?", default=True):
-            raise nosarch.engine.aur.AurError("Building was declined.")
+    # Without a terminal this goes ahead: custom packages and already reviewed commits need no one, and the review of
+    # a new AUR commit stops the build itself.
+    if to_build and ctx.setup.aur.confirm_builds and not nosarch.engine.output.prompt_confirm("Proceed?", default=True):
+        raise nosarch.engine.aur.AurError("Building was declined.")
 
     files: dict[str, str] = {}
     installed_for_build: set[str] = set()

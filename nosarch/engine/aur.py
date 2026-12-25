@@ -32,7 +32,7 @@ class AurError(Exception):
 
 
 def require_terminal(action: str) -> None:
-    """Stops a run that would build AUR packages unreviewed: without a terminal, every prompt answers yes."""
+    """Stops a run that would build an AUR commit unreviewed: without a terminal, every prompt answers yes."""
     if not nosarch.engine.output.interactive():
         raise AurError(f"{action} needs a terminal. Run in one, or pass --aur-noconfirm to build without review.")
 
@@ -390,13 +390,13 @@ class Builder:
     def _review(self, base: str, directory: str) -> None:
         if not self._settings.confirm_builds:
             return
-        require_terminal(f"Reviewing {base}")
 
         head: str = nosarch.engine.command.run(["git", "-C", directory, "rev-parse", "HEAD"], capture=True).strip()
         reviewed: str | None = self._state.aur_reviewed.get(base)
 
         if reviewed == head:
             return
+        require_terminal(f"Reviewing {base}")
 
         if nosarch.engine.output.prompt_confirm(f"Review the PKGBUILD of {base}?", default=True):
             history: str = nosarch.engine.command.run(["git", "-C", directory, "log", "--format=%H"], capture=True)

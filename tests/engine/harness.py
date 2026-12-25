@@ -23,6 +23,7 @@ import pytest
 import nosarch.engine
 import nosarch.engine.app
 import nosarch.engine.command
+import nosarch.engine.setup
 import nosarch.engine.state
 from nosarch.engine.command import run as real_run
 from nosarch.engine.steps import systemd
@@ -48,6 +49,7 @@ class Commands:
         self._failures: list[tuple[list[str], int, str | None]] = []
         self._predicates: list[tuple[Callable[[list[str]], bool], int, str | None]] = []
         self._effects: list[tuple[list[str], Callable[[list[str]], None]]] = []
+        self._answers: list[tuple[list[str], str]] = []
 
     def argv(self) -> list[list[str]]:
         return [call.argv for call in self.calls]
@@ -63,6 +65,10 @@ class Commands:
     def on(self, *prefix: str, effect: Callable[[list[str]], None]) -> None:
         """Runs `effect` with the argument list whenever a command that starts with `prefix` succeeds."""
         self._effects.append((list(prefix), effect))
+
+    def answer(self, *prefix: str, output: str) -> None:
+        """Makes every command that starts with `prefix` print `output`, which a captured call returns."""
+        self._answers.append((list(prefix), output))
 
     def reset(self) -> None:
         self.calls.clear()
@@ -96,6 +102,9 @@ class Commands:
         for prefix, effect in self._effects:
             if cmd[: len(prefix)] == prefix:
                 effect(cmd)
+        for prefix, output in self._answers:
+            if capture and cmd[: len(prefix)] == prefix:
+                return output
         return ""
 
 
@@ -371,6 +380,7 @@ class Box:
         only: Iterable[str] = (),
         skip: Iterable[str] = (),
         no_hooks: bool = False,
+        aur: nosarch.engine.setup.AurSettings | None = None,
     ) -> None:
         """
         One run, as `python -m nosarch` does it. An error the engine raises reaches the test.
@@ -381,6 +391,8 @@ class Box:
         self.commands.reset()
 
         setup: nosarch.engine.Setup = nosarch.engine.Setup(steps=list(steps))
+        if aur is not None:
+            setup.aur = aur
         for module in modules:
             setup.add(module)
         for module in disabled:

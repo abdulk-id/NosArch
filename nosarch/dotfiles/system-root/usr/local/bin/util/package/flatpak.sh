@@ -27,23 +27,23 @@ flatpak_install() {
     # APP_ID<TAB>NAME<TAB>DESCRIPTION
     candidates=$(
         flatpak remote-ls --app --columns=application,name,description |
-            awk -F "$TAB_CHAR" '
+            awk --field-separator="$TAB_CHAR" '
                 !seen[$1]++ {
                     printf "%s\t%s  (%s)\t%s\n", $1, $2, $1, $3
                 }
             ' |
-            sort -t "$TAB_CHAR" -k2,2f
+            sort --field-separator="$TAB_CHAR" --key=2,2f
     )
 
     pkg_selection=$(
-        fzf_select "$candidates" 'printf "%s\n" "{}" | cut -f3' \
+        fzf_select "$candidates" 'printf "%s\n" "{}" | cut --fields=3' \
             --delimiter="$TAB_CHAR" \
             --with-nth=2 \
             --color 'pointer:green,marker:green'
     ) || return 0
 
     if [ -n "$pkg_selection" ]; then
-        pkg_ids=$(printf '%s\n' "$pkg_selection" | cut -f1 | tr '\n' ' ')
+        pkg_ids=$(printf '%s\n' "$pkg_selection" | cut --fields=1 | tr '\n' ' ')
 
         gum style --foreground 10 "▸ Installing Flatpak packages..."
 
@@ -81,7 +81,7 @@ flatpak_entries() {
 flatpak_remove() {
     flatpak_available || return 0
 
-    flatpak_pkgs=$(printf '%s\n' "$1" | cut -f 3 | tr '\n' ' ')
+    flatpak_pkgs=$(printf '%s\n' "$1" | cut --fields=3 | tr '\n' ' ')
 
     gum style --foreground 10 "▸ Removing Flatpak packages..."
 

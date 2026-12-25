@@ -56,8 +56,8 @@ _homebrew_uninstall_casks() {
     fi
 
     casks=$(
-        sudo -u "$CLEANUP_USER" env HOMEBREW_NO_ENV_HINTS=1 "$brew_bin" list --cask -1 2>/dev/null |
-            grep -E '^[A-Za-z0-9][A-Za-z0-9+_.@-]*$' || true
+        sudo --user "$CLEANUP_USER" env HOMEBREW_NO_ENV_HINTS=1 "$brew_bin" list --cask -1 2>/dev/null |
+            grep --extended-regexp '^[A-Za-z0-9][A-Za-z0-9+_.@-]*$' || true
     )
 
     if [ -z "$casks" ]; then
@@ -65,7 +65,7 @@ _homebrew_uninstall_casks() {
     fi
 
     # shellcheck disable=SC2086
-    sudo -u "$CLEANUP_USER" env HOMEBREW_NO_ENV_HINTS=1 "$brew_bin" uninstall --cask $casks >/dev/null 2>&1 || true
+    sudo --user "$CLEANUP_USER" env HOMEBREW_NO_ENV_HINTS=1 "$brew_bin" uninstall --cask $casks >/dev/null 2>&1 || true
 }
 
 # Flatpak apps register themselves by symlinking into the exports directories, so deleting
@@ -116,7 +116,7 @@ _cleanup_remove_paths() {
     while IFS= read -r path; do
         [ -n "$path" ] || continue
 
-        if ! sudo rm -rf --force -- "$path"; then
+        if ! sudo rm --recursive --force -- "$path"; then
             status=1
         fi
     done
@@ -144,7 +144,7 @@ cleanup_method() {
 
             if [ -n "$links" ]; then
                 # shellcheck disable=SC2086
-                sudo rm -rf --force -- $links
+                sudo rm --recursive --force -- $links
             fi
             ;;
         homebrew)
@@ -179,7 +179,7 @@ cleanup() {
     fi
 
     gum style --foreground 10 "These packaging methods are disabled, but left data behind:"
-    printf '%s\n' "$candidates" | awk -F '\t' '{ printf "    %-10s %s\n", $1, $2 }'
+    printf '%s\n' "$candidates" | awk --field-separator='\t' '{ printf "    %-10s %s\n", $1, $2 }'
 
     gum style --foreground 9 "x Deleting them also deletes every app's settings and data. This cannot be undone."
 
@@ -188,7 +188,7 @@ cleanup() {
         return 0
     fi
 
-    methods=$(printf '%s\n' "$candidates" | cut -f 1 | sort -u)
+    methods=$(printf '%s\n' "$candidates" | cut --fields=1 | sort --unique)
 
     if with_sudo cleanup_each "$methods"; then
         gum style --foreground 10 "✓ Package data removed."

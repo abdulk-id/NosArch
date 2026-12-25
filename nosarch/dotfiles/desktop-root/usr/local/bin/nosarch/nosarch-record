@@ -4,6 +4,7 @@
 
 set -eu
 
+# shellcheck source=/dev/null
 [ -f "$HOME/.config/user-dirs.dirs" ] && . "$HOME/.config/user-dirs.dirs"
 
 show_help() {
@@ -27,7 +28,6 @@ EOF
 ## === Utilities ===
 
 RECORDING_OUTPUT_DIR="${XDG_VIDEOS_DIR:-$HOME/Videos}/Recordings"
-[ ! -d "$RECORDING_OUTPUT_DIR" ] && mkdir --parents "$RECORDING_OUTPUT_DIR"
 
 RECORDING_FILE_NAME="recording-$(date +'%d-%m-%Y_%H-%M-%S').mkv"
 RECORDING_FILE_PATH="$RECORDING_OUTPUT_DIR/$RECORDING_FILE_NAME"
@@ -76,7 +76,8 @@ start_webcam_overlay() {
         fi
     done
 
-    #-video_size "640x360" \
+    # $video_size_arg holds a flag and its value, so it must split into two words
+    # shellcheck disable=SC2086
     ffplay -f v4l2 \
         -i "$WEBCAM_DEVICE" \
         $video_size_arg \
@@ -120,6 +121,9 @@ start_screen_recording() {
     fi
 
     # Start recording
+    mkdir --parents "$RECORDING_OUTPUT_DIR"
+    # $audio_arg holds a flag and its value (or nothing), so it must split into words
+    # shellcheck disable=SC2086
     gpu-screen-recorder \
         -w portal -restore-portal-session yes \
         -f 60 \
@@ -129,7 +133,7 @@ start_screen_recording() {
 }
 stop_screen_recording() {
     if pgrep --full "^gpu-screen-recorder" >/dev/null; then
-        pkill -SIGINT --full "^gpu-screen-recorder"
+        pkill --signal SIGINT --full "^gpu-screen-recorder"
         notify-send --urgency normal \
             --app-name "NosArch Record" \
             --app-icon "screencast-recorded-symbolic" \

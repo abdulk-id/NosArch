@@ -29,22 +29,15 @@ hl.bind("SUPER + SHIFT + up", hl.dsp.window.swap({ direction = "u" }), { descrip
 hl.bind("SUPER + SHIFT + down", hl.dsp.window.swap({ direction = "d" }), { description = "Swap window down" })
 
 -- Cycle through applications on active workspace
+-- A bind callback must hand its dispatchers to hl.dispatch(), or nothing runs.
 hl.bind("ALT + TAB", function()
-    hl.dsp.window.cycle_next({ next = true })
-    hl.dsp.window.alter_zorder({ mode = "top" })
+    hl.dispatch(hl.dsp.window.cycle_next({ next = true }))
+    hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top" }))
 end, { description = "Cycle to next window" })
 hl.bind("ALT + SHIFT + TAB", function()
-    hl.dsp.window.cycle_next({ next = false })
-    hl.dsp.window.alter_zorder({ mode = "top" })
+    hl.dispatch(hl.dsp.window.cycle_next({ next = false }))
+    hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top" }))
 end, { description = "Cycle to previous window" })
-hl.bind("ALT + TAB", function()
-    hl.dsp.window.cycle_next({ next = true, tiled = true })
-    hl.dsp.window.alter_zorder({ mode = "top" })
-end, { description = "Cycle to next window (Monocle)" })
-hl.bind("ALT + SHIFT + TAB", function()
-    hl.dsp.window.cycle_next({ next = false, tiled = true })
-    hl.dsp.window.alter_zorder({ mode = "top" })
-end, { description = "Cycle to previous window (Monocle)" })
 
 -- === Workspace Binds ===
 

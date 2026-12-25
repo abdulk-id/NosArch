@@ -1,8 +1,12 @@
 #!/bin/sh
 # Managed by NosArch
 
+# Prints "true" and exits 0 while the screen is being shared, otherwise prints "false" and exits 1.
+
+set -eu
+
 is_screen_shared() {
-    pw-dump | jq -e '
+    pw-dump | jq --exit-status '
         .[]
         | .info?.props?
         | select(
@@ -20,6 +24,7 @@ main() {
         echo "true"
     else
         echo "false"
+        return 1
     fi
 }
 

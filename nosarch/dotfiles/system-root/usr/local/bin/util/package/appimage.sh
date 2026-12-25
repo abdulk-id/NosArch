@@ -2,7 +2,7 @@
 #
 # AppImages for nosarch-package. See docs/internal/appimages.md.
 
-register_preview '[appimage]' 'grep -E "^(Name|Exec|Icon)=" {5}'
+register_preview '[appimage]' 'grep --extended-regexp "^(Name|Exec|Icon)=" {5}'
 
 appimage_summary() {
     printf '%s\n' "Install AppImages from files, or ask for files when given none"
@@ -32,7 +32,7 @@ _appimage_records() {
 _appimage_registry_replace() {
     _ensure_command mktemp
 
-    mkdir -p -- "$(dirname -- "$APPIMAGE_REGISTRY")"
+    mkdir --parents -- "$(dirname -- "$APPIMAGE_REGISTRY")"
 
     registry_tmp=$(mktemp)
     cat > "$registry_tmp"
@@ -44,20 +44,20 @@ _appimage_record_register() {
     record=$2
 
     {
-        _appimage_records | awk -F "$TAB_CHAR" -v id="$record_id" '$1 != id'
+        _appimage_records | awk --field-separator="$TAB_CHAR" --assign id="$record_id" '$1 != id'
         printf '%s\n' "$record"
     } | _appimage_registry_replace
 }
 
 _appimage_record_forget() {
-    _appimage_records | awk -F "$TAB_CHAR" -v id="$1" '$1 != id' | _appimage_registry_replace
+    _appimage_records | awk --field-separator="$TAB_CHAR" --assign id="$1" '$1 != id' | _appimage_registry_replace
 }
 
 # A slug that is safe to build a filename and a desktop entry filename from.
 _appimage_slug() {
     printf '%s' "$1" |
         tr '[:upper:]' '[:lower:]' |
-        tr -c 'a-z0-9._-' '-' |
+        tr --complement 'a-z0-9._-' '-' |
         sed 's/-\{2,\}-/-/g; s/^-//; s/-$//'
 }
 
@@ -66,7 +66,7 @@ _appimage_slug() {
 _appimage_display_name() {
     printf '%s' "$1" |
         tr '\t\n\r' '   ' |
-        tr -d "\"\\'" |
+        tr --delete "\"\\'" |
         sed 's/  */ /g; s/^ //; s/ $//'
 }
 
@@ -90,10 +90,10 @@ _appimage_extract() {
 # root, most toolchains ship it under usr/share/applications.
 _appimage_find_desktop_file() {
     find "$1" -type f -name '*.desktop' 2>/dev/null |
-        awk -F '/' '{ print NF "\t" $0 }' |
-        sort -k 1,1n -k 2 |
-        head -n 1 |
-        cut -f 2-
+        awk --field-separator='/' '{ print NF "\t" $0 }' |
+        sort --key=1,1n --key=2 |
+        head --lines=1 |
+        cut --fields=2-
 }
 
 # Value of a key in a .desktop file, first match only. Prints nothing when given no file,
@@ -104,7 +104,7 @@ _desktop_field() {
         return 0
     fi
 
-    sed -n "s/^$2=//p" "$1" 2>/dev/null | head -n 1 | sed 's/[[:space:]]*$//'
+    sed --quiet "s/^$2=//p" "$1" 2>/dev/null | head --lines=1 | sed 's/[[:space:]]*$//'
 }
 
 # The icon the bundle's .desktop file names, else the first image at the root of the bundle.
@@ -117,7 +117,7 @@ _appimage_find_icon() {
             find "$squashfs_root" -type f \
                 \( -name "$icon_name.png" -o -name "$icon_name.svg" -o -name "$icon_name.xpm" \) 2>/dev/null |
                 sort |
-                head -n 1
+                head --lines=1
         )
 
         if [ -n "$icon_file" ]; then
@@ -129,7 +129,7 @@ _appimage_find_icon() {
     find "$squashfs_root" -maxdepth 1 -type f \
         \( -name '*.png' -o -name '*.svg' -o -name '*.xpm' \) 2>/dev/null |
         sort |
-        head -n 1
+        head --lines=1
 }
 
 # hicolor indexes icons by their real pixel size. `file` is not part of any package
@@ -145,7 +145,7 @@ _appimage_icon_dir() {
     esac
 
     if command -v file >/dev/null 2>&1; then
-        size=$(file --brief -- "$icon" 2>/dev/null | sed -n 's/.*[ ,]\([0-9]\{1,4\}\) x \([0-9]\{1,4\}\).*/\1x\2/p')
+        size=$(file --brief -- "$icon" 2>/dev/null | sed --quiet 's/.*[ ,]\([0-9]\{1,4\}\) x \([0-9]\{1,4\}\).*/\1x\2/p')
 
         if [ -n "$size" ]; then
             printf '%s' "$size"
@@ -167,7 +167,7 @@ _appimage_icon_name() {
 # field codes belong to the app, so %U still passes files and a [Desktop Action] keeps its
 # own flags. The command is the first whitespace-delimited token after `Exec=`.
 _appimage_adapt_desktop_file() {
-    awk -v exec_path="$2" -v icon_name="$3" '
+    awk --assign exec_path="$2" --assign icon_name="$3" '
         /^Exec=/ {
             sub(/^Exec=[^[:space:]]*/, "Exec=" exec_path)
             print
@@ -207,7 +207,7 @@ _appimage_write_desktop_file() {
     desktop_source=$5
     desktop_file="$APPIMAGE_APPLICATIONS/nosarch-appimage-$id.desktop"
 
-    mkdir -p -- "$APPIMAGE_APPLICATIONS"
+    mkdir --parents -- "$APPIMAGE_APPLICATIONS"
 
     if [ -n "$desktop_source" ]; then
         _appimage_adapt_desktop_file "$desktop_source" "$appimage_path" "$(_appimage_icon_name "$id")" \
@@ -268,7 +268,7 @@ _appimage_install_icon() {
 
     icon_path="$APPIMAGE_ICONS/$(_appimage_icon_dir "$icon_source")/apps/$(_appimage_icon_name "$id")$extension"
 
-    mkdir -p -- "$(dirname -- "$icon_path")"
+    mkdir --parents -- "$(dirname -- "$icon_path")"
     cp -- "$icon_source" "$icon_path"
 
     printf '%s' "$icon_path"
@@ -318,7 +318,7 @@ _install_appimage() (
     fi
 
     workdir=$(mktemp --directory)
-    trap 'rm -rf -- "$workdir"' 0
+    trap 'rm --recursive --force -- "$workdir"' 0
 
     # Extracted from a copy, so a bundle that misbehaves on --appimage-extract cannot
     # touch the file the user still has.
@@ -345,7 +345,7 @@ _install_appimage() (
 
     appimage_path="$APPIMAGE_STORE/$id.AppImage"
 
-    mkdir -p -- "$APPIMAGE_STORE" "$APPIMAGE_APPLICATIONS" "$APPIMAGE_BIN"
+    mkdir --parents -- "$APPIMAGE_STORE" "$APPIMAGE_APPLICATIONS" "$APPIMAGE_BIN"
     mv -- "$bundle" "$appimage_path"
 
     icon_source=""
@@ -362,7 +362,7 @@ _install_appimage() (
     desktop_file=$(_appimage_write_desktop_file \
         "$id" "$name" "$appimage_path" "$icon_path" "$desktop_source")
 
-    ln -sfn -- "$appimage_path" "$APPIMAGE_BIN/$id"
+    ln --symbolic --force --no-dereference -- "$appimage_path" "$APPIMAGE_BIN/$id"
 
     _appimage_record_register "$id" \
         "$id$TAB_CHAR$name$TAB_CHAR$appimage_path$TAB_CHAR$desktop_file$TAB_CHAR$icon_path"
@@ -490,7 +490,7 @@ appimage_list() {
 # second place to get it wrong.
 appimage_entries() {
     _appimage_records |
-        awk -F "$TAB_CHAR" -v OFS="$TAB_CHAR" '{ print "[appimage]\tappimage\t" $2 "\t" $1 "\t" $4 }'
+        awk --field-separator="$TAB_CHAR" --assign OFS="$TAB_CHAR" '{ print "[appimage]\tappimage\t" $2 "\t" $1 "\t" $4 }'
 }
 
 # Delete a file an install created. Only paths the registry still points at are removed,
@@ -511,18 +511,18 @@ appimage_remove() {
     success=true
 
     # Ids are slugs, so splitting on whitespace cannot cut one in half.
-    for id in $(printf '%s\n' "$1" | cut -f 4); do
-        record=$(_appimage_records | awk -F "$TAB_CHAR" -v id="$id" '$1 == id')
+    for id in $(printf '%s\n' "$1" | cut --fields=4); do
+        record=$(_appimage_records | awk --field-separator="$TAB_CHAR" --assign id="$id" '$1 == id')
 
         if [ -z "$record" ]; then
             continue
         fi
 
-        name=$(printf '%s' "$record" | cut -f 2)
+        name=$(printf '%s' "$record" | cut --fields=2)
 
-        _appimage_delete "$(printf '%s' "$record" | cut -f 3)" || success=false
-        _appimage_delete "$(printf '%s' "$record" | cut -f 4)" || success=false
-        _appimage_delete "$(printf '%s' "$record" | cut -f 5)" || success=false
+        _appimage_delete "$(printf '%s' "$record" | cut --fields=3)" || success=false
+        _appimage_delete "$(printf '%s' "$record" | cut --fields=4)" || success=false
+        _appimage_delete "$(printf '%s' "$record" | cut --fields=5)" || success=false
 
         if [ -L "$APPIMAGE_BIN/$id" ]; then
             rm --force -- "$APPIMAGE_BIN/$id" || success=false

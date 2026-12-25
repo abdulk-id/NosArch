@@ -54,8 +54,13 @@ def print_list(message: str, items: list[str] | set[str], one_per_line: bool = F
         print(f"    {line}", flush=True)
 
 
+def interactive() -> bool:
+    """Whether someone can answer a prompt. Without a terminal, a prompt returns its default."""
+    return sys.stdin.isatty()
+
+
 def prompt_confirm(message: str, default: bool) -> bool:
-    if not sys.stdin.isatty():
+    if not interactive():
         return default
 
     suffix: str = "[Y/n]" if default else "[y/N]"
@@ -79,7 +84,7 @@ def prompt_choice(message: str, choices: list[str]) -> str:
     for index, choice in enumerate(choices, start=1):
         print(f"    {index}: {choice}", flush=True)
 
-    if not sys.stdin.isatty():
+    if not interactive():
         return choices[0]
 
     while True:

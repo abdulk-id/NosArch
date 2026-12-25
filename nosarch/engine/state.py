@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import nosarch.engine.changes
+import nosarch.engine.fs
 
 STATE_FILE: str = "/var/lib/nosarch/state.json"
 STATE_VERSION: int = 1
@@ -52,7 +53,7 @@ class State:
 
     def save(self) -> None:
         directory: str = os.path.dirname(STATE_FILE)
-        os.makedirs(directory, mode=0o755, exist_ok=True)
+        nosarch.engine.fs.make_directories(directory)
 
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=directory, delete=False) as temporary:
             json.dump(self.to_json(), temporary, indent=2, sort_keys=True)
@@ -67,6 +68,15 @@ class State:
 def load() -> State | None:
     try:
         with open(STATE_FILE, "r", encoding="utf-8") as file:
-            return State.from_json(json.load(file))
+            data: Any = json.load(file)
     except FileNotFoundError:
         return None
+    except json.JSONDecodeError as error:
+        raise RuntimeError(f"The state file {STATE_FILE} is not valid JSON: {error}. Restore or remove it.") from error
+
+    if not isinstance(data, dict):
+        raise RuntimeError(f"The state file {STATE_FILE} does not hold a JSON object. Restore or remove it.")
+    if data.get("version", STATE_VERSION) > STATE_VERSION:
+        # Saving it back with this version would drop whatever the newer one recorded.
+        raise RuntimeError(f"The state file {STATE_FILE} was written by a newer NosArch. Upgrade the nosarch package.")
+    return State.from_json(data)

@@ -103,6 +103,8 @@ def _build_and_install(
 
     nosarch.engine.output.print_list("Foreign packages to build:", to_build)
     nosarch.engine.output.print_list("Foreign dependencies to install:", to_install - targets)
+    # Without a terminal this goes ahead: custom packages and already reviewed commits need no one, and the review of
+    # a new AUR commit stops the build itself.
     if to_build and ctx.setup.aur.confirm_builds and not nosarch.engine.output.prompt_confirm("Proceed?", default=True):
         raise nosarch.engine.aur.AurError("Building was declined.")
 
@@ -150,8 +152,11 @@ def _build_and_install(
         nosarch.engine.command.run(["pacman", "-D", "--asexplicit", *sorted(explicit)], capture=True)
 
     if not settings.clean_chroot:
-        leftovers: set[str] = set(nosarch.engine.command.run(["pacman", "-Qqdt"], capture=True, check=False).split())
-        leftovers &= set(nosarch.engine.pacman_db.local_packages()) - before
+        # Not `pacman -Qqdt`: it exits 1 when there is nothing to list, which warned after every build.
+        after: dict[str, nosarch.engine.pacman_db.LocalPackage] = nosarch.engine.pacman_db.local_packages()
+        leftovers: set[str] = {
+            name for name, pkg in after.items() if name not in before and not pkg.explicit and not pkg.required_by
+        }
         if leftovers:
             nosarch.engine.output.print_list("Removing build dependencies:", leftovers)
             nosarch.engine.command.run(["pacman", "-Rns", "--noconfirm", *sorted(leftovers)])
@@ -189,7 +194,9 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
     explicit_foreign: set[str] = {name for name, pkg in foreign.items() if pkg.explicit}
     explicit_native: set[str] = {name for name, pkg in installed.items() if pkg.explicit and pkg.native}
     orphans: set[str] = nosarch.engine.pacman_db.orphans(installed, native=False)
-    protected: set[str] = settings.ignored | _INSTALLER_PACKAGES
+    # A package declared for pacman shows as foreign once its repository drops it or its database is missing. It is
+    # still declared, so it is not removed here.
+    protected: set[str] = settings.ignored | _INSTALLER_PACKAGES | ctx.declared("pacman")
 
     remove, demote = nosarch.engine.pacman_db.split_removals(
         installed,

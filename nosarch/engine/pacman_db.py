@@ -18,11 +18,19 @@ class LocalPackage:
 
 
 def _query(*args: str) -> str:
-    return nosarch.engine.command.run(["pacman", *args], env=_ENV, capture=True, check=False)
+    return nosarch.engine.command.run(["pacman", *args], env=_ENV, capture=True)
 
 
 def local_packages() -> dict[str, LocalPackage]:
-    native: set[str] = set(_query("-Qqn").split())
+    # Without its sync databases pacman calls every package foreign and `-Qqn` exits 1 with no output. Reading that as
+    # "nothing is native" would have the foreign package step remove the whole system, so it stops the run instead.
+    try:
+        native: set[str] = set(_query("-Qqn").split())
+    except nosarch.engine.command.CommandFailedError as error:
+        raise RuntimeError(
+            "pacman could not tell repository packages from foreign ones (`pacman -Qqn` failed). "
+            "Check that the sync databases are downloaded: the pacman step syncs them, or run `pacman -Syu`."
+        ) from error
     packages: dict[str, LocalPackage] = {}
 
     for block in _query("-Qi").split("\n\n"):

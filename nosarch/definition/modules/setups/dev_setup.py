@@ -1,12 +1,34 @@
+import shutil
+from pathlib import Path
 from typing import override
 
 import nosarch.engine
+import nosarch.engine.output
 import nosarch.utils.apply
 import nosarch.utils.dotfile.dev_lang_config
 import nosarch.utils.paths
 from nosarch.definition.user_config import UserConfigReader
 from nosarch.engine import File
 from nosarch.engine.steps import aur, pacman, systemd
+
+# The command each editor puts on PATH, for `EDITOR` and `VISUAL`. JetBrains IDEs have none.
+_EDITOR_COMMANDS: dict[str, str] = {
+    "code-oss": "code",
+    "codium": "codium",
+    "neovim": "nvim",
+    "vscode": "code",
+    "zed": "zeditor",
+}
+# `nano` is installed by the system module.
+_FALLBACK_EDITOR: str = "nano"
+
+
+def default_editor(editors: list[str]) -> str:
+    """The command of the first configured editor that has one, or `nano` when none does."""
+    for editor in editors:
+        if editor in _EDITOR_COMMANDS:
+            return _EDITOR_COMMANDS[editor]
+    return _FALLBACK_EDITOR
 
 
 class DevSetupModule(nosarch.engine.Module):
@@ -33,19 +55,61 @@ class DevSetupModule(nosarch.engine.Module):
             # Read by `systemd-environment-d-generator` when the user manager starts.
             nosarch.utils.apply.request_logout("development environment variables")
 
-        _ = nosarch.engine.run(["mise", "install"], user=self._username)
-        _ = nosarch.engine.run(["mise", "prune"], user=self._username)
+        # The language set is what the config file lists, so only a change to it (or mise arriving) needs tools
+        # installed. A change to any other file of this module does not.
+        if changes.files_changed(f"{home}/.config/mise/config.toml") or changes.package_changed(
+            "mise", kinds=("pacman",)
+        ):
+            # The environment from `environment.d` is not in a hook's environment, so the data directory is passed.
+            mise_environment: dict[str, str] = {"MISE_DATA_DIR": self._mise_data_dir()}
+            _ = nosarch.engine.run(["mise", "install"], user=self._username, env=mise_environment)
+            _ = nosarch.engine.run(["mise", "prune"], user=self._username, env=mise_environment)
+
+    def _userhome(self) -> Path:
+        return Path("/home") / self._username
+
+    def _mise_data_dir(self) -> str:
+        # The same directory as `MISE_DATA_DIR` in environment.d/dev.conf.
+        return f"/home/{self._username}/Codespace/Language-Tooling/mise"
 
     @override
     def on_disable(self) -> None:
-        # `on_disable` hooks run before every step (after `before_update` hooks), so mise would still be present.
-        # needed to remove all mise installed tools
-        # TODO: If this runs after mise has been removed, this command will fail.
-        _ = nosarch.engine.run(["mise", "implode"], user=self._username)
+        # `mise implode` also removes /usr/bin/mise and /usr/local/share/mise, which pacman owns, and it asks
+        # before it does. Delete what mise keeps in the user's home instead.
+        userhome: Path = self._userhome()
+
+        paths: list[Path] = [
+            Path(self._mise_data_dir()),  # The data directory from `environment.d/dev.conf`: every installed tool
+            userhome / ".local/share/mise",  # The default data directory, used when that variable is not set
+            userhome / ".local/state/mise",  # Trust records and tracked configs
+            userhome / ".cache/mise",  # Downloads and the plugin cache
+        ]
+        present: list[Path] = [p for p in paths if p.exists() or p.is_symlink()]
+
+        if not present:
+            return
+
+        nosarch.engine.output.print_warning("Development setup is disabled, but mise's data is still on disk.")
+        nosarch.engine.output.print_list("These paths can be deleted:", [str(p) for p in present], one_per_line=True)
+        nosarch.engine.output.print_warning(
+            "Deleting them also deletes every language tool mise installed. This cannot be undone."
+        )
+
+        # Without a terminal nothing is asked, so the data stays.
+        if not nosarch.engine.output.prompt_confirm("Delete all mise data?", default=False):
+            return
+
+        for path in present:
+            if path.is_symlink() or path.is_file():
+                path.unlink(missing_ok=True)
+            elif path.is_dir():
+                shutil.rmtree(path, ignore_errors=True)
+
+        nosarch.engine.output.print_info("Deleted mise data.")
 
     @override
     def file_variables(self) -> dict[str, str]:
-        return {"%USER%": self._username}
+        return {"%USER%": self._username, "%EDITOR%": default_editor(self._editors)}
 
     @override
     def files(self) -> dict[str, File]:

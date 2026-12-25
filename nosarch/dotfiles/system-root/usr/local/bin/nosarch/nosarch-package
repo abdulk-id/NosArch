@@ -7,11 +7,15 @@ set -eu
 ## === Utilities ===
 PACKAGE_LIB_DIR="/usr/local/bin/util/package"
 
+# The libraries are sourced from their installed paths, which shellcheck cannot follow
+# shellcheck source=/dev/null
 . "/usr/local/bin/util/sudo-keepalive.sh"
+# shellcheck source=/dev/null
 . "$PACKAGE_LIB_DIR/common.sh"
 
 # Shipped by SystemModule rather than by a packaging module, because it has to stay
 # available after a method's module is disabled. See the file itself.
+# shellcheck source=/dev/null
 . "$PACKAGE_LIB_DIR/cleanup.sh"
 
 # Every packaging method nosarch-package can drive, in the order the remove picker lists and removes them.
@@ -21,6 +25,7 @@ PACKAGE_METHODS="arch aur appimage flatpak homebrew snap"
 
 for method in $PACKAGE_METHODS; do
     if [ -f "$PACKAGE_LIB_DIR/$method.sh" ]; then
+        # shellcheck source=/dev/null
         . "$PACKAGE_LIB_DIR/$method.sh"
     fi
 done

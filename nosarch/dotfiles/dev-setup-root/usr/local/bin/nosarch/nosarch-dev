@@ -100,6 +100,8 @@ setup_none() {
 
 ## === Features ===
 select_language() {
+    # Intentional word splitting: the language list is space-separated
+    # shellcheck disable=SC2086
     set -- $SUPPORTED_LANGUAGES
 
     # Use fzf if available; otherwise use a numbered list
@@ -240,6 +242,8 @@ new_try_project() {
 }
 
 list_tries() {
+    # Single quotes are intended: the shell fzf starts expands these, not this script
+    # shellcheck disable=SC2016
     TRY_LIST_CMD='
         cd "$TRIES_DIR" 2>/dev/null || exit 1
         for try in */; do
@@ -248,6 +252,8 @@ list_tries() {
         done | sort --reverse --numeric-sort | cut --fields=2-
     '
 
+    # Single quotes are intended: the shell fzf starts expands these, not this script
+    # shellcheck disable=SC2016
     TRY_PREVIEW_CMD='
         item={}
         proj_dir="$TRIES_DIR/$item"
@@ -268,6 +274,8 @@ list_tries() {
         fi
     '
 
+    # Single quotes are intended: the shell fzf starts expands these, not this script
+    # shellcheck disable=SC2016
     TRY_RENAME_CMD='
         item={}
         [ -z "$item" ] && exit 0
@@ -312,6 +320,8 @@ list_tries() {
         fi
     '
 
+    # Single quotes are intended: the shell fzf starts expands these, not this script
+    # shellcheck disable=SC2016
     TRY_DELETE_CMD='
         item={}
         [ -z "$item" ] && exit 0

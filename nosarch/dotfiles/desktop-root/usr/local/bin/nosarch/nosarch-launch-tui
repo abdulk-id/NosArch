@@ -8,6 +8,12 @@ show_help() {
     cat <<EOF
 Usage:
     nosarch-launch-tui <command> [args...]
+    nosarch-launch-tui help
+
+Run <command> in a floating terminal window, or focus its window if it is already open.
+
+Options:
+    -h, --help, help        Show this help message
 EOF
 }
 
@@ -24,6 +30,13 @@ shell_quote() {
 }
 
 ## Action
+case "${1:-}" in
+    help|-h|--help)
+        show_help
+        exit 0
+        ;;
+esac
+
 for cmd in hyprctl jq; do
     _ensure_command "$cmd"
 done

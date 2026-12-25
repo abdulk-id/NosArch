@@ -4,6 +4,7 @@
 
 set -eu
 
+## === Utilities ===
 PACKAGE_LIB_DIR="/usr/local/bin/util/package"
 
 . "/usr/local/bin/util/sudo-keepalive.sh"
@@ -55,6 +56,8 @@ AppImage options:
 AppImages are not updated automatically. To update one, install the new file and remove the old one.
 EOF
 }
+
+## === Features ===
 
 ## === Arch and AUR ===
 arch_summary() {
@@ -349,6 +352,7 @@ list_methods() {
     done
 }
 
+## ===
 main() {
     if [ "$#" -eq 0 ]; then
         show_help

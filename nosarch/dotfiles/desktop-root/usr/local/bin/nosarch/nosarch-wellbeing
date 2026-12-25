@@ -24,7 +24,7 @@ Eyesight actions:
 EOF
 }
 
-## === Actions logic ===
+## === Features ===
 send_eyesight_reminder() {
     # Skip the reminder while the screen is shared (the script's exit status says whether it is)
     if sh /usr/local/bin/util/detect-screen-sharing.sh >/dev/null; then
@@ -86,7 +86,6 @@ start_eyesight_timer() {
         systemctl --user start nosarch-eyesight-reminder.timer
     fi
 }
-
 
 ## ===
 main() {

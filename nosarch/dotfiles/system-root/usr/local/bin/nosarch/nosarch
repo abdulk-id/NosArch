@@ -3,6 +3,7 @@
 
 set -eu
 
+## === Utilities ===
 TAB=$(printf '\t')
 NL='
 '
@@ -205,6 +206,7 @@ print_command_table() {
         }'
 }
 
+## === Features ===
 show_main_help() {
     cat <<'EOF'
 NosArch command center
@@ -335,6 +337,7 @@ dispatch() {
     exit 1
 }
 
+## ===
 main() {
     load_commands
 

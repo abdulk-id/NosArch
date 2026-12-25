@@ -4,6 +4,7 @@
 
 set -eu
 
+## === Utilities ===
 # Defaults for environments that do not export these (environment.d sets them only for profiles NosArch ships them in).
 : "${VISUAL:=${EDITOR:-nano}}"
 : "${TERMINAL:=xdg-terminal-exec}"

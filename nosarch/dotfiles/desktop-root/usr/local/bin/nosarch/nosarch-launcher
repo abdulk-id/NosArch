@@ -25,21 +25,30 @@ _ensure_command() {
     fi
 }
 
+## === Features ===
+open_launcher() {
+    # _ensure_command vicinae
+    # vicinae toggle
+
+    _ensure_command walker
+
+    if [ -n "${1:-}" ]; then
+        walker --provider "$1"
+    else
+        walker
+    fi
+}
+
 ## ===
-# _ensure_command vicinae
-# vicinae toggle
+main() {
+    case "${1:-}" in
+        help|-h|--help)
+            show_help
+            ;;
+        *)
+            open_launcher "$@"
+            ;;
+    esac
+}
 
-case "${1:-}" in
-    help|-h|--help)
-        show_help
-        exit 0
-        ;;
-esac
-
-_ensure_command walker
-
-if [ -n "${1:-}" ]; then
-    walker --provider "$1"
-else
-    walker
-fi
+main "$@"

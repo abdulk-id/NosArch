@@ -395,6 +395,15 @@ class SystemModule(nosarch.engine.Module):
     # `after_update` hook actions ---
     def _update_limine_conf_settings(self) -> None:
         path = "/boot/limine.conf"
+        # `limine-mkinitcpio` (ApplyModule, which runs last) creates this file, so on a first run it is not there yet.
+        # The next run applies the settings.
+        if not os.path.isfile(path):
+            return
+
+        # `default_entry` is a 1-based index over the menu, and the generated OS entry is an expanded directory
+        # (`/+Arch Linux`), so 2 is its first kernel entry. limine-entry-tool writes the same value when it creates
+        # the file. Which kernel that is follows the order the tool generates, which with the LTS kernel enabled
+        # is not pinned here. Selecting by entry path instead needs the generated entry names.
         settings: dict[str, str] = {"timeout": "3", "default_entry": "2"}
 
         with open(path, "r", encoding="utf-8") as f:

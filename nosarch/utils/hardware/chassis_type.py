@@ -20,18 +20,23 @@ def is_laptop() -> bool:
         return False
 
 
-def has_battery() -> bool:
-    power_supplies: Path = Path("/sys/class/power_supply")
+def has_battery(power_supplies: Path = Path("/sys/class/power_supply")) -> bool:
+    """Whether the machine has a battery of its own, not one in a peripheral such as a wireless mouse or a gamepad."""
     if not power_supplies.exists():
         return False
 
     for device in power_supplies.iterdir():
         type_file: Path = device / "type"
 
-        if not type_file.exists():
+        if not type_file.exists() or type_file.read_text().strip() != "Battery":
             continue
 
-        if type_file.read_text().strip() == "Battery":
-            return True
+        # A peripheral's battery reports `Device`. The attribute is absent when the driver does not say, as
+        # with ACPI laptop batteries, and those are the machine's own.
+        scope_file: Path = device / "scope"
+        if scope_file.exists() and scope_file.read_text().strip() == "Device":
+            continue
+
+        return True
 
     return False

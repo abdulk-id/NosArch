@@ -154,6 +154,7 @@ class AISetupModule(nosarch.engine.Module):
 # - gemini-cli -> pacman.packages
 # - grok-build-cli -> aur.custom_packages
 # - kilocode -> aur.packages
+# - mimocode -> aur.custom_packages
 # - muse-code -> aur.custom_packages
 # - omp -> aur.custom_packages
 # - opencode -> pacman.packages
@@ -162,9 +163,9 @@ class AISetupModule(nosarch.engine.Module):
 # Apps:
 # - chatgpt-desktop -> aur.packages
 # - claude-desktop -> aur.packages
-# - grok-build-desktop -> aur.custom_packages
 # - devin-desktop -> aur.packages
 # - github-copilot-app -> aur.custom_packages
+# - grok-build -> aur.custom_packages
 # - opencode-desktop -> pacman.packages
 #
 # Control planes:

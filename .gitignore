@@ -4,7 +4,6 @@
 !.zed/
 !.editorconfig
 !.github/
-!.drafts/
 !.pre-commit-config.yaml
 
 __pycache__

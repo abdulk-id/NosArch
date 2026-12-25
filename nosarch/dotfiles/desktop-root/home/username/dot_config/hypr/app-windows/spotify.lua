@@ -5,10 +5,6 @@ hl.window_rule({
     match = {
         initial_class = "Spotify"
     },
-    -- Static effects
-    float = true,
-    size = { "1280", "720" },
-    center = true,
 
     -- Dynamic effects
     tag = "+spotify-player",

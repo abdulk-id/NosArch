@@ -1,14 +1,10 @@
 from nosarch.definition.user_config import DevSetup, UserConfigReader
 
-# The browser the desktop module installs. Zen was dropped from the definition, so its entries pointed at nothing.
-_BROWSER: str = "firefox.desktop"
-
+# No browser is listed. A browser's own "make default" setting writes ~/.config/mimeapps.list, which is read before
+# this file, and until one does, xdg and gio pick an installed browser. A hidden routing entry here would not
+# help: xdg treats a Hidden=true entry as deleted, while gio still hands links to it.
 desktop_mimes: dict[str, str] = {
     "inode/directory": "org.gnome.Nautilus.desktop",
-    # Browser
-    "x-scheme-handler/http": _BROWSER,
-    "x-scheme-handler/https": _BROWSER,
-    "x-scheme-handler/chrome": _BROWSER,
     # Images
     "image/png": "org.gnome.Loupe.desktop",
     "image/jpeg": "org.gnome.Loupe.desktop",

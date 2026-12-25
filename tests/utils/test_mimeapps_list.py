@@ -48,4 +48,6 @@ def test_no_entry_points_at_a_removed_app() -> None:
     entries: dict[str, str] = _entries(mimeapps_list.render_mimeapps(DevSetup(enabled=True, editors=["zed"])))
     assert "zen.desktop" not in entries.values()
     assert "github-handler.desktop" not in entries.values()
-    assert entries["x-scheme-handler/https"] == "firefox.desktop"
+
+    # The browser is left to the browser's own default setting.
+    assert not any(mime.startswith("x-scheme-handler/http") for mime in entries)

@@ -229,17 +229,20 @@ idle_lock_status_waybar() {
 }
 
 session_lock() {
+    # None of these steps may stop the lock: under `set -e` a failing pkill
+    # (Bitwarden not running) or hyprctl would exit before hyprlock starts.
+
     # Close Bitwarden if installed
     if command -v bitwarden >/dev/null 2>&1; then
-        pkill -i bitwarden
+        pkill --ignore-case bitwarden || true
     fi
 
     # Set keyboard layout to default (first layout)
-    hyprctl switchxkblayout all 0 > /dev/null 2>&1
+    hyprctl switchxkblayout all 0 >/dev/null 2>&1 || true
 
     # Stop the eyesight reminder timer (desktop module; skip when absent)
     if [ -x "$WELLBEING_BIN" ]; then
-        "$WELLBEING_BIN" eyesight stop
+        "$WELLBEING_BIN" eyesight stop || true
     fi
 
     # Lock the screen (use lock helper script to avoid blocking)

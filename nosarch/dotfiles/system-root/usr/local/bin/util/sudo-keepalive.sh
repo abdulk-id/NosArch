@@ -1,6 +1,10 @@
 #!/bin/sh
 # Managed by NosArch
 
+# Sourced by nosarch-package, never run.
+
+set -eu
+
 start_sudo_keepalive() {
     sudo --validate || return 1
 

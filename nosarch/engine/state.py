@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import nosarch.engine.changes
+import nosarch.engine.fs
 
 STATE_FILE: str = "/var/lib/nosarch/state.json"
 STATE_VERSION: int = 1
@@ -52,7 +53,7 @@ class State:
 
     def save(self) -> None:
         directory: str = os.path.dirname(STATE_FILE)
-        os.makedirs(directory, mode=0o755, exist_ok=True)
+        nosarch.engine.fs.make_directories(directory)
 
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=directory, delete=False) as temporary:
             json.dump(self.to_json(), temporary, indent=2, sort_keys=True)

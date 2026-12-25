@@ -10,6 +10,7 @@ import urllib.request
 from dataclasses import dataclass, field
 
 import nosarch.engine.command
+import nosarch.engine.fs
 import nosarch.engine.output
 import nosarch.engine.setup
 import nosarch.engine.state
@@ -372,8 +373,8 @@ class Builder:
     def prepare(self) -> None:
         if os.path.exists(self._settings.build_dir):
             shutil.rmtree(self._settings.build_dir)
-        os.makedirs(self._settings.build_dir, mode=0o755)
-        os.makedirs(self._settings.package_cache_dir, mode=0o755, exist_ok=True)
+        nosarch.engine.fs.make_directories(self._settings.build_dir)
+        nosarch.engine.fs.make_directories(self._settings.package_cache_dir)
 
     def cleanup(self) -> None:
         shutil.rmtree(self._settings.build_dir, ignore_errors=True)
@@ -418,10 +419,10 @@ class Builder:
             return
 
         nosarch.engine.output.print_info("Creating a clean chroot to build in.")
-        os.makedirs(self._chroot_dir, mode=0o755, exist_ok=True)
+        nosarch.engine.fs.make_directories(self._chroot_dir)
 
         empty_hooks: str = os.path.join(self._settings.build_dir, "empty-hooks")
-        os.makedirs(empty_hooks, exist_ok=True)
+        nosarch.engine.fs.make_directories(empty_hooks)
         conf: str = os.path.join(self._settings.build_dir, "chroot-pacman.conf")
 
         lines: list[str] = []

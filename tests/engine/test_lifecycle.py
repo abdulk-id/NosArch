@@ -321,3 +321,16 @@ def test_a_step_that_fails_partway_keeps_what_it_already_changed(box: harness.Bo
     box.apply(heard)
 
     assert heard.changes[0].changed_files == {a, b}
+
+
+def test_directories_the_engine_creates_are_open_to_read_under_a_strict_umask(box: harness.Box) -> None:
+    # Under sudo the umask can be 077. The state directory must stay readable for a dry run without root.
+    previous: int = os.umask(0o077)
+    try:
+        box.apply(box.rec("m", files={box.path("deep/er/a"): nosarch.engine.File(content="a\n")}))
+    finally:
+        os.umask(previous)
+
+    assert box.mode("deep") == 0o755
+    assert box.mode("deep/er") == 0o755
+    assert stat.S_IMODE(os.stat(os.path.dirname(nosarch.engine.state.STATE_FILE)).st_mode) == 0o755

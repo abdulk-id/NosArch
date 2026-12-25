@@ -86,19 +86,9 @@ def _link_differences(target: str, link: nosarch.engine.fs.Symlink) -> list[str]
     return []
 
 
-def _make_parents(directory: str, uid: int | None, gid: int | None) -> None:
-    if os.path.isdir(directory):
-        return
-
-    _make_parents(os.path.dirname(directory), uid, gid)
-    os.mkdir(directory, 0o755)
-    if uid is not None or gid is not None:
-        os.chown(directory, uid if uid is not None else -1, gid if gid is not None else -1)
-
-
 def _write_file(target: str, content: bytes, mode: int, uid: int | None, gid: int | None) -> None:
     directory: str = os.path.dirname(target)
-    _make_parents(directory, uid, gid)
+    nosarch.engine.fs.make_directories(directory, uid, gid)
 
     try:
         existing: os.stat_result | None = os.lstat(target)
@@ -125,7 +115,7 @@ def _write_file(target: str, content: bytes, mode: int, uid: int | None, gid: in
 
 def _write_link(target: str, link: nosarch.engine.fs.Symlink) -> None:
     uid, gid = link.ids()
-    _make_parents(os.path.dirname(target), uid, gid)
+    nosarch.engine.fs.make_directories(os.path.dirname(target), uid, gid)
 
     if os.path.lexists(target):
         os.unlink(target)

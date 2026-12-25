@@ -152,8 +152,11 @@ def _build_and_install(
         nosarch.engine.command.run(["pacman", "-D", "--asexplicit", *sorted(explicit)], capture=True)
 
     if not settings.clean_chroot:
-        leftovers: set[str] = set(nosarch.engine.command.run(["pacman", "-Qqdt"], capture=True, check=False).split())
-        leftovers &= set(nosarch.engine.pacman_db.local_packages()) - before
+        # Not `pacman -Qqdt`: it exits 1 when there is nothing to list, which warned after every build.
+        after: dict[str, nosarch.engine.pacman_db.LocalPackage] = nosarch.engine.pacman_db.local_packages()
+        leftovers: set[str] = {
+            name for name, pkg in after.items() if name not in before and not pkg.explicit and not pkg.required_by
+        }
         if leftovers:
             nosarch.engine.output.print_list("Removing build dependencies:", leftovers)
             nosarch.engine.command.run(["pacman", "-Rns", "--noconfirm", *sorted(leftovers)])

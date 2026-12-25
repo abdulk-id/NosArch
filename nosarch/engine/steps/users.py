@@ -94,7 +94,12 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
     for username in sorted(set(ctx.state.created_users) - declared):
         nosarch.engine.output.print_info(f"Deleting user {username}.")
         if not ctx.dry_run:
-            nosarch.engine.command.run(["userdel", username], check=False)
+            # A failed delete, such as for an account that is logged in, keeps it recorded so the next run tries again.
+            try:
+                nosarch.engine.command.run(["userdel", username])
+            except nosarch.engine.command.CommandFailedError as error:
+                nosarch.engine.output.print_warning(f"Could not delete user {username}: {error}")
+                continue
             ctx.state.created_users.remove(username)
 
 

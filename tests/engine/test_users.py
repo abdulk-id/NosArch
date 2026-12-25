@@ -206,3 +206,25 @@ def test_a_file_whose_owner_never_exists_fails_a_real_run(box: harness.Box, acco
         box.apply(module, steps=STEPS)
 
     assert not box.exists("a.conf")
+
+
+def test_an_account_created_before_a_failing_one_is_still_recorded(
+    box: harness.Box, accounts: harness.Accounts
+) -> None:
+    box.commands.fail_if(lambda cmd: cmd[0] == "useradd" and cmd[-1] == "carol")
+
+    with pytest.raises(nosarch.engine.command.CommandFailedError):
+        box.apply(users=[nosarch.engine.User("bob"), nosarch.engine.User("carol")], steps=STEPS)
+
+    assert accounts.has_user("bob")
+    assert box.state().created_users == ["bob"]  # pyright: ignore[reportOptionalMemberAccess]
+
+
+def test_an_account_that_could_not_be_deleted_stays_recorded(box: harness.Box, accounts: harness.Accounts) -> None:
+    box.apply(users=[nosarch.engine.User("bob")], steps=STEPS)
+    box.commands.fail("userdel", "bob", code=8)
+
+    box.apply(steps=STEPS)
+
+    assert accounts.has_user("bob")
+    assert box.state().created_users == ["bob"]  # pyright: ignore[reportOptionalMemberAccess]

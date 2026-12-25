@@ -299,3 +299,25 @@ def test_changes_survive_a_run_that_stops_before_the_hooks(box: harness.Box) -> 
     box.apply(heard)
 
     assert heard.changes[0].files_changed(a)
+
+
+def test_a_step_that_fails_partway_keeps_what_it_already_changed(box: harness.Box) -> None:
+    a: str = box.path("a.conf")
+    b: str = box.path("b.conf")
+    broken: dict[str, nosarch.engine.File] = {
+        a: nosarch.engine.File(content="a\n"),
+        b: nosarch.engine.File(source_file=box.path("missing")),
+    }
+
+    with pytest.raises(nosarch.engine.fs.InstallError):
+        box.apply(box.rec("m", files=broken))
+
+    assert box.read("a.conf") == "a\n"
+    assert box.state().files == {"m": [a]}  # pyright: ignore[reportOptionalMemberAccess]
+
+    heard: harness.Rec = box.rec(
+        "m", files={a: nosarch.engine.File(content="a\n"), b: nosarch.engine.File(content="b\n")}
+    )
+    box.apply(heard)
+
+    assert heard.changes[0].changed_files == {a, b}

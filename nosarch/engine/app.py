@@ -77,11 +77,17 @@ def _unseen_changes(
 
 
 def _run_step(ctx: nosarch.engine.setup.Context, step: str, carried: dict[str, nosarch.engine.changes.Changes]) -> None:
-    nosarch.engine.steps.STEPS[step](ctx)
-    _diff_declarations(ctx, nosarch.engine.steps.KINDS.get(step, ()))
-    if ctx.dry_run:
-        return
+    # A step records a change only once it is made, so what a failed step already did is saved before the error
+    # stops the run. Its declarations are not, so the next run diffs them again.
+    try:
+        nosarch.engine.steps.STEPS[step](ctx)
+        _diff_declarations(ctx, nosarch.engine.steps.KINDS.get(step, ()))
+    finally:
+        if not ctx.dry_run:
+            _save_pending(ctx, carried)
 
+
+def _save_pending(ctx: nosarch.engine.setup.Context, carried: dict[str, nosarch.engine.changes.Changes]) -> None:
     for module in ctx.setup.modules:
         unseen: nosarch.engine.changes.Changes = _unseen_changes(ctx, carried, module.name)
         if unseen:

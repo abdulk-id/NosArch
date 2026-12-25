@@ -160,13 +160,13 @@ def _guard(prefix: str, action: Callable[[], None]) -> None:
         raise nosarch.engine.fs.InstallError(f"{prefix}{error.strerror or error}.") from error
 
 
-def run(ctx: nosarch.engine.setup.Context) -> None:
-    nosarch.engine.output.print_summary("Checking files.")
-
-    entries: dict[str, _Entry] = _gather(ctx)
-    updated: list[str] = []
-    unreadable: list[str] = []
-
+def _install(
+    ctx: nosarch.engine.setup.Context,
+    entries: dict[str, _Entry],
+    updated: list[str],
+    unreadable: list[str],
+    written: dict[str, str],
+) -> None:
     for target, entry in entries.items():
         try:
             if entry.symlink is not None:
@@ -200,6 +200,29 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
         if differences:
             updated.append(f"{target} ({', '.join(differences)})")
             ctx.changes_for(entry.module).changed_files.add(target)
+            written[target] = entry.module
+
+
+def run(ctx: nosarch.engine.setup.Context) -> None:
+    nosarch.engine.output.print_summary("Checking files.")
+
+    entries: dict[str, _Entry] = _gather(ctx)
+    updated: list[str] = []
+    unreadable: list[str] = []
+    written: dict[str, str] = {}
+
+    try:
+        _install(ctx, entries, updated, unreadable, written)
+    except BaseException:
+        nosarch.engine.output.print_list("Updated files:", updated, one_per_line=True)
+        # What was written so far is owned now, so a later run removes it once it is no longer declared. Nothing was
+        # removed yet, so every path owned before stays recorded too.
+        if not ctx.dry_run:
+            for target, module in written.items():
+                owned: list[str] = ctx.state.files.setdefault(module, [])
+                if target not in owned:
+                    owned.append(target)
+        raise
 
     previous_owner: dict[str, str] = {path: module for module, paths in ctx.state.files.items() for path in paths}
 

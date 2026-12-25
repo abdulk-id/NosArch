@@ -1,7 +1,3 @@
-[build-system]
-requires = ["setuptools>=69"]
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "nosarch"
 version = "0.0.0"
@@ -11,9 +7,6 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = []
-
-[tool.setuptools.packages.find]
-include = ["nosarch", "nosarch.*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

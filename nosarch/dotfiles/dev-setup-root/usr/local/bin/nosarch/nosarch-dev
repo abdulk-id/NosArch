@@ -16,7 +16,7 @@ Commands:
 
 New Try options:
     -g|--no-git             Skip making a Git repository
-    -l|--lang <lang>        Language to use
+    -l|--language <lang>    Language to use
     -n|--name <name>        Name of the try
 
 
@@ -147,7 +147,7 @@ new_try_project() {
                 proj_name="$2"
                 shift 2
                 ;;
-            -l|--language)
+            -l|--language|--lang)
                 if [ "$#" -lt 2 ]; then
                     echo "$1 requires a value." >&2
                     return 1

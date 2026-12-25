@@ -26,7 +26,8 @@ EOF
 
 ## === Actions logic ===
 send_eyesight_reminder() {
-    if bash /usr/local/bin/util/detect-screen-sharing.sh; then
+    # Skip the reminder while the screen is shared (the script's exit status says whether it is)
+    if sh /usr/local/bin/util/detect-screen-sharing.sh >/dev/null; then
         return
     fi
 

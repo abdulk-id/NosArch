@@ -38,6 +38,7 @@ class Call:
     user: str | None
     check: bool
     capture: bool
+    env: dict[str, str] | None = None
 
 
 class Commands:
@@ -84,7 +85,7 @@ class Commands:
         check: bool = True,
         cwd: str | None = None,
     ) -> str:
-        self.calls.append(Call(list(cmd), user, check, capture))
+        self.calls.append(Call(list(cmd), user, check, capture, dict(env) if env else None))
         self._log.append("cmd " + " ".join(cmd))
 
         for prefix, code, stderr in self._failures:

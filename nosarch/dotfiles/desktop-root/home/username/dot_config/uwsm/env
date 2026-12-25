@@ -2,3 +2,7 @@
 
 source ~/.config/uwsm/fcitx
 source ~/.config/uwsm/wayland
+
+# The login shell only adds this in .bashrc after its interactive check, so the graphical session
+# lacked it. AppImages and Steam (steamos-session-select) are linked into it.
+export PATH="$HOME/.local/bin:$PATH"

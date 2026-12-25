@@ -26,6 +26,11 @@ _PACKAGE_FILE: re.Pattern[str] = re.compile(r"^(?P<stem>.+)\.pkg\.tar(\.[A-Za-z0
 
 _HOST_PACMAN_CONF: str = "/etc/pacman.conf"
 
+# Where a build downloads its sources. AppArmor's curl profile (from the apparmor package) lets curl write only under
+# home and temporary directories, so a download into the build directory is denied: makepkg fails with "Failed to
+# open the file ….part: Permission denied". /var/tmp is on disk, unlike /tmp, which is a size-limited tmpfs.
+_SOURCES_PARENT: str = "/var/tmp"
+
 
 class AurError(Exception):
     pass
@@ -451,21 +456,27 @@ class Builder:
         nosarch.engine.command.run(["chown", "--recursive", self._settings.build_user, directory])
 
         nosarch.engine.output.print_summary(f"Building {base}.")
-        environment: dict[str, str] = {"PKGDEST": directory}
+        # The profile only lets curl write a file its user owns, so the directory belongs to the build user.
+        sources: str = tempfile.mkdtemp(prefix=f"nosarch-{base}-", dir=_SOURCES_PARENT)
+        try:
+            nosarch.engine.command.run(["chown", self._settings.build_user, sources])
+            environment: dict[str, str] = {"PKGDEST": directory, "SRCDEST": sources}
 
-        if self._settings.clean_chroot:
-            self._ensure_chroot()
-            cmd: list[str] = ["makechrootpkg", "-c", "-r", self._chroot_dir, "-U", self._settings.build_user]
-            for file in needed_files:
-                cmd += ["-I", file]
-            nosarch.engine.command.run(cmd, cwd=directory, env=environment)
-        else:
-            nosarch.engine.command.run(
-                ["makepkg", "--noconfirm", "--cleanbuild"],
-                user=self._settings.build_user,
-                cwd=directory,
-                env=environment,
-            )
+            if self._settings.clean_chroot:
+                self._ensure_chroot()
+                cmd: list[str] = ["makechrootpkg", "-c", "-r", self._chroot_dir, "-U", self._settings.build_user]
+                for file in needed_files:
+                    cmd += ["-I", file]
+                nosarch.engine.command.run(cmd, cwd=directory, env=environment)
+            else:
+                nosarch.engine.command.run(
+                    ["makepkg", "--noconfirm", "--cleanbuild"],
+                    user=self._settings.build_user,
+                    cwd=directory,
+                    env=environment,
+                )
+        finally:
+            shutil.rmtree(sources, ignore_errors=True)
 
         products: dict[str, tuple[str, str]] = _package_files(directory)
         for info in infos:

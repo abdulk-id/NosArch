@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import harness
@@ -146,6 +147,8 @@ def _host_build(tmp_path: Path) -> nosarch.engine.setup.AurSettings:
 
 def _builds_foo(box: harness.Box, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """`foo` 1-1 in the AUR at commit abc123, not installed, and a makepkg that produces its package file."""
+    (tmp_path / "var-tmp").mkdir()
+    monkeypatch.setattr(nosarch.engine.aur, "_SOURCES_PARENT", str(tmp_path / "var-tmp"))
     _aur_answers(monkeypatch, [{"Name": "foo", "PackageBase": "foo", "Version": "1-1"}])
     monkeypatch.setattr(nosarch.engine.pacman_db, "local_packages", dict)
     box.commands.answer("git", "-C", output="abc123\n")
@@ -193,3 +196,21 @@ def test_a_dependency_with_several_providers_is_not_chosen_without_a_terminal(mo
 
     with pytest.raises(nosarch.engine.aur.AurError, match="evil-libfoo, libfoo-git"):
         resolver._foreign_provider("libfoo")  # pyright: ignore[reportPrivateUsage]
+
+
+@pytest.mark.usefixtures("no_terminal")
+def test_sources_download_into_a_temporary_directory_the_build_user_owns(
+    box: harness.Box, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # AppArmor's curl profile denies writes outside home and the temporary directories, and to files of other users.
+    nosarch.engine.state.State(aur_reviewed={"foo": "abc123"}).save()
+    _builds_foo(box, monkeypatch, tmp_path)
+
+    box.apply(_DeclaresAur(box.log, {"foo"}), steps=STEPS, aur=_host_build(tmp_path))
+
+    build: harness.Call = next(call for call in box.commands.calls if call.argv[0] == "makepkg")
+    assert build.env is not None
+    sources: str = build.env["SRCDEST"]
+    assert os.path.dirname(sources) == str(tmp_path / "var-tmp")
+    assert ["chown", "nobody", sources] in box.argv
+    assert not os.path.exists(sources)

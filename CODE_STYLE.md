@@ -27,7 +27,7 @@
 
 ## Shell Script style
 
-- Shell scripts must be strictly POSIX-compliant.
+- Shell scripts must use POSIX shell syntax. Command options may be GNU long options, as Arch ships GNU coreutils.
 - Shell scripts must use `set -eu` for reliable error handling.
 - Always use longer forms of command options when available, because they make intent clear in context.
   (e.g., `jq --raw-output` instead of `jq -r`).

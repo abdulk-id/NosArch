@@ -10,6 +10,9 @@ Set `advanced.enable_nosarch_works` to `true` in `~/.nosarch_config.json` to ins
 
 ## Testing
 
+Test on a machine running NosArch, with `advanced.enable_nosarch_works` set, which installs `python-pytest` and
+`shellcheck`. A QEMU VM for machines that do not run NosArch is planned and does not exist yet.
+
 - Shell scripts: `shellcheck`.
 - Definition code: `mise dryrun`. Without a state file, a dry run treats every module as newly enabled.
 - Engine: `mise test-engine` runs against a scratch directory without root. Most tests are real runs, some are dry

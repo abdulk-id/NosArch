@@ -16,12 +16,24 @@ run = "ruff check ."
 description = "Apply Ruff's lint fixes and formatting"
 run = "ruff check --fix . && ruff format ."
 
+[tasks.shellcheck]
+description = "Shellcheck the installer, the package's launcher, and the shell scripts in the dotfiles"
+run = '''
+shellcheck install.sh packaging/arch/nosarch-apply
+# The dotfile scripts are found by shebang, as most have no extension.
+find nosarch/dotfiles -type f -print0 | xargs --null grep --files-with-matches --binary-files=without-match --extended-regexp '^#!.*[/ ](ba|da)?sh( |$)' | xargs --no-run-if-empty shellcheck --shell=sh
+'''
+
 # Coding ---
 [tasks.config-schema]
 description = "Generate `config.schema.json` from the config data classes"
 run = "python3 utils/config_schema_generator.py"
 
 # Tests ---
+[tasks.check]
+description = "Run the checks CI runs: lint, formatting, shellcheck, and the tests that need no root"
+run = ["mise lint", "ruff format --check .", "mise test-config", "mise test-engine", "mise shellcheck"]
+
 [tasks.test-all]
 description = "Run all tests"
 run = ["mise test-config", "mise test-engine", "mise test-engine-root"]

@@ -1,0 +1,57 @@
+name: Check
+
+# The same checks as `mise check`. Keep the two in step.
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+# A newer push to the same branch or pull request makes the running check stale.
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    # The engine targets Arch, so its tests run on Arch.
+    container: archlinux:base-devel
+    steps:
+      # Before checkout, as in release.yml: with git, checkout clones instead of downloading a tarball.
+      - name: Install tools
+        run: pacman --sync --refresh --sysupgrade --noconfirm git python python-pytest ruff shellcheck
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # The steps after this one run even when an earlier one fails, so one run reports every failure.
+      - name: Ruff lint
+        run: ruff check .
+
+      - name: Ruff format
+        if: ${{ !cancelled() }}
+        run: ruff format --check .
+
+      - name: Config schema
+        if: ${{ !cancelled() }}
+        run: python tests/test_config_schema.py
+
+      - name: Engine tests
+        if: ${{ !cancelled() }}
+        run: python -B -m pytest tests/engine -q
+
+      # `mise test-engine-root` (the needs_root tests) is not run: it needs a user namespace, which a container on a
+      # hosted runner usually forbids. Run it locally.
+
+      - name: Shellcheck
+        if: ${{ !cancelled() }}
+        # Same as `mise shellcheck`. The dotfile scripts are found by shebang, as most have no extension.
+        run: |
+          shellcheck install.sh packaging/arch/nosarch-apply
+          find nosarch/dotfiles -type f -print0 \
+            | xargs --null grep --files-with-matches --binary-files=without-match --extended-regexp '^#!.*[/ ](ba|da)?sh( |$)' \
+            | xargs --no-run-if-empty shellcheck --shell=sh

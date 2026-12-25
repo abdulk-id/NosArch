@@ -189,7 +189,9 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
     explicit_foreign: set[str] = {name for name, pkg in foreign.items() if pkg.explicit}
     explicit_native: set[str] = {name for name, pkg in installed.items() if pkg.explicit and pkg.native}
     orphans: set[str] = nosarch.engine.pacman_db.orphans(installed, native=False)
-    protected: set[str] = settings.ignored | _INSTALLER_PACKAGES
+    # A package declared for pacman shows as foreign once its repository drops it or its database is missing. It is
+    # still declared, so it is not removed here.
+    protected: set[str] = settings.ignored | _INSTALLER_PACKAGES | ctx.declared("pacman")
 
     remove, demote = nosarch.engine.pacman_db.split_removals(
         installed,

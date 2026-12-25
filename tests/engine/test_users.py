@@ -228,3 +228,15 @@ def test_an_account_that_could_not_be_deleted_stays_recorded(box: harness.Box, a
 
     assert accounts.has_user("bob")
     assert box.state().created_users == ["bob"]  # pyright: ignore[reportOptionalMemberAccess]
+
+
+def test_an_account_deleted_by_hand_is_forgotten(box: harness.Box, accounts: harness.Accounts) -> None:
+    # Kept recorded, a later account by that name would be deleted although the engine did not create it.
+    box.apply(users=[nosarch.engine.User("bob")], steps=STEPS)
+    box.commands.fail("userdel", "bob", code=6)
+    del accounts.users["bob"]
+
+    box.apply(steps=STEPS)
+
+    assert box.argv == []
+    assert box.state().created_users == []  # pyright: ignore[reportOptionalMemberAccess]

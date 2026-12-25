@@ -92,6 +92,14 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
         _sync(ctx, user, final=False)
 
     for username in sorted(set(ctx.state.created_users) - declared):
+        try:
+            pwd.getpwnam(username)
+        except KeyError:
+            # Deleted by hand. Keeping it recorded would have the engine delete a later account by that name.
+            if not ctx.dry_run:
+                ctx.state.created_users.remove(username)
+            continue
+
         nosarch.engine.output.print_info(f"Deleting user {username}.")
         if not ctx.dry_run:
             # A failed delete, such as for an account that is logged in, keeps it recorded so the next run tries again.

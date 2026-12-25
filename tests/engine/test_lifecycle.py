@@ -279,7 +279,7 @@ def test_a_corrupt_state_file_stops_the_run_before_anything_changes(box: harness
     Path(nosarch.engine.state.STATE_FILE).parent.mkdir(parents=True)
     Path(nosarch.engine.state.STATE_FILE).write_text("{not json")
 
-    with pytest.raises(json.JSONDecodeError):
+    with pytest.raises(RuntimeError, match="not valid JSON"):
         box.apply(box.rec("m", files=_a_file(box, "a")))
 
     assert not box.exists("a")
@@ -339,3 +339,15 @@ def test_directories_the_engine_creates_are_open_to_read_under_a_strict_umask(bo
 def test_two_modules_with_one_name_are_an_error(box: harness.Box) -> None:
     with pytest.raises(ValueError, match="Two modules are named 'm'"):
         box.apply(box.rec("m", units={"a.service"}), box.rec("m", units={"b.service"}))
+
+
+def test_a_state_file_from_a_newer_engine_is_left_alone(box: harness.Box) -> None:
+    newer: str = json.dumps({"version": nosarch.engine.state.STATE_VERSION + 1, "files": {}})
+    Path(nosarch.engine.state.STATE_FILE).parent.mkdir(parents=True)
+    Path(nosarch.engine.state.STATE_FILE).write_text(newer)
+
+    with pytest.raises(RuntimeError, match="newer NosArch"):
+        box.apply(box.rec("m", files=_a_file(box, "a")))
+
+    assert not box.exists("a")
+    assert Path(nosarch.engine.state.STATE_FILE).read_text() == newer

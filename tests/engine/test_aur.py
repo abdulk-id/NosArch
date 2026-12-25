@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import harness
 import pytest
 
 import nosarch.engine.aur
+import nosarch.engine.output
 import nosarch.engine.pacman_db
-from nosarch.engine.steps import pacman
+import nosarch.engine.setup
+import nosarch.engine.state
+from nosarch.engine.steps import aur, pacman
 
 STEPS: tuple[str, ...] = ("aur",)
 
@@ -106,3 +111,65 @@ def test_the_step_stops_when_pacman_cannot_list_native_packages(box: harness.Box
         box.apply(box.rec("m"), steps=STEPS)
 
     assert box.argv == [["pacman", "-Qqn"]]
+
+
+# --- Review without a terminal ----------------------------------------------------------------------------------------
+@pytest.fixture
+def no_terminal(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(nosarch.engine.output, "interactive", lambda: False)
+
+
+class _DeclaresAur(harness.Rec):
+    def __init__(self, log: list[str], names: set[str]) -> None:
+        super().__init__("m", log)
+        self._names: set[str] = names
+
+    @aur.packages
+    def pkgs(self) -> set[str]:
+        return set(self._names)
+
+
+def _aur_answers(monkeypatch: pytest.MonkeyPatch, info: list[dict], providers: tuple[str, ...] = ()) -> None:
+    def answer(self: nosarch.engine.aur.Rpc, url: str) -> dict:
+        if "/search/" in url:
+            return {"results": [{"Name": name} for name in providers]}
+        return {"results": [entry for entry in info if f"={entry['Name']}" in url]}
+
+    monkeypatch.setattr(nosarch.engine.aur.Rpc, "_request", answer)
+
+
+@pytest.mark.usefixtures("no_terminal")
+def test_a_build_that_needs_review_stops_without_a_terminal(
+    box: harness.Box, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Without a terminal every prompt takes its default, which would build the PKGBUILD unread.
+    _aur_answers(monkeypatch, [{"Name": "foo", "PackageBase": "foo", "Version": "1-1"}])
+    monkeypatch.setattr(nosarch.engine.pacman_db, "local_packages", dict)
+    monkeypatch.setattr(nosarch.engine.setup.AurSettings, "package_cache_dir", str(tmp_path / "packages"))
+
+    with pytest.raises(nosarch.engine.aur.AurError, match="--aur-noconfirm"):
+        box.apply(_DeclaresAur(box.log, {"foo"}), steps=STEPS)
+
+    assert box.argv == []
+
+
+@pytest.mark.usefixtures("no_terminal")
+def test_a_review_without_a_terminal_is_not_recorded(tmp_path: Path) -> None:
+    state: nosarch.engine.state.State = nosarch.engine.state.State()
+    builder: nosarch.engine.aur.Builder = nosarch.engine.aur.Builder(nosarch.engine.setup.AurSettings(), state)
+
+    with pytest.raises(nosarch.engine.aur.AurError):
+        builder._review("foo", str(tmp_path))  # pyright: ignore[reportPrivateUsage]
+
+    assert state.aur_reviewed == {}
+
+
+@pytest.mark.usefixtures("no_terminal")
+def test_a_dependency_with_several_providers_is_not_chosen_without_a_terminal(monkeypatch: pytest.MonkeyPatch) -> None:
+    _aur_answers(monkeypatch, [], providers=("evil-libfoo", "libfoo-git"))
+    resolver: nosarch.engine.aur.Resolver = nosarch.engine.aur.Resolver(
+        nosarch.engine.aur.Rpc(), {}, host_satisfies=False
+    )
+
+    with pytest.raises(nosarch.engine.aur.AurError, match="evil-libfoo, libfoo-git"):
+        resolver._foreign_provider("libfoo")  # pyright: ignore[reportPrivateUsage]

@@ -30,6 +30,12 @@ class AurError(Exception):
     pass
 
 
+def require_terminal(action: str) -> None:
+    """Stops a run that would build AUR packages unreviewed: without a terminal, every prompt answers yes."""
+    if not nosarch.engine.output.interactive():
+        raise AurError(f"{action} needs a terminal. Run in one, or pass --aur-noconfirm to build without review.")
+
+
 @dataclass
 class PackageInfo:
     name: str
@@ -248,6 +254,12 @@ class Resolver:
         if not providers:
             raise AurError(f"Nothing in the repositories or the AUR provides '{dependency}'.")
 
+        if len(providers) > 1 and not nosarch.engine.output.interactive():
+            # Taking the first one unasked would build whichever name sorts first.
+            raise AurError(
+                f"Several AUR packages provide {name}: {', '.join(providers)}. "
+                "Run in a terminal to choose one, or declare the one to use."
+            )
         choice: str = (
             providers[0]
             if len(providers) == 1
@@ -377,6 +389,7 @@ class Builder:
     def _review(self, base: str, directory: str) -> None:
         if not self._settings.confirm_builds:
             return
+        require_terminal(f"Reviewing {base}")
 
         head: str = nosarch.engine.command.run(["git", "-C", directory, "rev-parse", "HEAD"], capture=True).strip()
         reviewed: str | None = self._state.aur_reviewed.get(base)

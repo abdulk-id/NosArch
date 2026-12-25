@@ -32,7 +32,7 @@ run = "python3 utils/config_schema_generator.py"
 # Tests ---
 [tasks.check]
 description = "Run the checks CI runs: lint, formatting, shellcheck, and the tests that need no root"
-run = ["mise lint", "ruff format --check .", "mise test-config", "mise test-engine", "mise shellcheck"]
+run = ["mise lint", "ruff format --check .", "mise test-config", "python3 -B -m pytest -q", "mise shellcheck"]
 
 [tasks.test-all]
 description = "Run all tests"

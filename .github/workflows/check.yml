@@ -40,9 +40,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: python tests/test_config_schema.py
 
-      - name: Engine tests
+      # Every test under tests/ (pyproject.toml's testpaths), so a new test directory runs without editing this.
+      - name: Tests
         if: ${{ !cancelled() }}
-        run: python -B -m pytest tests/engine -q
+        run: python -B -m pytest -q
 
       # `mise test-engine-root` (the needs_root tests) is not run: it needs a user namespace, which a container on a
       # hosted runner usually forbids. Run it locally.

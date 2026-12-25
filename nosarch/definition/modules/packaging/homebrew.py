@@ -60,7 +60,8 @@ class HomebrewModule(nosarch.engine.Module):
 
         # Root phase: create the prefix and hand it to the user.
         # (brew refuses to run as root, and owning the prefix up front means the clone needs no privileges.)
-        _ = nosarch.engine.sh(f"mkdir -p {_BREW_PREFIX} && chown -R {self._username}:{self._username} /home/linuxbrew")
+        _ = nosarch.engine.run(["mkdir", "-p", _BREW_PREFIX])
+        _ = nosarch.engine.run(["chown", "-R", f"{self._username}:{self._username}", "/home/linuxbrew"])
 
         # User phase: clone brew, link the launcher, prime the formula data.
         _ = nosarch.engine.sh(

@@ -10,6 +10,7 @@ import urllib.request
 from dataclasses import dataclass, field
 
 import nosarch.engine.command
+import nosarch.engine.fs
 import nosarch.engine.output
 import nosarch.engine.setup
 import nosarch.engine.state
@@ -28,6 +29,12 @@ _HOST_PACMAN_CONF: str = "/etc/pacman.conf"
 
 class AurError(Exception):
     pass
+
+
+def require_terminal(action: str) -> None:
+    """Stops a run that would build an AUR commit unreviewed: without a terminal, every prompt answers yes."""
+    if not nosarch.engine.output.interactive():
+        raise AurError(f"{action} needs a terminal. Run in one, or pass --aur-noconfirm to build without review.")
 
 
 @dataclass
@@ -248,6 +255,12 @@ class Resolver:
         if not providers:
             raise AurError(f"Nothing in the repositories or the AUR provides '{dependency}'.")
 
+        if len(providers) > 1 and not nosarch.engine.output.interactive():
+            # Taking the first one unasked would build whichever name sorts first.
+            raise AurError(
+                f"Several AUR packages provide {name}: {', '.join(providers)}. "
+                "Run in a terminal to choose one, or declare the one to use."
+            )
         choice: str = (
             providers[0]
             if len(providers) == 1
@@ -360,8 +373,8 @@ class Builder:
     def prepare(self) -> None:
         if os.path.exists(self._settings.build_dir):
             shutil.rmtree(self._settings.build_dir)
-        os.makedirs(self._settings.build_dir, mode=0o755)
-        os.makedirs(self._settings.package_cache_dir, mode=0o755, exist_ok=True)
+        nosarch.engine.fs.make_directories(self._settings.build_dir)
+        nosarch.engine.fs.make_directories(self._settings.package_cache_dir)
 
     def cleanup(self) -> None:
         shutil.rmtree(self._settings.build_dir, ignore_errors=True)
@@ -383,6 +396,7 @@ class Builder:
 
         if reviewed == head:
             return
+        require_terminal(f"Reviewing {base}")
 
         if nosarch.engine.output.prompt_confirm(f"Review the PKGBUILD of {base}?", default=True):
             history: str = nosarch.engine.command.run(["git", "-C", directory, "log", "--format=%H"], capture=True)
@@ -405,10 +419,10 @@ class Builder:
             return
 
         nosarch.engine.output.print_info("Creating a clean chroot to build in.")
-        os.makedirs(self._chroot_dir, mode=0o755, exist_ok=True)
+        nosarch.engine.fs.make_directories(self._chroot_dir)
 
         empty_hooks: str = os.path.join(self._settings.build_dir, "empty-hooks")
-        os.makedirs(empty_hooks, exist_ok=True)
+        nosarch.engine.fs.make_directories(empty_hooks)
         conf: str = os.path.join(self._settings.build_dir, "chroot-pacman.conf")
 
         lines: list[str] = []

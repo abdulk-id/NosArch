@@ -16,7 +16,7 @@ Commands:
 
 New Try options:
     -g|--no-git             Skip making a Git repository
-    -l|--lang <lang>        Language to use
+    -l|--language <lang>    Language to use
     -n|--name <name>        Name of the try
 
 
@@ -73,7 +73,7 @@ setup_nodejs() {
     cp "$TEMPLATES_DIR/nodejs/dot_gitignore" "$proj_dir/.gitignore"
 
     echo "  -> running npm init"
-    ( cd "$proj_dir" && npm init -y >/dev/null 2>&1 ) || echo "  ! npm init failed" >&2
+    ( cd "$proj_dir" && npm init --yes >/dev/null 2>&1 ) || echo "  ! npm init failed" >&2
 }
 
 setup_python() {
@@ -91,7 +91,7 @@ setup_rust() {
     # cargo init writes its own .gitignore, so none is added here.
 
     echo "  -> running cargo init"
-    ( cd "$proj_dir" && cargo init -q ) || echo "  ! cargo init failed" >&2
+    ( cd "$proj_dir" && cargo init --quiet ) || echo "  ! cargo init failed" >&2
 }
 
 setup_none() {
@@ -100,6 +100,8 @@ setup_none() {
 
 ## === Features ===
 select_language() {
+    # Intentional word splitting: the language list is space-separated
+    # shellcheck disable=SC2086
     set -- $SUPPORTED_LANGUAGES
 
     # Use fzf if available; otherwise use a numbered list
@@ -147,7 +149,7 @@ new_try_project() {
                 proj_name="$2"
                 shift 2
                 ;;
-            -l|--language)
+            -l|--language|--lang)
                 if [ "$#" -lt 2 ]; then
                     echo "$1 requires a value." >&2
                     return 1
@@ -205,7 +207,7 @@ new_try_project() {
     esac
 
     echo "Creating project directory: $proj_dir"
-    mkdir -p "$proj_dir" || { echo "Failed to create directory." >&2; return 1; }
+    mkdir --parents "$proj_dir" || { echo "Failed to create directory." >&2; return 1; }
 
     echo "Running $lang setup..."
     cp "$TEMPLATES_DIR/dot_gitattributes" "$proj_dir/.gitattributes"
@@ -240,14 +242,18 @@ new_try_project() {
 }
 
 list_tries() {
+    # Single quotes are intended: the shell fzf starts expands these, not this script
+    # shellcheck disable=SC2016
     TRY_LIST_CMD='
         cd "$TRIES_DIR" 2>/dev/null || exit 1
         for try in */; do
             [ -d "$try" ] || continue
-            printf "%s\t%s\n" "$(date -r "$try" +%s)" "${try%/}"
-        done | sort -rn | cut -f2-
+            printf "%s\t%s\n" "$(date --reference "$try" +%s)" "${try%/}"
+        done | sort --reverse --numeric-sort | cut --fields=2-
     '
 
+    # Single quotes are intended: the shell fzf starts expands these, not this script
+    # shellcheck disable=SC2016
     TRY_PREVIEW_CMD='
         item={}
         proj_dir="$TRIES_DIR/$item"
@@ -257,7 +263,7 @@ list_tries() {
         if [ ! -d "$proj_dir" ]; then
             echo "(directory not found)"
         else
-            printf "Last modified: %s\n" "$(date -r "$proj_dir" "+%Y-%m-%d %H:%M")"
+            printf "Last modified: %s\n" "$(date --reference "$proj_dir" "+%Y-%m-%d %H:%M")"
 
             if [ -f "$proj_dir/README.md" ]; then
                 printf "README: \n\n"
@@ -268,6 +274,8 @@ list_tries() {
         fi
     '
 
+    # Single quotes are intended: the shell fzf starts expands these, not this script
+    # shellcheck disable=SC2016
     TRY_RENAME_CMD='
         item={}
         [ -z "$item" ] && exit 0
@@ -312,6 +320,8 @@ list_tries() {
         fi
     '
 
+    # Single quotes are intended: the shell fzf starts expands these, not this script
+    # shellcheck disable=SC2016
     TRY_DELETE_CMD='
         item={}
         [ -z "$item" ] && exit 0
@@ -322,7 +332,7 @@ list_tries() {
 
         case "$confirm" in
             (y|Y)
-                if rm -rf "$target"; then
+                if rm --recursive --force "$target"; then
                     echo "Deleted $item" > /dev/tty
                     sleep 0.5
                 else

@@ -4,13 +4,18 @@
 
 set -eu
 
+## === Utilities ===
 PACKAGE_LIB_DIR="/usr/local/bin/util/package"
 
+# The libraries are sourced from their installed paths, which shellcheck cannot follow
+# shellcheck source=/dev/null
 . "/usr/local/bin/util/sudo-keepalive.sh"
+# shellcheck source=/dev/null
 . "$PACKAGE_LIB_DIR/common.sh"
 
 # Shipped by SystemModule rather than by a packaging module, because it has to stay
 # available after a method's module is disabled. See the file itself.
+# shellcheck source=/dev/null
 . "$PACKAGE_LIB_DIR/cleanup.sh"
 
 # Every packaging method nosarch-package can drive, in the order the remove picker lists and removes them.
@@ -20,6 +25,7 @@ PACKAGE_METHODS="arch aur appimage flatpak homebrew snap"
 
 for method in $PACKAGE_METHODS; do
     if [ -f "$PACKAGE_LIB_DIR/$method.sh" ]; then
+        # shellcheck source=/dev/null
         . "$PACKAGE_LIB_DIR/$method.sh"
     fi
 done
@@ -56,6 +62,8 @@ AppImages are not updated automatically. To update one, install the new file and
 EOF
 }
 
+## === Features ===
+
 ## === Arch and AUR ===
 arch_summary() {
     printf '%s\n' "Install packages from Arch repositories"
@@ -67,18 +75,18 @@ aur_summary() {
 
 # Registered twice rather than as one `[arch]|[aur]` arm: an arm is a literal case
 # pattern, so the two tags have to be spelled out separately.
-register_preview '[arch]' 'paru -Qi -- {3}'
-register_preview '[aur]' 'paru -Qi -- {3}'
+register_preview '[arch]' 'paru --query --info -- {3}'
+register_preview '[aur]' 'paru --query --info -- {3}'
 
 arch_install() {
     for cmd in gum fzf; do
         _ensure_command "$cmd"
     done
 
-    candidates=$(pacman -Slq)
+    candidates=$(pacman --sync --list --quiet)
 
     fzf_output=$(
-        fzf_select "$candidates" 'pacman -Sii {1}' --color 'pointer:green,marker:green'
+        fzf_select "$candidates" 'pacman --sync --info --info {1}' --color 'pointer:green,marker:green'
     ) || return 0
 
     pkg_names=$(printf '%s\n' "$fzf_output" | tr '\n' ' ')
@@ -86,7 +94,7 @@ arch_install() {
     if [ -n "$pkg_names" ]; then
         # shellcheck disable=SC2086
         # pacman does not call sudo itself. with_sudo only keeps the credential alive.
-        if with_sudo sudo pacman -S --needed --noconfirm $pkg_names; then
+        if with_sudo sudo pacman --sync --needed --noconfirm $pkg_names; then
             update_db
 
             gum style --foreground 10 "✓ Installation complete!"
@@ -102,17 +110,17 @@ aur_install() {
         _ensure_command "$cmd"
     done
 
-    candidates=$(paru -Slqa)
+    candidates=$(paru --sync --list --quiet --aur)
 
     fzf_output=$(
-        fzf_select "$candidates" 'paru -Siia {1}' --color 'pointer:green,marker:green'
+        fzf_select "$candidates" 'paru --sync --info --info --aur {1}' --color 'pointer:green,marker:green'
     ) || return 0
 
     pkg_names=$(printf '%s\n' "$fzf_output" | tr '\n' ' ')
 
     if [ -n "$pkg_names" ]; then
         # shellcheck disable=SC2086
-        if with_sudo paru -S --noconfirm $pkg_names; then
+        if with_sudo paru --sync --noconfirm $pkg_names; then
             update_db
 
             gum style --foreground 10 "✓ Installation complete!"
@@ -143,7 +151,7 @@ arch_update() {
 
     gum style --foreground 10 "▸ Updating Arch and AUR packages..."
 
-    if paru -Syu --noconfirm; then
+    if paru --sync --refresh --sysupgrade --noconfirm; then
         # paru -Syu = paru --sync --refresh --sysupgrade
         update_db
 
@@ -162,17 +170,17 @@ arch_update() {
 arch_entries() {
     command -v paru >/dev/null 2>&1 || return 0
 
-    paru -Qeqn | awk '{print "[arch]\tarch\t" $0}'
+    paru --query --explicit --quiet --native | awk '{print "[arch]\tarch\t" $0}'
 }
 
 # Removes the selected rows, whose package names are in column 3.
 arch_remove() {
-    pacman_pkgs=$(printf '%s\n' "$1" | cut -f 3 | tr '\n' ' ')
+    pacman_pkgs=$(printf '%s\n' "$1" | cut --fields=3 | tr '\n' ' ')
 
     gum style --foreground 10 "▸ Removing Arch packages..."
 
     # shellcheck disable=SC2086
-    if with_sudo sudo pacman -Rns --noconfirm $pacman_pkgs; then
+    if with_sudo sudo pacman --remove --nosave --recursive --noconfirm $pacman_pkgs; then
         gum style --foreground 10 "✓ Arch packages removed!"
     else
         gum style --foreground 9 "x Arch removal failed."
@@ -183,11 +191,11 @@ arch_remove() {
 arch_remove_unused() {
     gum style --foreground 10 "▸ Removing unused Arch/AUR packages..."
 
-    orphans=$(pacman -Qdtq || true)
+    orphans=$(pacman --query --deps --unrequired --quiet || true)
 
     if [ -z "$orphans" ]; then
         gum style --foreground 10 "✓ No unused Arch/AUR packages found!"
-    elif printf '%s\n' "$orphans" | with_sudo sudo pacman -Rns --noconfirm -; then
+    elif printf '%s\n' "$orphans" | with_sudo sudo pacman --remove --nosave --recursive --noconfirm -; then
         gum style --foreground 10 "✓ Unused Arch/AUR packages removed!"
     else
         gum style --foreground 9 "x Removing unused Arch/AUR packages failed."
@@ -198,18 +206,18 @@ arch_remove_unused() {
 aur_entries() {
     command -v paru >/dev/null 2>&1 || return 0
 
-    paru -Qeqm | awk '{print "[aur]\taur\t" $0}'
+    paru --query --explicit --quiet --foreign | awk '{print "[aur]\taur\t" $0}'
 }
 
 # Removes the selected rows. `paru -Rns` handles an AUR package's build files and
 # dependencies, which `pacman -Rns` alone would leave behind.
 aur_remove() {
-    aur_pkgs=$(printf '%s\n' "$1" | cut -f 3 | tr '\n' ' ')
+    aur_pkgs=$(printf '%s\n' "$1" | cut --fields=3 | tr '\n' ' ')
 
     gum style --foreground 10 "▸ Removing AUR packages..."
 
     # shellcheck disable=SC2086
-    if with_sudo paru -Rns --noconfirm $aur_pkgs; then
+    if with_sudo paru --remove --nosave --recursive --noconfirm $aur_pkgs; then
         gum style --foreground 10 "✓ AUR packages removed!"
     else
         gum style --foreground 9 "x AUR removal failed."
@@ -250,7 +258,7 @@ remove_packages() {
             if command -v "${method}_entries" >/dev/null 2>&1; then
                 "${method}_entries"
             fi
-        done | sort -t"$TAB_CHAR" -k3,3 -f
+        done | sort --field-separator="$TAB_CHAR" --key=3,3 --ignore-case
     )
 
     if [ -z "$entries" ]; then
@@ -313,7 +321,7 @@ ${PREVIEW_CASES}
 
         rows=$(
             printf '%s\n' "$selected" |
-                awk -F "$TAB_CHAR" -v tag="[$method]" '$1 == tag'
+                awk --field-separator="$TAB_CHAR" --assign tag="[$method]" '$1 == tag'
         )
 
         if [ -z "$rows" ]; then
@@ -349,6 +357,7 @@ list_methods() {
     done
 }
 
+## ===
 main() {
     if [ "$#" -eq 0 ]; then
         show_help

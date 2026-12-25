@@ -36,7 +36,7 @@ run = ["mise lint", "ruff format --check .", "mise test-config", "python3 -B -m 
 
 [tasks.test-all]
 description = "Run all tests"
-run = ["mise test-config", "mise test-engine", "mise test-engine-root"]
+run = ["mise test-config", "mise test-engine", "mise test-engine-root", "mise test-definition"]
 
 [tasks.test-config]
 description = "Test config.schema.json matches the config data classes"
@@ -45,6 +45,10 @@ run = "python3 tests/test_config_schema.py"
 [tasks.test-engine]
 description = "Test the engine without root (run order, hooks, files, units, users and the command runner)"
 run = "python3 -B -m pytest tests/engine -q"
+
+[tasks.test-definition]
+description = "Test the definition layer and the helpers it uses (hardware detection, hooks, config checks)"
+run = "python3 -B -m pytest tests/definition tests/utils -q"
 
 [tasks.test-engine-root]
 description = "Test the engine with root (owners, running as a user) in a user namespace that fakes it"

@@ -78,10 +78,10 @@ homebrew_install() {
     candidates=$(
         {
             "$brew" formulae 2>/dev/null |
-                awk -v tab="$TAB_CHAR" 'NF { print "formula" tab "[formula] " $1 tab $1 }'
+                awk --assign tab="$TAB_CHAR" 'NF { print "formula" tab "[formula] " $1 tab $1 }'
             "$brew" casks 2>/dev/null |
-                awk -v tab="$TAB_CHAR" 'NF { print "cask" tab "[cask] " $1 tab $1 }'
-        } | sort -t "$TAB_CHAR" -k3,3f
+                awk --assign tab="$TAB_CHAR" 'NF { print "cask" tab "[cask] " $1 tab $1 }'
+        } | sort --field-separator="$TAB_CHAR" --key=3,3f
     )
 
     selection=$(
@@ -102,13 +102,13 @@ homebrew_install() {
 
     formulae=$(
         printf '%s\n' "$selection" |
-            awk -F "$TAB_CHAR" '$1 == "formula" { print $3 }' |
+            awk --field-separator="$TAB_CHAR" '$1 == "formula" { print $3 }' |
             tr '\n' ' '
     )
 
     casks=$(
         printf '%s\n' "$selection" |
-            awk -F "$TAB_CHAR" '$1 == "cask" { print $3 }' |
+            awk --field-separator="$TAB_CHAR" '$1 == "cask" { print $3 }' |
             tr '\n' ' '
     )
 
@@ -177,13 +177,13 @@ homebrew_remove() {
 
     formulae=$(
         printf '%s\n' "$1" |
-            awk -F "$TAB_CHAR" '$2 == "formula" { print $3 }' |
+            awk --field-separator="$TAB_CHAR" '$2 == "formula" { print $3 }' |
             tr '\n' ' '
     )
 
     casks=$(
         printf '%s\n' "$1" |
-            awk -F "$TAB_CHAR" '$2 == "cask" { print $3 }' |
+            awk --field-separator="$TAB_CHAR" '$2 == "cask" { print $3 }' |
             tr '\n' ' '
     )
 

@@ -4,6 +4,19 @@
 
 set -eu
 
+show_help() {
+    cat <<EOF
+Usage:
+    nosarch-launcher [menu]
+    nosarch-launcher help
+
+Open the app launcher, or a specific menu such as "menus:session".
+
+Options:
+    -h, --help, help        Show this help message
+EOF
+}
+
 ## === Utilities ===
 _ensure_command() {
     if ! command -v "$1" >/dev/null 2>&1; then
@@ -12,14 +25,30 @@ _ensure_command() {
     fi
 }
 
+## === Features ===
+open_launcher() {
+    # _ensure_command vicinae
+    # vicinae toggle
+
+    _ensure_command walker
+
+    if [ -n "${1:-}" ]; then
+        walker --provider "$1"
+    else
+        walker
+    fi
+}
+
 ## ===
-# _ensure_command vicinae
-# vicinae toggle
+main() {
+    case "${1:-}" in
+        help|-h|--help)
+            show_help
+            ;;
+        *)
+            open_launcher "$@"
+            ;;
+    esac
+}
 
-_ensure_command walker
-
-if [ -n "${1:-}" ]; then
-    walker -m "$1"
-else
-    walker
-fi
+main "$@"

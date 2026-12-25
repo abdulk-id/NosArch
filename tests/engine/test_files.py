@@ -605,3 +605,11 @@ def test_a_dry_run_reads_a_missing_source(box: harness.Box) -> None:
 
     with pytest.raises(nosarch.engine.fs.InstallError, match="Source file doesn't exist"):
         box.apply(module, dry_run=True)
+
+
+@pytest.mark.parametrize("target", ["relative/a.conf", "{root}//a.conf", "{root}/x/../a.conf"])
+def test_a_target_that_is_not_a_normalized_absolute_path_is_an_error(box: harness.Box, target: str) -> None:
+    path: str = target.format(root=box.root)
+
+    with pytest.raises(ValueError, match="normalized absolute path"):
+        box.apply(box.rec("m", files={path: nosarch.engine.File(content="a\n")}))

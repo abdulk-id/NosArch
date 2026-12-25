@@ -1,9 +1,9 @@
 # Managed by NosArch
 
-[Desktop]
+[Desktop Entry]
 Name=Disk Usage
 Comment=Analyze disk usage
 Exec=nosarch-launch-tui dua interactive
 TryExec=dua
 Type=Application
-Categories=Utilities;
+Categories=Utility;

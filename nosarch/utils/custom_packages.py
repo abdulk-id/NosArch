@@ -154,9 +154,11 @@ def _install(revision: str) -> None:
     """
 
     staging: str = f"{CACHE_DIR}.new"
+    previous: str = f"{CACHE_DIR}.old"
 
-    # A leftover from an interrupted run would otherwise make the rename below fail.
+    # A leftover from an interrupted run would otherwise make the renames below fail.
     shutil.rmtree(staging, ignore_errors=True)
+    shutil.rmtree(previous, ignore_errors=True)
 
     try:
         os.makedirs(staging, mode=0o755, exist_ok=True)
@@ -168,13 +170,24 @@ def _install(revision: str) -> None:
         with open(os.path.join(staging, ".revision"), "w", encoding="utf-8") as file:
             file.write(revision + "\n")
 
-        # Replaces the directory in one step, so the cache is never briefly absent.
-        if os.path.exists(CACHE_DIR):
-            shutil.rmtree(CACHE_DIR)
+        # The old copy is renamed aside and deleted only after the new one is in place. Deleting it first would
+        # leave the cache empty for as long as the delete takes, and gone if the rename after it failed. Now the
+        # cache is missing only between two renames, and a failed second rename puts the old copy back.
+        had_previous: bool = os.path.exists(CACHE_DIR)
+        if had_previous:
+            os.rename(CACHE_DIR, previous)
 
-        os.rename(staging, CACHE_DIR)
+        try:
+            os.rename(staging, CACHE_DIR)
+        except OSError:
+            if had_previous:
+                os.rename(previous, CACHE_DIR)
+            raise
     finally:
         shutil.rmtree(staging, ignore_errors=True)
+        # Only once a cache is in place: if putting the old one back failed too, this is the last copy.
+        if os.path.isdir(CACHE_DIR):
+            shutil.rmtree(previous, ignore_errors=True)
 
 
 def _update() -> None:

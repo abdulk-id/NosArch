@@ -12,9 +12,6 @@ hl.bind("SUPER + SHIFT + ALT + B", hl.dsp.exec_cmd("nosarch-launch-app browser-p
     { description = "Open Default Browser (private mode)" })
 hl.bind("SUPER + SHIFT + E", hl.dsp.exec_cmd("nosarch-launch-app editor"), { description = "Open Editor" })
 
--- === Shortcut binds ===
-hl.bind("SUPER + A", hl.dsp.exec_cmd("nosarch-dash"), { description = "Open NosArch Dash" })
-
 -- === Capture Binds ===
 hl.bind("PRINT", hl.dsp.exec_cmd("nosarch-capture screenshot region"), { description = "Screenshow a region" })
 hl.bind("SUPER + PRINT", hl.dsp.exec_cmd("nosarch-capture screenshot window"), { description = "Screenshow a window" })

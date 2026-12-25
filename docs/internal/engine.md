@@ -43,7 +43,10 @@ differently, each by decision:
 - **A command's stdout either streams or is captured.** Capturing returns stdout only, so definition code that parses
   a command's output does not get stderr mixed in.
 - **Hooks get no store, and there are no standalone groups or uids.** Users are declared with their groups, and only
-  accounts the engine created are deleted.
+  accounts the engine created are deleted. The declared groups are the account's whole supplementary list, so a
+  group added by hand, such as `docker`, is taken away on the next run.
+- **A package installed as a dependency that nothing requires is removed**, even when another package lists it as
+  an optional dependency (`pacman -Qdtt`, not `-Qdt`). An optional dependency that should stay is declared.
 - **Only units this engine enabled are disabled.** The systemd step diffs against the units it recorded, so a unit
   enabled by hand, or by a package preset, stays. See
   [`systemd.py`](../../nosarch/engine/steps/systemd.py).

@@ -4,4 +4,35 @@
 # Shutdown Steam (To be called when running Steam in Gamescope embedded mode)
 # Naturally, returns to login manager
 
-steam -shutdown
+set -eu
+
+show_help() {
+    cat <<EOF
+Usage:
+    steamos-session-select [session]
+
+Shut down Steam, which returns to the login manager. Steam passes the session it wants to switch to, and it is ignored.
+
+Commands:
+    help                    Show this help message
+EOF
+}
+
+## === Features ===
+shutdown_steam() {
+    steam -shutdown
+}
+
+## ===
+main() {
+    case "${1:-}" in
+        help|-h|--help)
+            show_help
+            ;;
+        *)
+            shutdown_steam
+            ;;
+    esac
+}
+
+main "$@"

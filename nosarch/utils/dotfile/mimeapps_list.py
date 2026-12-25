@@ -1,11 +1,10 @@
-from nosarch.definition.user_config import UserConfigReader
+from nosarch.definition.user_config import DevSetup, UserConfigReader
 
+# No browser is listed. A browser's own "make default" setting writes ~/.config/mimeapps.list, which is read before
+# this file, and until one does, xdg and gio pick an installed browser. A hidden routing entry here would not
+# help: xdg treats a Hidden=true entry as deleted, while gio still hands links to it.
 desktop_mimes: dict[str, str] = {
     "inode/directory": "org.gnome.Nautilus.desktop",
-    # Browser
-    "x-scheme-handler/http": "zen.desktop",
-    "x-scheme-handler/https": "zen.desktop",
-    "x-scheme-handler/chrome": "zen.desktop",
     # Images
     "image/png": "org.gnome.Loupe.desktop",
     "image/jpeg": "org.gnome.Loupe.desktop",
@@ -40,43 +39,55 @@ desktop_mimes: dict[str, str] = {
     "application/x-iso9660-appimage": "nosarch-appimage-installer.desktop",
 }
 
-dev_mimes: dict[str, str] = {
+# The desktop file of each editor that is a sensible default for code. Editors missing here, such as the JetBrains
+# IDEs and the VS Code builds, are left to the text editor default.
+_EDITOR_DESKTOP_FILES: dict[str, str] = {"neovim": "nvim.desktop", "zed": "dev.zed.Zed.desktop"}
+
+dev_mime_types: tuple[str, ...] = (
     # Code files
-    "application/json": "dev.zed.Zed.desktop",
-    "application/xml": "dev.zed.Zed.desktop",
-    "application/x-desktop=dev": "zed.Zed.desktop;",
-    "application/x-shellscript": "dev.zed.Zed.desktop",
-    "text/css": "dev.zed.Zed.desktop",
-    "text/x-makefile": "dev.zed.Zed.desktop",
-    "text/x-c": "dev.zed.Zed.desktop",
-    "text/x-c++": "dev.zed.Zed.desktop",
-    "text/x-c++hdr": "dev.zed.Zed.desktop",
-    "text/x-c++src": "dev.zed.Zed.desktop",
-    "text/x-chdr": "dev.zed.Zed.desktop",
-    "text/x-csrc": "dev.zed.Zed.desktop",
-    "text/x-java": "dev.zed.Zed.desktop",
-    "text/x-moc": "dev.zed.Zed.desktop",
-    "text/x-pascal": "dev.zed.Zed.desktop",
-    "text/x-tcl": "dev.zed.Zed.desktop",
-    "text/x-tex": "dev.zed.Zed.desktop",
-    "text/xml": "dev.zed.Zed.desktop",
-    "text/x-shellscript": "dev.zed.Zed.desktop",
-    # GitHub Handler
-    "x-scheme-handler/github-app": "github-handler.desktop",
-    "x-scheme-handler/ghapp": "github-handler.desktop",
-    "x-scheme-handler/gh": "github-handler.desktop",
-}
+    "application/json",
+    "application/xml",
+    "application/x-desktop",
+    "application/x-shellscript",
+    "text/css",
+    "text/x-makefile",
+    "text/x-c",
+    "text/x-c++",
+    "text/x-c++hdr",
+    "text/x-c++src",
+    "text/x-chdr",
+    "text/x-csrc",
+    "text/x-java",
+    "text/x-moc",
+    "text/x-pascal",
+    "text/x-tcl",
+    "text/x-tex",
+    "text/xml",
+    "text/x-shellscript",
+)
+
+
+def _dev_editor_desktop_file(editors: list[str]) -> str | None:
+    """The desktop file of the first configured editor that has one."""
+    for editor in editors:
+        if editor in _EDITOR_DESKTOP_FILES:
+            return _EDITOR_DESKTOP_FILES[editor]
+    return None
 
 
 def get_mimeapps_content() -> str:
+    return render_mimeapps(UserConfigReader.load().setups.dev)
+
+
+def render_mimeapps(dev: DevSetup) -> str:
     lines: list[str] = ["[Default Applications]"]
 
     for mime, app in desktop_mimes.items():
         lines.append(f"{mime}={app}")
 
-    if UserConfigReader.load().setups.dev.enabled:
-        lines.append("\t")
-        for mime, app in dev_mimes.items():
-            lines.append(f"{mime}={app}")
+    editor: str | None = _dev_editor_desktop_file(dev.editors) if dev.enabled else None
+    if editor is not None:
+        for mime in dev_mime_types:
+            lines.append(f"{mime}={editor}")
 
     return "\n".join(lines) + "\n"

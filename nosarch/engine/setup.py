@@ -43,6 +43,9 @@ class Setup:
     homebrew_user: str | None = None
 
     def add(self, module: nosarch.engine.module.Module, enabled: bool = True) -> None:
+        # The name keys a module's declarations and its state, so a second module by that name would replace the first.
+        if any(existing.name == module.name for existing in [*self.modules, *self.disabled_modules]):
+            raise ValueError(f"Two modules are named '{module.name}'.")
         if enabled:
             self.modules.append(module)
         else:

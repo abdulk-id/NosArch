@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from dataclasses import MISSING, Field, dataclass, field, fields, is_dataclass
 from pathlib import Path
 from typing import Any, ClassVar, Protocol, TypeVar, get_origin, get_type_hints
@@ -78,6 +79,7 @@ _AGENTS: tuple[Option, ...] = (
     Option("grok-build-cli", "Grok Build CLI"),
     Option("kilocode", "Kilo Code"),
     Option("mimocode", "MiMo-Code"),
+    Option("muse-code", "Muse Code"),
     Option("omp", "Oh My Pi"),
     Option("opencode", "OpenCode"),
     Option("pi", "Pi"),
@@ -86,9 +88,9 @@ _AGENTS: tuple[Option, ...] = (
 _APPS: tuple[Option, ...] = (
     Option("chatgpt-desktop", "ChatGPT Desktop"),
     Option("claude-desktop", "Claude Desktop"),
-    Option("grok-build", "Grok Build"),
     Option("devin-desktop", "Devin Desktop"),
     Option("github-copilot-app", "GitHub Copilot App"),
+    Option("grok-build", "Grok Build"),
     Option("opencode-desktop", "OpenCode Desktop"),
 )
 
@@ -127,11 +129,24 @@ _LANGUAGES: tuple[str, ...] = (
 )
 
 
+# A Linux user name as `useradd` accepts it by default. The name ends up in paths, `chown` arguments and unit names.
+_USERNAME: re.Pattern[str] = re.compile(r"[a-z_][a-z0-9_-]*")
+
+
 @dataclass
 class User:
     username: str = text("User name")
     fullname: str = text("User's full name, used as Git's user name", default="")
     git_email: str = text("User's Git email", default="")
+
+    def __post_init__(self) -> None:
+        if not _USERNAME.fullmatch(self.username):
+            raise ValueError(
+                f"Invalid user name {self.username!r} at 'user.username': use lowercase letters, digits, '_' and '-',"
+                " starting with a letter or '_'"
+            )
+        if self.username == "root":
+            raise ValueError("Invalid user name 'root' at 'user.username': NosArch sets up a regular user")
 
 
 @dataclass

@@ -26,6 +26,9 @@ def _gather(ctx: nosarch.engine.setup.Context) -> dict[str, _Entry]:
     entries: dict[str, _Entry] = {}
 
     def add(target: str, entry: _Entry) -> None:
+        # Changes are matched by exact path, and a relative one would be resolved against wherever apply runs.
+        if not os.path.isabs(target) or os.path.normpath(target) != target:
+            raise ValueError(f"{entry.module} declares '{target}', which is not a normalized absolute path.")
         if target in entries:
             raise DuplicateTargetError(f"'{target}' is declared by both {entries[target].module} and {entry.module}.")
         entries[target] = entry
@@ -86,19 +89,9 @@ def _link_differences(target: str, link: nosarch.engine.fs.Symlink) -> list[str]
     return []
 
 
-def _make_parents(directory: str, uid: int | None, gid: int | None) -> None:
-    if os.path.isdir(directory):
-        return
-
-    _make_parents(os.path.dirname(directory), uid, gid)
-    os.mkdir(directory, 0o755)
-    if uid is not None or gid is not None:
-        os.chown(directory, uid if uid is not None else -1, gid if gid is not None else -1)
-
-
 def _write_file(target: str, content: bytes, mode: int, uid: int | None, gid: int | None) -> None:
     directory: str = os.path.dirname(target)
-    _make_parents(directory, uid, gid)
+    nosarch.engine.fs.make_directories(directory, uid, gid)
 
     try:
         existing: os.stat_result | None = os.lstat(target)
@@ -125,7 +118,7 @@ def _write_file(target: str, content: bytes, mode: int, uid: int | None, gid: in
 
 def _write_link(target: str, link: nosarch.engine.fs.Symlink) -> None:
     uid, gid = link.ids()
-    _make_parents(os.path.dirname(target), uid, gid)
+    nosarch.engine.fs.make_directories(os.path.dirname(target), uid, gid)
 
     if os.path.lexists(target):
         os.unlink(target)
@@ -160,13 +153,13 @@ def _guard(prefix: str, action: Callable[[], None]) -> None:
         raise nosarch.engine.fs.InstallError(f"{prefix}{error.strerror or error}.") from error
 
 
-def run(ctx: nosarch.engine.setup.Context) -> None:
-    nosarch.engine.output.print_summary("Checking files.")
-
-    entries: dict[str, _Entry] = _gather(ctx)
-    updated: list[str] = []
-    unreadable: list[str] = []
-
+def _install(
+    ctx: nosarch.engine.setup.Context,
+    entries: dict[str, _Entry],
+    updated: list[str],
+    unreadable: list[str],
+    written: dict[str, str],
+) -> None:
     for target, entry in entries.items():
         try:
             if entry.symlink is not None:
@@ -200,7 +193,10 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
         if differences:
             updated.append(f"{target} ({', '.join(differences)})")
             ctx.changes_for(entry.module).changed_files.add(target)
+            written[target] = entry.module
 
+
+def _remove_undeclared(ctx: nosarch.engine.setup.Context, entries: dict[str, _Entry]) -> list[str]:
     previous_owner: dict[str, str] = {path: module for module, paths in ctx.state.files.items() for path in paths}
 
     removed: list[str] = []
@@ -217,6 +213,31 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
                 os.remove(path)
             except OSError as error:
                 nosarch.engine.output.print_warning(f"Could not remove '{path}': {error.strerror or error}.")
+
+    return removed
+
+
+def run(ctx: nosarch.engine.setup.Context) -> None:
+    nosarch.engine.output.print_summary("Checking files.")
+
+    entries: dict[str, _Entry] = _gather(ctx)
+    updated: list[str] = []
+    unreadable: list[str] = []
+    written: dict[str, str] = {}
+
+    try:
+        _install(ctx, entries, updated, unreadable, written)
+        removed: list[str] = _remove_undeclared(ctx, entries)
+    except BaseException:
+        nosarch.engine.output.print_list("Updated files:", updated, one_per_line=True)
+        # What was written so far is owned now, so a later run removes it once it is no longer declared. Every path
+        # owned before stays recorded too: a later run skips one that is already gone.
+        if not ctx.dry_run:
+            for target, module in written.items():
+                owned: list[str] = ctx.state.files.setdefault(module, [])
+                if target not in owned:
+                    owned.append(target)
+        raise
 
     nosarch.engine.output.print_list("Updated files:", updated, one_per_line=True)
     nosarch.engine.output.print_list("Removed files:", removed, one_per_line=True)

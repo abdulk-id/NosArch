@@ -2,6 +2,12 @@
 
 NosArch can be installed manually using the arch linux ISO and archinstall.
 
+## Requirements
+
+NosArch needs a Btrfs root filesystem inside a LUKS-encrypted partition, booted with Limine. The options below set
+that up. A machine whose root filesystem is not on LUKS is not supported yet, and `nosarch-apply` stops with an error
+that says so, including on a dry run.
+
 ## Installing Vanilla Arch Linux
 
 1. Download the Arch Linux ISO, put it on a USB stick and boot off the stick (remember to turn off Secure Boot).

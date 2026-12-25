@@ -10,7 +10,8 @@ BREW: str = "/home/linuxbrew/.linuxbrew/bin/brew"
 
 _PROTECTED_TAPS: set[str] = {"homebrew/core", "homebrew/cask"}
 
-_ENV: dict[str, str] = {"HOMEBREW_NO_ENV_HINTS": "1"}
+# Homebrew asks before install and upgrade in a terminal. The declaration is the answer, so apply does not stop.
+_ENV: dict[str, str] = {"HOMEBREW_NO_ENV_HINTS": "1", "HOMEBREW_NO_ASK": "1"}
 
 _NAME: re.Pattern[str] = re.compile(r"^[A-Za-z0-9][A-Za-z0-9+_.@/-]*$")
 
@@ -55,8 +56,6 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
     if not dry:
         for tap in sorted(to_tap):
             _brew(user, "tap", tap)
-        for tap in sorted(to_untap):
-            _brew(user, "untap", tap)
 
     wanted_formulae: set[str] = ctx.declared("brew_formula")
     installed_formulae: set[str] = _names(user, "list", "--formula", "-1")
@@ -89,3 +88,7 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
             _brew(user, "uninstall", "--cask", *sorted(cask_remove))
         if cask_install:
             _brew(user, "install", "--cask", *sorted(cask_install))
+
+        # Last: `brew untap` refuses, or asks, while a formula or cask from the tap is installed.
+        for tap in sorted(to_untap):
+            _brew(user, "untap", tap)

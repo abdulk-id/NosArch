@@ -4,6 +4,17 @@ NosArch is an Arch Linux dotfile and system configuration repo, applied by its o
 
 See [docs/](docs/README.md) for the project overview, internal design notes, and maintainer procedures.
 
+## Requirements
+
+- A Btrfs root filesystem, with the subvolume layout in the [manual install guide](docs/user/manual-install.md).
+- LUKS disk encryption, with the root filesystem inside the LUKS container. NosArch reads the container's UUID for the
+  kernel command line, and a root filesystem that is not on LUKS stops every run, a dry run included, with an error
+  naming this requirement.
+- The Limine bootloader.
+
+Installs without LUKS are not supported yet. A [design draft](.drafts/optional-luks.md) covers making it optional.
+Btrfs stays required.
+
 ## Installing
 
 On Arch Linux, [manual-install.md](docs/user/manual-install.md) installs NosArch from the newest dev build, as there is

@@ -71,7 +71,7 @@ def test_a_failing_enable_fails_the_run_and_records_nothing(
 
     assert box.hooks == ["before_update:m"]
     assert box.argv == [["systemctl", "enable", "bad.service", "good.service"]]
-    assert box.state() is None
+    assert box.state().systemd_units == []  # pyright: ignore[reportOptionalMemberAccess]
     assert "Running a systemd command failed" in capsys.readouterr().err
 
 

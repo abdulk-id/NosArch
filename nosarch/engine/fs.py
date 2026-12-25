@@ -1,8 +1,30 @@
 import grp
 import os
 import pwd
+import stat
 
 import nosarch.engine.command
+
+
+def make_directories(path: str, uid: int | None = None, gid: int | None = None) -> None:
+    """
+    Creates `path` and its missing parents as mode 755, owned by uid and gid where given.
+
+    `os.makedirs` applies its mode to the last directory only, and the umask to every one. Under a umask like 077 the
+    state directory and the AUR build directory would then be closed to the users that read them.
+    """
+    path = path.rstrip("/") or "/"
+    if os.path.isdir(path):
+        return
+
+    parent: str = os.path.dirname(path)
+    if parent and parent != path:
+        make_directories(parent, uid, gid)
+    os.mkdir(path)
+    # The setgid bit a directory inherits from its parent is kept, as `os.makedirs` keeps it.
+    os.chmod(path, 0o755 | (os.stat(path).st_mode & stat.S_ISGID))
+    if uid is not None or gid is not None:
+        os.chown(path, uid if uid is not None else -1, gid if gid is not None else -1)
 
 
 class InstallError(Exception):

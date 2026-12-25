@@ -34,7 +34,7 @@ get_browser_exec() (
     for dir in "$HOME/.local" "$HOME/.nix-profile" "/usr"; do
         file="$dir/share/applications/$desktop"
         if [ -f "$file" ]; then
-            sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$file" | head -n 1
+            sed --quiet 's/^Exec=\([^ ]*\).*/\1/p' "$file" | head --lines=1
             break
         fi
     done
@@ -42,7 +42,7 @@ get_browser_exec() (
 get_private_flag() (
     browser="$1"
 
-    if "$browser" --help | grep -q MOZ_LOG; then
+    if "$browser" --help | grep --quiet MOZ_LOG; then
         echo "--private-window"
     else
         case "$browser" in

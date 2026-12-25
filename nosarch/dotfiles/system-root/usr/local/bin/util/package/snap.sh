@@ -87,24 +87,24 @@ _snap_download_user_catalog() {
     json_tmp=$(mktemp)
     names_tmp=$(mktemp)
 
-    mkdir -p -- "$cache_dir"
+    mkdir --parents -- "$cache_dir"
 
     user_agent=$(snap version 2>/dev/null | awk '/^snap / { print "Snap/" $2; exit }')
     architecture=$(snap version 2>/dev/null | awk '/^architecture / { print $2; exit }')
     [ -n "$user_agent" ] || user_agent="Snap/unknown"
     [ -n "$architecture" ] || architecture="amd64"
 
-    if ! curl -fsS \
-        -H "Accept: application/hal+json" \
-        -H "User-Agent: $user_agent" \
-        -H "Snap-Device-Series: 16" \
-        -H "Snap-Device-Architecture: $architecture" \
-        -H "Snap-Classic: true" \
-        -H "X-Ubuntu-Wire-Protocol: 1" \
+    if ! curl --fail --silent --show-error \
+        --header "Accept: application/hal+json" \
+        --header "User-Agent: $user_agent" \
+        --header "Snap-Device-Series: 16" \
+        --header "Snap-Device-Architecture: $architecture" \
+        --header "Snap-Classic: true" \
+        --header "X-Ubuntu-Wire-Protocol: 1" \
         "https://api.snapcraft.io/api/v1/snaps/names?confinement=strict,classic" \
-        -o "$json_tmp"
+        --output "$json_tmp"
     then
-        rm -f -- "$json_tmp" "$names_tmp"
+        rm --force -- "$json_tmp" "$names_tmp"
         return 1
     fi
 
@@ -121,11 +121,11 @@ for item in payload["_embedded"]["clickindex:package"]:
         print(name)
 PY
     then
-        rm -f -- "$json_tmp" "$names_tmp"
+        rm --force -- "$json_tmp" "$names_tmp"
         return 1
     fi
 
-    rm -f -- "$json_tmp"
+    rm --force -- "$json_tmp"
     mv -- "$names_tmp" "$cache"
 }
 
@@ -244,7 +244,7 @@ snap_entries() {
 snap_remove() {
     snap_available || return 0
 
-    snap_names=$(printf '%s\n' "$1" | cut -f 3 | tr '\n' ' ')
+    snap_names=$(printf '%s\n' "$1" | cut --fields=3 | tr '\n' ' ')
 
     gum style --foreground 10 "▸ Removing Snap packages..."
 

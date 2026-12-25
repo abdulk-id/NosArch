@@ -93,7 +93,7 @@ screenshot_active_monitor() {
         _ensure_command "$cmd"
     done
 
-    grim -o "$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')" - | finish_screenshot -
+    grim -o "$(hyprctl monitors -j | jq --raw-output '.[] | select(.focused) | .name')" - | finish_screenshot -
 }
 screenshot_monitor() {
     for cmd in grim slurp still; do
@@ -118,7 +118,7 @@ screenshot_active_window() {
         _ensure_command "$cmd"
     done
 
-    active_window_geometry="$(hyprctl -j activewindow | jq --raw-output '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"' | cut -f1,2 -d' ')"
+    active_window_geometry="$(hyprctl -j activewindow | jq --raw-output '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"' | cut --fields=1,2 --delimiter=' ')"
 
     TMP_FILE=$(mktemp)
     grim -g "$active_window_geometry" "$TMP_FILE"
@@ -134,7 +134,7 @@ screenshot_window() {
     still -c "
         active_ids=\$(hyprctl -j monitors | jq '[.[].activeWorkspace.id]') &&
         hyprctl -j clients |
-        jq -r --argjson active_ids \"\$active_ids\" '
+        jq --raw-output --argjson active_ids \"\$active_ids\" '
             .[]
             | select(.visible == true)
             | select(.workspace.id as \$wid | (\$active_ids | index(\$wid)) != null)

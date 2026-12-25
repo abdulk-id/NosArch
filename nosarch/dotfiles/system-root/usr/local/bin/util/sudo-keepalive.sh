@@ -2,10 +2,10 @@
 # Managed by NosArch
 
 start_sudo_keepalive() {
-    sudo -v || return 1
+    sudo --validate || return 1
 
     while true; do
-        sudo -n -v
+        sudo --non-interactive --validate
         sleep 60
     done 2>/dev/null &
 

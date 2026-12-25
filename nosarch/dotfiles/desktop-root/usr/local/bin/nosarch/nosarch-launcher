@@ -39,7 +39,7 @@ esac
 _ensure_command walker
 
 if [ -n "${1:-}" ]; then
-    walker -m "$1"
+    walker --provider "$1"
 else
     walker
 fi

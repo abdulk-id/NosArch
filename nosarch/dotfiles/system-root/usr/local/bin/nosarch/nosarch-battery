@@ -36,7 +36,7 @@ LOW_BATTERY_FLAG="${XDG_RUNTIME_DIR:-}/nosarch-battery-warned"
 # sets the power profile, so notifications are routed to the active graphical
 # session when running as root, and are best-effort either way.
 _notify() {
-    if [ "$(id -u)" -eq 0 ]; then
+    if [ "$(id --user)" -eq 0 ]; then
         # Both fields are needed: runuser resolves users by name, while the
         # session bus socket is addressed by UID.
         session=$(loginctl list-sessions --no-legend 2>/dev/null | while read -r session_id uid username _; do

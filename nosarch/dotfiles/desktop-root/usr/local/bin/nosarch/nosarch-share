@@ -79,7 +79,7 @@ _share_message() (
     _ensure_command localsend
 
     text="$1"
-    text_bytes="$(printf '%s' "$text" | wc -c)"
+    text_bytes="$(printf '%s' "$text" | wc --bytes)"
 
     # Linux caps a single argument at 128 KB, so anything larger falls back to sharing a temporary .txt file.
     if [ "$text_bytes" -le 102400 ]; then
@@ -130,7 +130,7 @@ _mime_to_extension() {
             subtype="${1#*/}"
             subtype="${subtype%%;*}"
             subtype="${subtype%%+*}"
-            printf '%s' "$subtype" | tr -c 'A-Za-z0-9._-' '_'
+            printf '%s' "$subtype" | tr --complement 'A-Za-z0-9._-' '_'
             ;;
     esac
 }
@@ -261,7 +261,7 @@ share_clipboard() (
     fi
 
     # Non-text (image, etc.): pick the best offered type and share the raw payload as a file.
-    mime="$(wl-paste --list-types 2>/dev/null | sed -n '1p')"
+    mime="$(wl-paste --list-types 2>/dev/null | sed --quiet '1p')"
     if [ -z "$mime" ]; then
         echo "Error: clipboard is empty or has no shareable content." >&2
         return 1

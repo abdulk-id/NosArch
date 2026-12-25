@@ -116,21 +116,21 @@ load_commands() {
 }
 
 lookup_route() {
-    printf '%s\n' "$ROUTES" | awk -F'\t' -v r="$1" '$1 == r { print $2; exit }'
+    printf '%s\n' "$ROUTES" | awk --field-separator='\t' --assign r="$1" '$1 == r { print $2; exit }'
 }
 
 group_visible() {
-    printf '%s\n' "$RECORDS" | awk -F'\t' -v g="$1" '
+    printf '%s\n' "$RECORDS" | awk --field-separator='\t' --assign g="$1" '
         $1 == g && $5 != "true" { found = 1; exit }
         END { exit !found }'
 }
 
 suggest_route() {
     first=$1
-    suggestion=$(printf '%s\n' "$VISIBLE_GROUPS" | awk -v p="$first" 'index($0, p) == 1 { print; exit }')
+    suggestion=$(printf '%s\n' "$VISIBLE_GROUPS" | awk --assign p="$first" 'index($0, p) == 1 { print; exit }')
 
     if [ -z "$suggestion" ]; then
-        suggestion=$(printf '%s\n' "$RECORDS" | awk -F'\t' -v p="$first" '
+        suggestion=$(printf '%s\n' "$RECORDS" | awk --field-separator='\t' --assign p="$first" '
             {
                 r = $1
                 if ($2 != "") r = r " " $2
@@ -190,7 +190,7 @@ collect_rows() {
 }
 
 print_command_table() {
-    awk -F'\t' '
+    awk --field-separator='\t' '
         {
             route[NR] = $1
             sum[NR] = $2

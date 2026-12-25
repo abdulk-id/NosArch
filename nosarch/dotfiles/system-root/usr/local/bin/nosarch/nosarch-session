@@ -157,7 +157,7 @@ _reexec_in_graphical_session() {
     session_env=$(runuser --user "$session_user" -- \
         env "XDG_RUNTIME_DIR=/run/user/$session_uid" \
         systemctl --user show-environment 2>/dev/null |
-        grep -E "^($_SESSION_ENV_KEYS)=") || true
+        grep --extended-regexp "^($_SESSION_ENV_KEYS)=") || true
 
     script_path=$0
     case "$script_path" in
@@ -353,7 +353,7 @@ main() {
     case "${1:-}" in
         help|-h|--help|--finish) ;;
         *)
-            if [ "$(id -u)" -eq 0 ]; then
+            if [ "$(id --user)" -eq 0 ]; then
                 _reexec_in_graphical_session "$@"
             fi
             ;;

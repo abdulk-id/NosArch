@@ -55,8 +55,8 @@ TITLE="TUI.$(printf '%s' "$FULL_CMD" | sed 's/ /_/g')"
 # --- Refocus existing window if present ---
 ADDR=$(
     hyprctl clients -j |
-    jq -r --arg title "$TITLE" '.[] | select(.title == $title) | .address' |
-    head -n1
+    jq --raw-output --arg title "$TITLE" '.[] | select(.title == $title) | .address' |
+    head --lines=1
 )
 
 if [ -n "$ADDR" ] && [ "$ADDR" != "null" ]; then

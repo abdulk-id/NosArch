@@ -26,6 +26,9 @@ def _gather(ctx: nosarch.engine.setup.Context) -> dict[str, _Entry]:
     entries: dict[str, _Entry] = {}
 
     def add(target: str, entry: _Entry) -> None:
+        # Changes are matched by exact path, and a relative one would be resolved against wherever apply runs.
+        if not os.path.isabs(target) or os.path.normpath(target) != target:
+            raise ValueError(f"{entry.module} declares '{target}', which is not a normalized absolute path.")
         if target in entries:
             raise DuplicateTargetError(f"'{target}' is declared by both {entries[target].module} and {entry.module}.")
         entries[target] = entry

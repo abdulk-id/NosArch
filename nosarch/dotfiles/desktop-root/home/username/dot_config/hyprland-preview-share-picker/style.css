@@ -1,10 +1,11 @@
 /* Managed by NosArch */
 
-@define-color background #%BACKGROUND%;
+@define-color background #%BACKGROUND_PRIMARY%;
 @define-color background_secondary #%BACKGROUND_SECONDARY%;
-@define-color foreground #%FOREGROUND%;
+@define-color foreground #%FOREGROUND_PRIMARY%;
 @define-color foreground_secondary #%FOREGROUND_SECONDARY%;
 @define-color accent #%ACCENT%;
+@define-color card_bg #%BACKGROUND_PRIMARY%;
 
 * {
     all: unset;

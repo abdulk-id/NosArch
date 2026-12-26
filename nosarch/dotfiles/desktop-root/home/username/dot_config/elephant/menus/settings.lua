@@ -11,12 +11,16 @@ Action = "%VALUE%"
 function GetEntries()
     return {
         {
-            Text = "    Network",
+            Text = "󰤨    Network",
             Value = "nosarch-launch-tui nmtui"
         },
         {
-            Text = "    Bluetooth",
+            Text = "    Bluetooth",
             Value = "nosarch-launch-tui bluetui"
+        },
+        {
+            Text = "󰒃    Security",
+            Value = "walker -m menus:security"
         },
         {
             Text = "    Audio",

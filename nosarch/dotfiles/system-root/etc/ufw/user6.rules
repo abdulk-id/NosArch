@@ -35,6 +35,9 @@
 ### tuple ### allow udp 1714:1764 ::/0 any fc00::/7 KDEConnect - in
 -A ufw6-user-input -p udp -m multiport --dports 1714:1764 -s fc00::/7 -j ACCEPT -m comment --comment 'dapp_KDEConnect'
 
+### tuple ### allow tcp 22 ::/0 any ::/0 SSH - in
+-A ufw6-user-input -p tcp --dport 22 -j ACCEPT -m comment --comment 'dapp_SSH'
+
 ### END RULES ###
 
 ### LOGGING ###

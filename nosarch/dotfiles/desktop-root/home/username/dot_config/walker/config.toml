@@ -45,6 +45,7 @@ anchor_right = true
 
 "menus:installing" = { input = "Install packages", list = "No Options Found" }
 
+"menus:security" = { input = "Security", list = "No Options Found" }
 "menus:power-profiles" = { input = "Select Power profile", list = "No Power Profiles Found" }
 
 [keybinds]
@@ -71,6 +72,7 @@ default = [
     "menus:packages",
     "menus:installing",
     "menus:settings",
+    "menus:security",
     "menus:power-profiles",
     "menus:help",
     "menus:restart",

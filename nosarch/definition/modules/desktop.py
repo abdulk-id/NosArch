@@ -135,6 +135,7 @@ class DesktopModule(nosarch.engine.Module):
                 "/.config/elephant/menus/power.lua",
                 "/.config/elephant/menus/record.lua",
                 "/.config/elephant/menus/restart.lua",
+                "/.config/elephant/menus/security.lua",
                 "/.config/elephant/menus/session.lua",
                 "/.config/elephant/menus/settings.lua",
                 "/.config/elephant/menus/share.lua",

@@ -148,6 +148,7 @@ class SystemModule(nosarch.engine.Module):
                 "/usr/local/bin/nosarch/nosarch-battery",
                 "/usr/local/bin/nosarch/nosarch-close-windows",
                 "/usr/local/bin/nosarch/nosarch-package",
+                "/usr/local/bin/nosarch/nosarch-security",
                 "/usr/local/bin/nosarch/nosarch-session",
                 "/usr/local/bin/util/nosarch-lock-helper.sh",
                 "/usr/local/bin/util/sudo-keepalive.sh",
@@ -180,6 +181,13 @@ class SystemModule(nosarch.engine.Module):
         # Before the files step, which reads the swapfile's offset for the kernel command line.
         if self._swapfile_enabled:
             nosarch.utils.swapfile.create()
+
+    @override
+    def on_enable(self) -> None:
+        # ufw ships with ENABLED=no, so its enabled service starts nothing. Turned on here rather than on every change, so
+        # a later `nosarch-security firewall disable` stays. --force skips the question about SSH connections.
+        print_info("Enabling firewall (ufw).")
+        nosarch.engine.run(["ufw", "--force", "enable"])
 
     @override
     def on_change(self, changes: nosarch.engine.Changes) -> None:
@@ -294,7 +302,12 @@ class SystemModule(nosarch.engine.Module):
         elif nosarch.utils.hardware.cpu_vendor.is_cpu_amd():
             system_set.add("amd-ucode")
 
-        security_set: set[str] = {"apparmor", "firewalld", "ufw"}
+        security_set: set[str] = {
+            "apparmor",
+            "firewalld",
+            "polkit",  # nosarch-security asks for root through pkexec
+            "ufw",
+        }
 
         connectivity_set: set[str] = {
             "bluez",

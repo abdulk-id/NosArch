@@ -139,6 +139,7 @@ class DesktopModule(nosarch.engine.Module):
                 "/.config/elephant/menus/session.lua",
                 "/.config/elephant/menus/settings.lua",
                 "/.config/elephant/menus/share.lua",
+                "/.config/elephant/menus/wellbeing.lua",
                 "/.config/elephant/desktopapplications.toml",
                 "/.config/elephant/menus.toml",
                 "/.config/elephant/websearch.toml",

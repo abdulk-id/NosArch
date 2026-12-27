@@ -38,5 +38,9 @@ function GetEntries()
             Text = "    Toggle Notifications",
             Value = "nosarch-toggle dnd"
         },
+        {
+            Text = "󰋑    Wellbeing",
+            Value = "walker -m menus:wellbeing"
+        },
     }
 end

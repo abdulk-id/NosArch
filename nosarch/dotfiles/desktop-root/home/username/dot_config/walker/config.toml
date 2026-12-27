@@ -47,6 +47,7 @@ anchor_right = true
 
 "menus:security" = { input = "Security", list = "No Options Found" }
 "menus:power-profiles" = { input = "Select Power profile", list = "No Power Profiles Found" }
+"menus:wellbeing" = { input = "Wellbeing", list = "No Options Found" }
 
 [keybinds]
 close = ["Escape"]

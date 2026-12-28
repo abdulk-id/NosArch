@@ -1,6 +1,6 @@
 """NosArch user config data classes.
 
-These data classes are the source of truth. Each setting lives on a field, including its default and its description.
+These data classes are the source of truth.
 `config.schema.json` is generated from these classes by `utils/config_schema_generator.py`.
 """
 

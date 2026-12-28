@@ -64,7 +64,7 @@ def setup() -> nosarch.engine.Setup:
     # ===
 
     # Modules ===
-    # Disabled modules are added too, so their on_disable can run on the run that disables them.
+    # Disabled modules are added too, so their on_disable can trigger on the run that disables them.
     system.add(SystemModule(user_config))
     system.add(DesktopModule(user_config))
     system.add(ThemingModule(user_config))
@@ -73,8 +73,6 @@ def setup() -> nosarch.engine.Setup:
     system.add(FlatpakModule(username), enabled=user_config.packaging.flatpak.enabled)
     system.add(SnapModule(username), enabled=user_config.packaging.snap.enabled)
 
-    # The setups extend the desktop. It is always registered for now; the check is for when NosArch allows headless
-    # installs.
     desktop_enabled: bool = any(module.name == "desktop" for module in system.modules)
     setups: list[tuple[str, bool, nosarch.engine.Module]] = [
         ("Basic", user_config.setups.basic.enabled, BasicSetupModule(user_config)),
@@ -90,8 +88,7 @@ def setup() -> nosarch.engine.Setup:
 
     system.add(UserDefinedModule(user_config))
 
-    # Last on purpose. Its after_update runs the queued apply commands after every other after_update. Do not register
-    # a module after this.
+    # Last on purpose. Its after_update runs the queued apply commands after every other after_update.
     system.add(ApplyModule())
     # ===
 

@@ -178,9 +178,6 @@ class DevSetupModule(nosarch.engine.Module):
                 }
             )
 
-        if self._editors.__contains__("zed"):
-            files.update(self._userhome_dotfiles.files("/.config/zed/settings.json", "/.config/zed/keymap.json"))
-
         # /etc files
         files.update(
             self._dotfiles.files(

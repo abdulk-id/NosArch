@@ -41,6 +41,7 @@ def _pacman_layout(conf_path: str) -> tuple[list[str], str]:
                 in_options = name == "options"
                 if not in_options:
                     repos.append(name)
+
                 continue
 
             if not in_options:

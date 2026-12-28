@@ -45,6 +45,7 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
         nosarch.engine.output.print_warning("snapd is not installed yet, so snaps cannot be checked.")
         if not ctx.dry_run:
             raise RuntimeError("The snap command is missing.")
+
         return
 
     if not nosarch.engine.command.succeeds(["systemctl", "is-active", "--quiet", "snapd.socket"]):

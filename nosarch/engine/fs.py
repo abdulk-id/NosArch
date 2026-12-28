@@ -20,9 +20,11 @@ def make_directories(path: str, uid: int | None = None, gid: int | None = None) 
     parent: str = os.path.dirname(path)
     if parent and parent != path:
         make_directories(parent, uid, gid)
+
     os.mkdir(path)
     # The setgid bit a directory inherits from its parent is kept, as `os.makedirs` keeps it.
     os.chmod(path, 0o755 | (os.stat(path).st_mode & stat.S_ISGID))
+
     if uid is not None or gid is not None:
         os.chown(path, uid if uid is not None else -1, gid if gid is not None else -1)
 
@@ -80,6 +82,7 @@ class File:
             if self.source_file is not None:
                 with open(self.source_file, "rb") as source:
                     return source.read()
+
             assert self.content is not None
             return self.content.encode(self.encoding)
 

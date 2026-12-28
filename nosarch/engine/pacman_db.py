@@ -31,6 +31,7 @@ def local_packages() -> dict[str, LocalPackage]:
             "pacman could not tell repository packages from foreign ones (`pacman -Qqn` failed). "
             "Check that the sync databases are downloaded: the pacman step syncs them, or run `pacman -Syu`."
         ) from error
+
     packages: dict[str, LocalPackage] = {}
 
     for block in _query("-Qi").split("\n\n"):
@@ -83,7 +84,9 @@ def dependants(packages: dict[str, LocalPackage], name: str) -> set[str]:
         current: str = stack.pop()
         if current in seen:
             continue
+
         seen.add(current)
+
         if current in packages:
             stack.extend(packages[current].required_by - seen)
 

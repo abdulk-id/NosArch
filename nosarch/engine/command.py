@@ -116,4 +116,5 @@ def succeeds(cmd: list[str], *, user: str | None = None) -> bool:
         run(cmd, user=user, capture=True)
     except CommandFailedError:
         return False
+
     return True

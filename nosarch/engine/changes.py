@@ -37,8 +37,10 @@ class Changes:
 
         for target_dir in target_dirs:
             target: str = os.path.abspath(target_dir)
+
             if any(os.path.commonpath([path, target]) == target for path in self.changed_files):
                 return True
+
         return False
 
     def package_changed(self, *names: str, kinds: tuple[str, ...] | None = None) -> bool:
@@ -46,19 +48,24 @@ class Changes:
 
     def merge(self, other: "Changes") -> None:
         self.changed_files |= other.changed_files
+
         for kind in KINDS:
             self.added_pkgs[kind] |= other.added_pkgs[kind]
             self.removed_pkgs[kind] |= other.removed_pkgs[kind]
 
     def summary(self) -> list[str]:
         lines: list[str] = []
+
         if self.changed_files:
             lines.append(f"files: {', '.join(sorted(self.changed_files))}")
+
         for kind in KINDS:
             if self.added_pkgs[kind]:
                 lines.append(f"{kind} added: {', '.join(sorted(self.added_pkgs[kind]))}")
+
             if self.removed_pkgs[kind]:
                 lines.append(f"{kind} removed: {', '.join(sorted(self.removed_pkgs[kind]))}")
+
         return lines
 
     def to_json(self) -> dict[str, Any]:
@@ -72,7 +79,9 @@ class Changes:
     def from_json(cls, data: dict[str, Any]) -> "Changes":
         changes: Changes = cls()
         changes.changed_files = set(data.get("files", []))
+
         for kind in KINDS:
             changes.added_pkgs[kind] = set(data.get("added", {}).get(kind, []))
             changes.removed_pkgs[kind] = set(data.get("removed", {}).get(kind, []))
+
         return changes

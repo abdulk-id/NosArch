@@ -19,6 +19,7 @@ def _group_exists(name: str) -> bool:
         grp.getgrnam(name)
     except KeyError:
         return False
+
     return True
 
 
@@ -29,16 +30,20 @@ def _create(ctx: nosarch.engine.setup.Context, user: nosarch.engine.setup.User) 
             cmd += ["--gid", user.group]
         else:
             cmd.append("--user-group")
+
     if user.home:
         cmd += ["--create-home", "--home-dir", user.home]
+
     if user.shell:
         cmd += ["--shell", user.shell]
 
     groups: list[str] = [name for name in user.groups if _group_exists(name)]
     if groups:
         cmd += ["--groups", ",".join(groups)]
+
     if user.system:
         cmd.append("--system")
+
     cmd.append(user.username)
 
     nosarch.engine.output.print_info(f"Creating user {user.username}.")
@@ -89,6 +94,7 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
         except KeyError:
             _create(ctx, user)
             continue
+
         _sync(ctx, user, final=False)
 
     for username in sorted(set(ctx.state.created_users) - declared):
@@ -98,6 +104,7 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
             # Deleted by hand. Keeping it recorded would have the engine delete a later account by that name.
             if not ctx.dry_run:
                 ctx.state.created_users.remove(username)
+
             continue
 
         nosarch.engine.output.print_info(f"Deleting user {username}.")
@@ -108,6 +115,7 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
             except nosarch.engine.command.CommandFailedError as error:
                 nosarch.engine.output.print_warning(f"Could not delete user {username}: {error}")
                 continue
+
             ctx.state.created_users.remove(username)
 
 
@@ -117,4 +125,5 @@ def finish(ctx: nosarch.engine.setup.Context) -> None:
             pwd.getpwnam(user.username)
         except KeyError:
             continue
+
         _sync(ctx, user, final=True)

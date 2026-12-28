@@ -29,8 +29,10 @@ def _gather(ctx: nosarch.engine.setup.Context) -> dict[str, _Entry]:
         # Changes are matched by exact path, and a relative one would be resolved against wherever apply runs.
         if not os.path.isabs(target) or os.path.normpath(target) != target:
             raise ValueError(f"{entry.module} declares '{target}', which is not a normalized absolute path.")
+
         if target in entries:
             raise DuplicateTargetError(f"'{target}' is declared by both {entries[target].module} and {entry.module}.")
+
         entries[target] = entry
 
     for module in ctx.setup.modules:
@@ -83,9 +85,11 @@ def _file_differences(target: str, content: bytes, mode: int, uid: int | None, g
 def _link_differences(target: str, link: nosarch.engine.fs.Symlink) -> list[str]:
     if not os.path.islink(target):
         return ["new"] if not os.path.lexists(target) else ["replaces a non-link"]
+
     current: str = os.readlink(target)
     if current != link.target:
         return [f"was -> {current}"]
+
     return []
 
 
@@ -97,6 +101,7 @@ def _write_file(target: str, content: bytes, mode: int, uid: int | None, gid: in
         existing: os.stat_result | None = os.lstat(target)
     except FileNotFoundError:
         existing = None
+
     if existing is not None and stat.S_ISREG(existing.st_mode):
         uid = existing.st_uid if uid is None else uid
         gid = existing.st_gid if gid is None else gid
@@ -106,13 +111,16 @@ def _write_file(target: str, content: bytes, mode: int, uid: int | None, gid: in
         with os.fdopen(descriptor, "wb") as file:
             file.write(content)
             file.flush()
+
             if uid is not None or gid is not None:
                 os.fchown(file.fileno(), uid if uid is not None else -1, gid if gid is not None else -1)
+
             os.fchmod(file.fileno(), mode)
         os.replace(temporary, target)
     except BaseException:
         if os.path.lexists(temporary):
             os.unlink(temporary)
+
         raise
 
 
@@ -122,6 +130,7 @@ def _write_link(target: str, link: nosarch.engine.fs.Symlink) -> None:
 
     if os.path.lexists(target):
         os.unlink(target)
+
     os.symlink(link.target, target)
 
     if uid is not None or gid is not None:
@@ -183,11 +192,13 @@ def _install(
         except PermissionError:
             if not ctx.dry_run:
                 raise
+
             unreadable.append(target)
             continue
         except nosarch.engine.command.AccountNotFoundError:
             if not ctx.dry_run:
                 raise
+
             differences = ["owner does not exist yet"]
 
         if differences:
@@ -203,6 +214,7 @@ def _remove_undeclared(ctx: nosarch.engine.setup.Context, entries: dict[str, _En
     for path, module in sorted(previous_owner.items()):
         if path in entries:
             continue
+
         if not os.path.lexists(path) or (os.path.isdir(path) and not os.path.islink(path)):
             continue
 

@@ -72,17 +72,20 @@ def declarations(module: Module) -> dict[str, Any]:
     result: dict[str, Any] = {
         kind: {} if kind in USER_KINDS or kind in DETAIL_KINDS else set() for kind in nosarch.engine.changes.KINDS
     }
+
     for attribute_name in dir(type(module)):
         attribute: Any = getattr(type(module), attribute_name, None)
         kind: str | None = getattr(attribute, _ATTRIBUTE, None)
         if kind is not None:
             _absorb(kind, result[kind], getattr(module, attribute_name)())
+
     return result
 
 
 def identities(kind: str, value: Any) -> set[str]:
     if kind in USER_KINDS:
         return {f"{user}:{name}" for user, names in value.items() for name in names}
+
     return set(value)
 
 
@@ -90,4 +93,5 @@ def collect(kind: str, by_module: dict[str, dict[str, Any]]) -> Any:
     result: Any = {} if kind in USER_KINDS or kind in DETAIL_KINDS else set()
     for module_declarations in by_module.values():
         _absorb(kind, result, module_declarations[kind])
+
     return result

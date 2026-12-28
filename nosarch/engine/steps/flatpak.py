@@ -30,6 +30,7 @@ def _apply(ctx: nosarch.engine.setup.Context, user: str | None, wanted: set[str]
     nosarch.engine.output.print_list(
         f"Removing Flatpak apps{label}:" if not dry else f"Flatpak apps to remove{label}:", to_remove
     )
+
     if to_remove and not dry:
         nosarch.engine.command.run(["flatpak", "remove", scope, *sorted(to_remove)], user=user)
         nosarch.engine.command.run(["flatpak", "remove", "--unused", scope], user=user)
@@ -43,6 +44,7 @@ def _apply(ctx: nosarch.engine.setup.Context, user: str | None, wanted: set[str]
     nosarch.engine.output.print_list(
         f"Installing Flatpak apps{label}:" if not dry else f"Flatpak apps to install{label}:", to_install
     )
+
     if to_install and not dry:
         nosarch.engine.command.run(["flatpak", "install", scope, *sorted(to_install)], user=user)
 
@@ -54,6 +56,7 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
         nosarch.engine.output.print_warning("Flatpak is not installed yet, so its apps cannot be checked.")
         if not ctx.dry_run:
             raise RuntimeError("The flatpak command is missing.")
+
         return
 
     _apply(ctx, None, ctx.declared("flatpak"))

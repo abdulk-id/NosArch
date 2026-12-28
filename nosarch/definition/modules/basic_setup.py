@@ -36,32 +36,16 @@ class BasicSetupModule(nosarch.engine.Module):
 
     @pacman.packages
     def pkgs(self) -> set[str]:
-        pkgs_set: set[str] = {
-            "dua-cli",  # Disk usage analyzer
-            "kdeconnect",
-            "libreoffice-fresh",
-            "obsidian",
-            "proton-vpn-cli",
-            "proton-vpn-gtk-app",
-            "transmission-gtk",
-        }
+        pkgs_set: set[str] = {"dua-cli", "kdeconnect", "libreoffice-fresh", "obsidian", "transmission-gtk"}
 
         if self._vms_enabled:
-            pkgs_set.update(
-                {
-                    "libvirt",
-                    "qemu-full",
-                    "vde2",  # Virtual Distributed Ethernet for emulators like QEMU
-                    "virt-manager",
-                    "virt-viewer",
-                }
-            )
+            pkgs_set.update({"libvirt", "qemu-full", "vde2", "virt-manager", "virt-viewer"})
 
         return pkgs_set
 
     @aur.packages
     def aur_pkgs(self) -> set[str]:
-        aur_pkgs_set: set[str] = {"spotify", "spotify-adblock"}
+        aur_pkgs_set: set[str] = set()
 
         if self._vms_enabled:
             aur_pkgs_set.update(

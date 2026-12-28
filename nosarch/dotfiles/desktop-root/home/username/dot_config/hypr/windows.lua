@@ -1,11 +1,7 @@
 -- Managed by NosArch
 
 -- === WINDOWS AND WORKSPACES ===
--- See https://wiki.hypr.land/Configuring/Window-Rules/ for more
--- See https://wiki.hypr.land/Configuring/Workspace-Rules/ for workspace rules
-
 hl.config({
-    -- Miscellaneous config related to windows
     misc = {
         focus_on_activate = true,
         on_focus_under_fullscreen = 1,
@@ -18,7 +14,6 @@ hl.config({
     }
 })
 
--- Ignore maximize requests from all apps.
 hl.window_rule({
     name = "suppress-maximize-events",
     match = {
@@ -28,7 +23,6 @@ hl.window_rule({
     suppress_event = "maximize",
 })
 
--- Fix some dragging issues with XWayland
 hl.window_rule({
     name = "fix-xwayland-drags",
     match = {
@@ -43,7 +37,6 @@ hl.window_rule({
     no_focus = true
 })
 
--- Hyprland-run window rule
 hl.window_rule({
     name = "move-hyprland-run",
     match = {
@@ -54,7 +47,6 @@ hl.window_rule({
     center = true
 })
 
--- Walker
 hl.layer_rule({
     name = "walker-blur",
     match = { namespace = "walker" },

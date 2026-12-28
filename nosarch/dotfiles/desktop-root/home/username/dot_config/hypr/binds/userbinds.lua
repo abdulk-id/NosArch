@@ -1,7 +1,6 @@
 -- Managed by NosArch
 
 -- === USER BINDS ===
--- See https://wiki.hypr.land/Configuring/Basics/Binds/
 
 -- === App Binds ===
 hl.bind("SUPER + SPACE", hl.dsp.exec_cmd("nosarch-launcher"), { description = "Show Launcher" })
@@ -26,6 +25,5 @@ hl.bind("SUPER + N", hl.dsp.exec_cmd("swaync-client -t"))
 
 -- === Power Binds ===
 -- hl.bind("SUPER + M", hl.dsp.exec_cmd("nosarch-close-windows"), { description = "Close all windows" })
-
 hl.bind("XF86PowerOff", hl.dsp.exec_cmd("nosarch-launcher menus:session"), { description = "Power options" })
 hl.bind("SUPER + CTRL + L", hl.dsp.exec_cmd("nosarch-session lock"), { description = "Lock screen" })

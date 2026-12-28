@@ -9,20 +9,18 @@ hl.bind("SUPER + W", hl.dsp.window.close(), { description = "Close window" })
 hl.bind("SUPER + J", hl.dsp.layout("togglesplit"), { description = "Toggle window split" })
 hl.bind("SUPER + T", hl.dsp.window.float("toggle"), { description = "Toggle window floating/tiling" })
 hl.bind("SUPER + C", hl.dsp.window.center(), { description = "Center floating window" })
-hl.bind("SUPER + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action =  "toggle"}), { description = "Toggle Full screen window" })
+hl.bind("SUPER + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }),
+    { description = "Toggle Full screen window" })
 hl.bind("SUPER + P", hl.dsp.window.pseudo("toggle"), { description = "Pseudo window" })
 
--- Mouse binds to move (left-click) and resize (right-click) window
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Move window" })
 hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Resize window" })
 
--- Move focus with SUPER + arrow keys
 hl.bind("SUPER + left", hl.dsp.focus({ direction = "l" }), { description = "Focus on left window" })
 hl.bind("SUPER + right", hl.dsp.focus({ direction = "r" }), { description = "Focus on right window" })
 hl.bind("SUPER + up", hl.dsp.focus({ direction = "u" }), { description = "Focus on top window" })
 hl.bind("SUPER + down", hl.dsp.focus({ direction = "d" }), { description = "Focus on bottom window" })
 
--- Swap active window with the one next to it with SUPER + SHIFT + arrow keys
 hl.bind("SUPER + SHIFT + left", hl.dsp.window.swap({ direction = "l" }), { description = "Swap window to the left" })
 hl.bind("SUPER + SHIFT + right", hl.dsp.window.swap({ direction = "r" }), { description = "Swap window to the right" })
 hl.bind("SUPER + SHIFT + up", hl.dsp.window.swap({ direction = "u" }), { description = "Swap window up" })
@@ -40,10 +38,6 @@ hl.bind("ALT + SHIFT + TAB", function()
 end, { description = "Cycle to previous window" })
 
 -- === Workspace Binds ===
-
--- Switch workspaces with SUPER + [0-9]
--- Move active window to a workspace with SUPER + SHIFT + [0-9]
--- Move active window silently to a workspace with SUPER + SHIFT + ALT + [0-9]
 for workspace = 1, 10 do
     local key = "code:" .. tostring(workspace + 9)
     hl.bind("SUPER + " .. key, hl.dsp.focus({ workspace = tostring(workspace) }),
@@ -54,12 +48,10 @@ for workspace = 1, 10 do
         { description = "Move window silently to workspace " .. workspace })
 end
 
--- TAB between workspaces
 hl.bind("SUPER + TAB", hl.dsp.focus({ workspace = "e+1" }), { description = "Next workspace" })
 hl.bind("SUPER + SHIFT + TAB", hl.dsp.focus({ workspace = "e-1" }), { description = "Previous workspace" })
 hl.bind("SUPER + CTRL + TAB", hl.dsp.focus({ workspace = "previous" }), { description = "Former workspace" })
 
--- Move workspaces to other monitors
 hl.bind("SUPER + SHIFT + ALT + LEFT", hl.dsp.workspace.move({ monitor = "l" }),
     { description = "Move workspace to left monitor" })
 hl.bind("SUPER + SHIFT + ALT + RIGHT", hl.dsp.workspace.move({ monitor = "r" }),
@@ -69,7 +61,6 @@ hl.bind("SUPER + SHIFT + ALT + UP", hl.dsp.workspace.move({ monitor = "u" }),
 hl.bind("SUPER + SHIFT + ALT + DOWN", hl.dsp.workspace.move({ monitor = "d" }),
     { description = "Move workspace to down monitor" })
 
--- Special workspace
 hl.bind("SUPER + S", hl.dsp.workspace.toggle_special("scratchpad"), { description = "Toggle scratchpad workspace" })
 hl.bind("SUPER + ALT + S", hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }),
     { description = "Move window to scratchpad workspace" })

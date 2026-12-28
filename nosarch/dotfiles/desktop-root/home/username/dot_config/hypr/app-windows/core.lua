@@ -1,6 +1,5 @@
 -- Managed by NosArch
 
--- File-picker windows
 hl.window_rule({
     name = "file-picker-windows-rules",
     match = {
@@ -14,18 +13,16 @@ hl.window_rule({
     center = true,
 })
 
--- Media windows
 hl.window_rule({
-    name = "media-window-rules",
+    name = "media-window-opacity-rules",
     match = {
         class =
         "^(zoom|vlc|mpv|org.kde.kdenlive|com.obsproject.Studio|com.github.PintaProject.Pinta|imv|org.gnome.NautilusPreviewer)$"
     },
     -- Dynamic effects
-    opacity = "1.0 override 1.0 override" -- No transparence on media windows
+    opacity = "1.0 override 1.0 override"
 })
 
--- Satty
 hl.window_rule({
     name = "satty-screenshot-annotation-rule",
     match = {
@@ -36,7 +33,6 @@ hl.window_rule({
     center = true,
 })
 
--- Webcam overlay for screen recording
 hl.window_rule({
     name = "webcam-overlay-rules",
     match = {
@@ -53,7 +49,6 @@ hl.window_rule({
     no_follow_mouse = true,
 })
 
--- Zenity dialogs
 hl.window_rule({
     name = "zenity-dialog-rules",
     match = {
@@ -74,7 +69,6 @@ hl.window_rule({
     opaque = true,
 })
 
--- GNOME Calculator
 hl.window_rule({
     name = "gnome-calculator-rules",
     match = {
@@ -85,8 +79,6 @@ hl.window_rule({
     size = { "400", "600" },
     center = true
 })
-
--- GNOME clocks
 hl.window_rule({
     name = "gnome-clocks-rules",
     match = {

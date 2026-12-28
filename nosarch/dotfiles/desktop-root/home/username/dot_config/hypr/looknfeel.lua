@@ -1,14 +1,10 @@
 -- Managed by NosArch
 
--- === LOOK AND FEEL ===
--- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
-
 -- local active_border_color = { colors = { "rgba(33ccffee)", "rgba(00ff99ee)" }, angle = 45 }
 local active_border_color = "rgb(%ACCENT%)"
 local inactive_border_color = "rgba(595959aa)"
 
 hl.config({
-    -- https://wiki.hypr.land/Configuring/Basics/Variables/#general
     general = {
         border_size = 2,
         gaps_in = 5,
@@ -27,7 +23,6 @@ hl.config({
         allow_tearing = false,
     },
 
-    -- https://wiki.hypr.land/Configuring/Basics/Variables/#decoration
     decoration = {
         rounding = 10,
         rounding_power = 2,
@@ -61,13 +56,11 @@ hl.config({
         }
     },
 
-    -- https://wiki.hypr.land/Configuring/Basics/Variables/#animations
     animations = {
         enabled = true, -- yes, please :)
 
         -- TODO: Learn Spring animations
 
-        -- Curves
         hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } }),
         hl.curve("easeInOutCubic", { type = "bezier", points = { { 0.65, 0.05 }, { 0.36, 1 } } }),
         hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } }),
@@ -76,7 +69,6 @@ hl.config({
 
         hl.curve("md3_decel", { type = "bezier", points = { { 0.05, 0.7 }, { 0.1, 1 } } }),
 
-        -- Animations
         hl.animation({ leaf = "global", enabled = true, speed = 10, bezier = "default" }),
         hl.animation({ leaf = "border", enabled = true, speed = 5.39, bezier = "easeOutQuint" }),
         hl.animation({ leaf = "windows", enabled = true, speed = 3, bezier = "easeOutQuint" }),
@@ -94,7 +86,6 @@ hl.config({
         hl.animation({ leaf = "workspaces", enabled = true, speed = 2, bezier = "md3_decel", style = "slide" }),
     },
 
-    -- https://wiki.hypr.land/Configuring/Basics/Variables/#group
     group = {
         col = {
             border_active = active_border_color,
@@ -135,7 +126,6 @@ hl.config({
         }
     },
 
-    -- Layouts (https://wiki.hypr.land/Configuring/Layouts/)
     dwindle = {
         force_split = 2,       -- Always split on the right
         preserve_split = true, -- You probably want this
@@ -147,13 +137,11 @@ hl.config({
         column_width = 0.49,
     },
 
-    -- https://wiki.hypr.land/Configuring/Basics/Variables/#cursor
     cursor = {
         enable_hyprcursor = true,
         hide_on_key_press = true,
     },
 
-    -- https://wiki.hypr.land/Configuring/Basics/Variables/#misc
     misc = {
         disable_hyprland_logo = true,    -- If true disables the random hyprland logo / anime girl background. :(
         disable_splash_rendering = true, -- If true disables the Hyprland splash rendering.

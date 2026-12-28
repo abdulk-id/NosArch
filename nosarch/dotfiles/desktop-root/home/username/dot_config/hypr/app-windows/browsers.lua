@@ -9,10 +9,9 @@ hl.window_rule({
     content = "video",
 
     -- Dynamic effects
-    opacity = "1.0 override 1.0 override" -- Some video sites should never have opacity applied to them
+    opacity = "1.0 override 1.0 override"
 })
 
--- Picture-in-picture window overlays
 hl.window_rule({
     name = "picture-in-picture-rules",
     match = {
@@ -31,7 +30,6 @@ hl.window_rule({
     keep_aspect_ratio = true,
 })
 
--- Google Meet Picture-in-picture window overlays
 hl.window_rule({
     name = "google-meet-pip-rules",
     match = {

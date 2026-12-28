@@ -35,10 +35,6 @@ function GetEntries()
             Value = "walker -m menus:power-profiles"
         },
         {
-            Text = "    Toggle Notifications",
-            Value = "nosarch-toggle dnd"
-        },
-        {
             Text = "󰋑    Wellbeing",
             Value = "walker -m menus:wellbeing"
         },

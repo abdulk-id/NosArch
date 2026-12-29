@@ -160,6 +160,8 @@ def parse_srcinfo(srcinfo: str, pkgname: str, custom_dir: str) -> PackageInfo:
 def custom_info(pkgname: str, directory: str, build_user: str) -> PackageInfo:
     user: str | None = build_user if nosarch.engine.command.is_root() else None
 
+    # `--printsrcinfo` only prints, but refuses to run unless the build directories are writable, and the custom
+    # PKGBUILD cache is root-owned.
     scratch: str = tempfile.mkdtemp(prefix="nosarch-srcinfo-")
     try:
         if user is not None:

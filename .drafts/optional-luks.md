@@ -94,8 +94,8 @@ ordering still gives the splash an early DRM device, which is what the theme wan
 - `manual-install.md`: LUKS becomes "recommended"; show the Disk Encryption row as optional and tell the reader what
   they give up (the offline-theft protection). Keep Btrfs and the subvolumes mandatory.
 - `README.md`: reword Requirements.
-- A new line in `docs/internal/` only if a trap appears that the code does not show; the resume-device rule (row 4,
-  table above) is a candidate, as `resume=` naming the wrong device boots fine and silently fails to hibernate.
+- A trap the code does not show gets a test, or a comment beside the code. The resume-device rule (row 4, table above)
+  is a candidate for a test, as `resume=` naming the wrong device boots fine and silently fails to hibernate.
 
 ## Order of work
 
@@ -125,5 +125,4 @@ ordering still gives the splash an early DRM device, which is what the theme wan
 8. **Secure Boot and UKI** are not part of this, but an unencrypted root makes `ENABLE_VERIFICATION` and signing worth
    a sentence in the docs. Does NosArch want to say more?
 9. **Where do these drafts go when they are done?** `.drafts/` is tracked so the design is reviewable, and an
-   implemented draft should be deleted or turned into a short internal page, following AGENTS.md on what belongs
-   in `docs/internal/`.
+   implemented draft should be deleted: its reasons go in comments, its rules in tests.

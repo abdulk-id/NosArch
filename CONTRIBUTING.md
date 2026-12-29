@@ -13,3 +13,7 @@ Areas:
 - `<Module-Name>`: Changes in the definition code or dotfiles of a module.
 - `Repo`: Repository changes such as documentation, repo config files (`.gitignore` etc.), `opencode.jsonc` etc.
 - `CLI`: Changes targeting user-facing CLI and shell-scripts in multiple modules.
+
+## Working on NosArch
+
+See [development](docs/operations/development.md) for setup and testing, and [releasing](docs/operations/release.md).

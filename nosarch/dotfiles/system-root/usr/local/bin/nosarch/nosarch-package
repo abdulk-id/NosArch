@@ -133,6 +133,7 @@ aur_install() {
 
 # `paru -Syu` upgrades the repositories and the AUR in one transaction, so there is no separate AUR step. It asks for
 # the password itself rather than going through with_sudo, since paru invokes sudo for the sync and again for the build.
+# Custom packages are not upgraded here: a version bump in NosArch-Packages arrives on the next `nosarch-apply`.
 arch_update() {
     _ensure_command gum
     _ensure_command paru

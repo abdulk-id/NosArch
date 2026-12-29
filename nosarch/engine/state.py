@@ -13,6 +13,8 @@ STATE_VERSION: int = 1
 
 @dataclass
 class State:
+    """Saved world-readable, so a dry run can read it without root. Put no secrets in it."""
+
     enabled_modules: list[str] = field(default_factory=list)
     files: dict[str, list[str]] = field(default_factory=dict)
     declared: dict[str, dict[str, list[str]]] = field(default_factory=dict)

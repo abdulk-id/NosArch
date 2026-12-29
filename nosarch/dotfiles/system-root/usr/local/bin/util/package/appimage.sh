@@ -1,6 +1,6 @@
 # Managed by NosArch
 #
-# AppImages for nosarch-package. See docs/internal/appimages.md.
+# AppImages for nosarch-package.
 
 register_preview '[appimage]' 'grep --extended-regexp "^(Name|Exec|Icon)=" {5}'
 
@@ -214,8 +214,8 @@ _appimage_write_desktop_file() {
             > "$desktop_file"
 
         # A bundle can ship a malformed entry, and passing it through verbatim would leave
-        # an entry no menu can read. desktop-file-utils is not a package NosArch requires,
-        # so this is best-effort: without it, the adapted entry is used unchecked.
+        # an entry no menu can read. Best-effort: without desktop-file-validate, the adapted
+        # entry is used unchecked.
         if ! command -v desktop-file-validate >/dev/null 2>&1 ||
             desktop-file-validate "$desktop_file" >/dev/null 2>&1; then
             printf '%s' "$desktop_file"

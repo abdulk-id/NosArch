@@ -209,7 +209,11 @@ def build_package(plan: Plan, work: Path) -> Path:
 
 
 def stage_assets(package: Path, work: Path) -> list[Path]:
-    """The package and its checksum. install.sh is not a release file: one copy, on master, installs every release."""
+    """The package and its checksum. install.sh is not a release file: one copy, on master, installs every release.
+
+    The checksum catches a corrupted download, not a replaced release: whoever can replace the package can replace it.
+    That would take a GPG signature or build attestations.
+    """
     assets: Path = work / "assets"
     assets.mkdir()
     shutil.copy(package, assets / PACKAGE)

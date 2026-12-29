@@ -2,7 +2,7 @@
 
 NosArch is an Arch Linux dotfile and system configuration repo, applied by its own engine.
 
-See [docs/](docs/README.md) for the project overview, internal design notes, and maintainer procedures.
+Custom packages are built from PKGBUILDs in [NosArch-Packages](https://github.com/abdulk-id/NosArch-Packages).
 
 ## Requirements
 

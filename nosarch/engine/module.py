@@ -46,7 +46,11 @@ class Module:
     def on_change(self, changes: nosarch.engine.changes.Changes) -> None:
         """Runs once after the steps, when anything this module declares changed.
 
-        The call is not once per file, so check `changes` for the path this hook cares about.
+        The call is not once per file, so check `changes` for the path this hook cares about. It has to be safe to run
+        again: a later change calls it, and a run that stops inside it hands the same change to the next one. Once it
+        returns, the change is dropped.
+
+        Apply a change to the running system, and ask for a logout or reboot, through `nosarch.utils.apply`.
         """
 
     def after_update(self) -> None:

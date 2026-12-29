@@ -24,6 +24,8 @@ class AurSettings:
     build_user: str = "nobody"
     clean_chroot: bool = True
     build_dir: str = "/var/cache/nosarch/build"
+    # Built packages are kept: a clean chroot starts empty, so a foreign dependency is handed to it as a file, and
+    # without the cache it would be rebuilt whenever something depending on it is.
     package_cache_dir: str = "/var/cache/nosarch/packages"
     ignored: set[str] = field(default_factory=set)
     custom_pkgbuild_dir: Callable[[str, bool], str | None] | None = None

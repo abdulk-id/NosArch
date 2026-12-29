@@ -83,6 +83,7 @@ def _file_differences(target: str, content: bytes, mode: int, uid: int | None, g
 
 
 def _link_differences(target: str, link: nosarch.engine.fs.Symlink) -> list[str]:
+    # By target only: an owner change on a link is left as it is.
     if not os.path.islink(target):
         return ["new"] if not os.path.lexists(target) else ["replaces a non-link"]
 

@@ -46,7 +46,7 @@ _packages_dir: str | None = None
 def _git(*args: str) -> subprocess.CompletedProcess[str]:
     """Runs git, capturing output for the caller to report."""
 
-    return subprocess.run(["git", *args], capture_output=True, text=True, check=False)
+    return subprocess.run(["git", *args], capture_output=True, text=True, check=False)  # noqa: TID251 - the caller reads the exit status
 
 
 def _cached_revision() -> str | None:

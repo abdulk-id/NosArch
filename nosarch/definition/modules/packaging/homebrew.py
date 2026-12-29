@@ -21,7 +21,7 @@ class HomebrewModule(nosarch.engine.Module):
     Bootstraps Homebrew itself so the `homebrew` step has a `brew` to drive.
     """
 
-    def __init__(self, username) -> None:
+    def __init__(self, username: str) -> None:
         super().__init__(name="homebrew")
         self._username: str = username
 

@@ -47,8 +47,8 @@ description = "Test the engine without root (run order, hooks, files, units, use
 run = "python3 -B -m pytest tests/engine -q"
 
 [tasks.test-definition]
-description = "Test the definition layer and the helpers it uses (hardware detection, hooks, config checks)"
-run = "python3 -B -m pytest tests/definition tests/utils -q"
+description = "Test the definition layer, its helpers and the repository conventions"
+run = "python3 -B -m pytest tests/definition tests/utils tests/repo -q"
 
 [tasks.test-engine-root]
 description = "Test the engine with root (owners, running as a user) in a user namespace that fakes it"

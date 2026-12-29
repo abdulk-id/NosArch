@@ -51,7 +51,7 @@ def _ram_gib() -> int:
 
 def _run(command: list[str]) -> str:
     try:
-        result: CompletedProcess[str] = subprocess.run(command, capture_output=True, text=True, check=True)
+        result: CompletedProcess[str] = subprocess.run(command, capture_output=True, text=True, check=True)  # noqa: TID251 - needs stderr to explain a failure
     except subprocess.CalledProcessError as error:
         raise RuntimeError(f"`{' '.join(command)}` failed: {error.stderr.strip()}") from error
 

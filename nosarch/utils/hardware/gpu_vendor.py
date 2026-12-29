@@ -80,7 +80,7 @@ def parse_gpu_vendors(lspci_output: str) -> set[str]:
 
 def get_gpu_vendors() -> set[str]:
     try:
-        lspci_output: str = subprocess.check_output(["lspci", "-nn"], text=True)
+        lspci_output: str = subprocess.check_output(["lspci", "-nn"], text=True)  # noqa: TID251 - read-only detection
     except (OSError, subprocess.CalledProcessError) as error:
         nosarch.engine.output.print_warning(f"Failed to get the GPU vendors from lspci: {error}")
         return set()

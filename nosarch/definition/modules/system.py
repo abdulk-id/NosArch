@@ -3,6 +3,7 @@ import sys
 from typing import override
 
 import nosarch.engine
+import nosarch.engine.output
 import nosarch.utils.apply
 import nosarch.utils.dotfile.luks_uuid
 import nosarch.utils.dotfile.wireless_regdom
@@ -15,7 +16,6 @@ import nosarch.utils.snapshots
 import nosarch.utils.swapfile
 from nosarch.definition.user_config import UserConfigReader
 from nosarch.engine import File
-from nosarch.engine.output import print_info
 from nosarch.engine.steps import aur, pacman, systemd
 
 
@@ -186,7 +186,7 @@ class SystemModule(nosarch.engine.Module):
     def on_enable(self) -> None:
         # ufw ships with ENABLED=no, so its enabled service starts nothing. Turned on here rather than on every change, so
         # a later `nosarch-security firewall disable` stays. --force skips the question about SSH connections.
-        print_info("Enabling firewall (ufw).")
+        nosarch.engine.output.print_info("Enabling firewall (ufw).")
         nosarch.engine.run(["ufw", "--force", "enable"])
 
     @override
@@ -402,7 +402,7 @@ class SystemModule(nosarch.engine.Module):
         # greetd and sddm both install Alias=display-manager.service. The systemd plugin enables new units
         # before it disables old ones, and systemctl enable leaves an existing alias in place. Disabling the
         # current greeter removes the alias and leaves that greeter running.
-        print_info(f"Disabling {target_unit} so SDDM can own display-manager.service.")
+        nosarch.engine.output.print_info(f"Disabling {target_unit} so SDDM can own display-manager.service.")
         _ = nosarch.engine.run(["systemctl", "disable", target_unit])
 
     # `after_update` hook actions ---
@@ -437,4 +437,4 @@ class SystemModule(nosarch.engine.Module):
             with open(path, "w", encoding="utf-8") as f:
                 f.writelines(final_lines)
 
-            print_info("Updated Limine boot menu settings.")
+            nosarch.engine.output.print_info("Updated Limine boot menu settings.")

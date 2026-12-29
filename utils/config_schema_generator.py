@@ -18,7 +18,8 @@ _REPO = Path(__file__).resolve().parents[1]
 if str(_REPO) not in sys.path:
     sys.path.insert(0, str(_REPO))
 
-from nosarch.definition.user_config import Option, UserConfigReader, field_json_name  # noqa: E402
+import nosarch.definition.user_config  # noqa: E402
+from nosarch.definition.user_config import Option, UserConfigReader  # noqa: E402
 
 _SCHEMA_DIALECT = "https://json-schema.org/draft/2020-12/schema"
 _SCHEMA_ID = "https://raw.githubusercontent.com/abdulk-id/NosArch/master/config.schema.json"
@@ -51,7 +52,7 @@ def object_schema(cls: type[Any]) -> dict[str, Any]:
     for config_field in fields(cls):
         if config_field.metadata.get("skip"):
             continue
-        key = field_json_name(config_field)
+        key = nosarch.definition.user_config.field_json_name(config_field)
         properties[key] = _field_schema(config_field, hints[config_field.name])
         if config_field.default is MISSING and config_field.default_factory is MISSING:
             required.append(key)

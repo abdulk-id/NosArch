@@ -13,7 +13,7 @@ def get_luks_uuid() -> str:
     root: str = _root_device()
 
     try:
-        output: str = subprocess.check_output(
+        output: str = subprocess.check_output(  # noqa: TID251 - read-only detection
             ["lsblk", "--inverse", "--json", "--paths", "--output", "NAME,TYPE,FSTYPE,UUID", root], text=True
         )
     except (OSError, subprocess.CalledProcessError) as error:
@@ -44,7 +44,7 @@ def find_luks_uuid(lsblk_json: str) -> str | None:
 def _root_device() -> str:
     try:
         # `--nofsroot` drops the `[/@]` subvolume suffix Btrfs adds to the source.
-        source: str = subprocess.check_output(
+        source: str = subprocess.check_output(  # noqa: TID251 - read-only detection
             ["findmnt", "--noheadings", "--nofsroot", "--output", "SOURCE", "--target", "/"], text=True
         ).strip()
     except (OSError, subprocess.CalledProcessError) as error:

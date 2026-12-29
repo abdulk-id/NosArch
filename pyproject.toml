@@ -29,7 +29,9 @@ extend-exclude = ["*.md"]
 # F: pyflakes, such as unused imports and undefined names.
 # I: isort, the rules behind Zed's `source.organizeImports.ruff`.
 # TID: flake8-tidy-imports, configured below.
-select = ["E4", "E7", "E9", "F", "I", "TID"]
+# ANN: every parameter and return value is annotated. ANN401 is off, as `Any` is a valid annotation.
+select = ["E4", "E7", "E9", "F", "I", "TID", "ANN"]
+ignore = ["ANN401"]
 
 [tool.ruff.lint.isort]
 # Without this, isort adds magic trailing commas that `skip-magic-trailing-comma` then removes.
@@ -37,12 +39,31 @@ split-on-trailing-comma = false
 known-first-party = ["nosarch"]
 
 [tool.ruff.lint.flake8-tidy-imports]
-# CODE_STYLE.md asks for module-qualified imports, never parent-relative ones.
+# Imports are module-qualified, never parent-relative. tests/repo/test_python_conventions.py checks the rest.
 ban-relative-imports = "parents"
 
+# A command goes through `nosarch.engine.run`, which switches user as root, and which tests replace with a recorder. A
+# direct call runs the real command inside a test. Where one is needed, say why next to a `noqa: TID251`.
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"subprocess.Popen".msg = "Use nosarch.engine.run."
+"subprocess.call".msg = "Use nosarch.engine.run."
+"subprocess.check_call".msg = "Use nosarch.engine.run."
+"subprocess.check_output".msg = "Use nosarch.engine.run."
+"subprocess.run".msg = "Use nosarch.engine.run."
+"os.system".msg = "Use nosarch.engine.run."
+
 [tool.ruff.lint.per-file-ignores]
-# PyGObject needs `gi.require_version()` to run before `gi.repository` is imported.
-"nosarch/dotfiles/desktop-root/home/username/dot_local/share/nautilus-python/extensions/*.py" = ["E402"]
+# PyGObject needs `gi.require_version()` to run before `gi.repository` is imported. The host has no types for its API,
+# and the extensions run inside Nautilus, not the engine.
+"nosarch/dotfiles/desktop-root/home/username/dot_local/share/nautilus-python/extensions/*.py" = [
+    "ANN",
+    "E402",
+    "TID251",
+]
+# Tests start real processes to check the shell scripts and the command runner.
+"tests/**" = ["TID251"]
+# Maintainer tooling that runs outside the engine, on a checkout or in CI.
+"utils/**" = ["TID251"]
 
 [tool.ruff.format]
 indent-style = "space"

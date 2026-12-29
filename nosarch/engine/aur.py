@@ -178,7 +178,7 @@ def repo_unresolvable(dependencies: set[str]) -> set[str]:
     if not dependencies:
         return set()
 
-    completed: subprocess.CompletedProcess[str] = subprocess.run(
+    completed: subprocess.CompletedProcess[str] = subprocess.run(  # noqa: TID251 - needs the exit status and stderr
         ["pacman", "-Sp", "--noconfirm", "--print-format", "%n", "--", *sorted(dependencies)],
         env=dict(os.environ) | {"LC_ALL": "C"},
         capture_output=True,
@@ -202,7 +202,7 @@ def unsatisfied_on_host(dependencies: set[str]) -> set[str]:
     if not dependencies:
         return set()
 
-    completed: subprocess.CompletedProcess[str] = subprocess.run(
+    completed: subprocess.CompletedProcess[str] = subprocess.run(  # noqa: TID251 - exit status 127 is an answer
         ["pacman", "-T", "--", *sorted(dependencies)], capture_output=True, text=True, check=False
     )
     if completed.returncode not in (0, 127):

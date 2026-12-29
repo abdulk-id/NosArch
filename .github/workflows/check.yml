@@ -56,6 +56,7 @@ jobs:
               # Same as `mise shellcheck`. The dotfile scripts are found by shebang, as most have no extension.
               run: |
                   shellcheck install.sh packaging/arch/nosarch-apply
+                  shellcheck --shell=sh nosarch/dotfiles/system-root/usr/local/bin/util/package/*.sh
                   find nosarch/dotfiles -type f -print0 \
                     | xargs --null grep --files-with-matches --binary-files=without-match --extended-regexp '^#!.*[/ ](ba|da)?sh( |$)' \
                     | xargs --no-run-if-empty shellcheck --shell=sh

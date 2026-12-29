@@ -154,6 +154,8 @@ class DevSetupModule(nosarch.engine.Module):
         files.update(
             self._userhome_dotfiles.files("/.config/environment.d/dev.conf", "/.config/hypr/app-windows/jetbrains.lua")
         )
+        if "zed" in self._editors:
+            files.update(self._userhome_dotfiles.files("/.config/hypr/app-windows/zed.lua"))
 
         # /etc files
         files.update(

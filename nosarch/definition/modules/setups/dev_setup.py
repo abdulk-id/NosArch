@@ -152,11 +152,7 @@ class DevSetupModule(nosarch.engine.Module):
 
         ## ~/.config files
         files.update(
-            self._userhome_dotfiles.files(
-                "/.config/environment.d/dev.conf",
-                "/.config/environment.d/languages.conf",
-                "/.config/hypr/app-windows/jetbrains.lua",
-            )
+            self._userhome_dotfiles.files("/.config/environment.d/dev.conf", "/.config/hypr/app-windows/jetbrains.lua")
         )
 
         # /etc files

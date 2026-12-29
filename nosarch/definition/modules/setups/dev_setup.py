@@ -137,11 +137,18 @@ class DevSetupModule(nosarch.engine.Module):
         files.update(
             self._userhome_dotfiles.files(
                 "/.bashrc.d/dev.bashrc",
+                "/.config/environment.d/dev.conf",
                 "/Codespace/Language-Tooling/.npmrc",
                 "/Codespace/Language-Tooling/.trackerignore",
                 "/Codespace/Tries/.trackerignore",
             )
         )
+
+        if "jetbrains" in self._editors:
+            files.update(self._userhome_dotfiles.files("/.config/hypr/app-windows/jetbrains.lua"))
+
+        if "zed" in self._editors:
+            files.update(self._userhome_dotfiles.files("/.config/hypr/app-windows/zed.lua"))
 
         # Hiding unneeded desktop entries
         files.update(
@@ -149,13 +156,6 @@ class DevSetupModule(nosarch.engine.Module):
                 "/.local/share/applications/cmake-gui.desktop", "/.local/share/applications/lstopo.desktop"
             )
         )
-
-        ## ~/.config files
-        files.update(
-            self._userhome_dotfiles.files("/.config/environment.d/dev.conf", "/.config/hypr/app-windows/jetbrains.lua")
-        )
-        if "zed" in self._editors:
-            files.update(self._userhome_dotfiles.files("/.config/hypr/app-windows/zed.lua"))
 
         # /etc files
         files.update(

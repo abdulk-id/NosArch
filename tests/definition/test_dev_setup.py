@@ -151,7 +151,7 @@ def test_lazyvim_starter_is_cloned_once_for_neovim(
 
     module.on_change(changes)
     assert commands == [
-        ["git", "clone", "--depth", "1", dev_setup._LAZYVIM_STARTER, str(nvim_config)],
+        ["git", "clone", "--depth", "1", "https://github.com/LazyVim/starter", str(nvim_config)],
         ["rm", "-rf", str(nvim_config / ".git")],
     ]
     assert not (nvim_config / ".git").exists()

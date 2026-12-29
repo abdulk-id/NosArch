@@ -180,23 +180,7 @@ class DevSetupModule(nosarch.engine.Module):
         )
 
         # /usr files
-        ## NosArch Dev files
         files.update(self._dotfiles.files("/usr/local/bin/nosarch/nosarch-dev", permissions=0o755))
-        files.update(
-            self._dotfiles.files(
-                "/usr/local/share/nosarch-dev/templates/java-gradle/dot_gitignore",
-                "/usr/local/share/nosarch-dev/templates/java-gradle/gradle.properties",
-                "/usr/local/share/nosarch-dev/templates/java-gradle/mise.toml",
-                "/usr/local/share/nosarch-dev/templates/java-maven/dot_gitignore",
-                "/usr/local/share/nosarch-dev/templates/java-maven/mise.toml",
-                "/usr/local/share/nosarch-dev/templates/nodejs/dot_gitignore",
-                "/usr/local/share/nosarch-dev/templates/nodejs/mise.toml",
-                "/usr/local/share/nosarch-dev/templates/python/dot_gitignore",
-                "/usr/local/share/nosarch-dev/templates/python/mise.toml",
-                "/usr/local/share/nosarch-dev/templates/rust/mise.toml",
-                "/usr/local/share/nosarch-dev/templates/dot_gitattributes",
-            )
-        )
 
         return files
 

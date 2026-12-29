@@ -16,127 +16,35 @@ Commands:
 
 New Try options:
     -g|--no-git             Skip making a Git repository
-    -l|--language <lang>    Language to use
     -n|--name <name>        Name of the try
-
-
-Supported language options:
-    java_gradle             Java with Gradle
-    java_maven              Java with Maven
-    nodejs                  Node.js
-    python                  Python
-    rust                    Rust
-    none                    No language (barebones project)
 EOF
 }
 
 ## === Utilities ===
 TRIES_DIR="$HOME/Codespace/Tries"
-TEMPLATES_DIR="/usr/local/share/nosarch-dev/templates"
 
 create_readme() {
     proj_dir="$1"
     proj_name="$2"
-    lang="$3"
     cat > "$proj_dir/README.md" <<EOF
 # $proj_name
 
 EOF
 }
 
-# List of supported languages (space-separated, no spaces in names).
-# Add to this list as needed — each name must have a matching setup_<lang> function below.
-# `none` is for when no language is selected, e.g. a barebones project.
-SUPPORTED_LANGUAGES="java_gradle java_maven nodejs python rust none"
-
-# --- Per-language setup functions ---
-# Each receives the project directory as $1 and is responsible for:
-#   - copying the language-specific files from the templates directory
-#   - any language-specific project init (venv, npm init, cargo init, etc.)
-# Keep these fully self-contained and independent of each other.
-
-setup_java_gradle() {
+add_git_attributes() {
     proj_dir="$1"
-    cp "$TEMPLATES_DIR/java-gradle/mise.toml" "$proj_dir/mise.toml"
-    cp "$TEMPLATES_DIR/java-gradle/dot_gitignore" "$proj_dir/.gitignore"
-}
+    cat > "$proj_dir/.gitattributes" <<EOF
+# Auto detect text files and perform LF normalization
+* text=auto
 
-setup_java_maven() {
-    proj_dir="$1"
-    cp "$TEMPLATES_DIR/java-maven/mise.toml" "$proj_dir/mise.toml"
-    cp "$TEMPLATES_DIR/java-maven/dot_gitignore" "$proj_dir/.gitignore"
-}
-
-setup_nodejs() {
-    proj_dir="$1"
-    cp "$TEMPLATES_DIR/nodejs/mise.toml" "$proj_dir/mise.toml"
-    cp "$TEMPLATES_DIR/nodejs/dot_gitignore" "$proj_dir/.gitignore"
-
-    echo "  -> running npm init"
-    ( cd "$proj_dir" && npm init --yes >/dev/null 2>&1 ) || echo "  ! npm init failed" >&2
-}
-
-setup_python() {
-    proj_dir="$1"
-    cp "$TEMPLATES_DIR/python/mise.toml" "$proj_dir/mise.toml"
-    cp "$TEMPLATES_DIR/python/dot_gitignore" "$proj_dir/.gitignore"
-
-    echo "  -> creating venv"
-    ( cd "$proj_dir" && python3 -m venv .venv ) || echo "  ! venv creation failed" >&2
-}
-
-setup_rust() {
-    proj_dir="$1"
-    cp "$TEMPLATES_DIR/rust/mise.toml" "$proj_dir/mise.toml"
-    # cargo init writes its own .gitignore, so none is added here.
-
-    echo "  -> running cargo init"
-    ( cd "$proj_dir" && cargo init --quiet ) || echo "  ! cargo init failed" >&2
-}
-
-setup_none() {
-    echo "  -> no setup needed"
+EOF
 }
 
 ## === Features ===
-select_language() {
-    # Intentional word splitting: the language list is space-separated
-    # shellcheck disable=SC2086
-    set -- $SUPPORTED_LANGUAGES
-
-    # Use fzf if available; otherwise use a numbered list
-    if command -v fzf >/dev/null 2>&1; then
-        printf '%s\n' "$@" | fzf --prompt="Language> " --height=20% --reverse
-        return
-    else
-        echo "Select language:" >&2
-        i=1
-        for l in "$@"; do
-            echo "  $i) $l" >&2
-            i=$((i + 1))
-        done
-        printf 'Choice: ' >&2
-        read -r choice
-
-        case "$choice" in
-            ''|*[!0-9]*)
-                return
-                ;;
-            *)
-                if [ "$choice" -ge 1 ] 2>/dev/null && [ "$choice" -le "$#" ]; then
-                    shift $((choice - 1))
-                    printf '%s' "$1"
-                fi
-                ;;
-        esac
-    fi
-    # Prints the chosen language to stdout (caller should capture with $()).
-}
-
 new_try_project() {
     # Parse any options before gathering input.
     proj_name=""
-    lang=""
     make_git_repo=true
 
     while [ "$#" -gt 0 ]; do
@@ -147,14 +55,6 @@ new_try_project() {
                     return 1
                 fi
                 proj_name="$2"
-                shift 2
-                ;;
-            -l|--language|--lang)
-                if [ "$#" -lt 2 ]; then
-                    echo "$1 requires a value." >&2
-                    return 1
-                fi
-                lang="$2"
                 shift 2
                 ;;
             -g|--no-git)
@@ -190,34 +90,15 @@ new_try_project() {
         return 1
     fi
 
-    if [ -z "$lang" ]; then
-        lang=$(select_language)
-    fi
-    if [ -z "$lang" ]; then
-        echo "No language chosen, aborting." >&2
-        return 1
-    fi
-
-    case " $SUPPORTED_LANGUAGES " in
-        *" $lang "*) ;;
-        *)
-            echo "Unrecognized language: $lang" >&2
-            return 1
-            ;;
-    esac
-
     echo "Creating project directory: $proj_dir"
     mkdir --parents "$proj_dir" || { echo "Failed to create directory." >&2; return 1; }
 
-    echo "Running $lang setup..."
-    cp "$TEMPLATES_DIR/dot_gitattributes" "$proj_dir/.gitattributes"
-    "setup_$lang" "$proj_dir" || { echo "Language setup failed." >&2; return 1; }
-
-    echo "Writing README.md"
-    create_readme "$proj_dir" "$proj_name" "$lang"
+    echo "Writing files..."
+    create_readme "$proj_dir" "$proj_name"
+    add_git_attributes "$proj_dir"
 
     if [ "$make_git_repo" = true ]; then
-        echo "Initializing git repo"
+        echo "Initializing git repo..."
         (
             cd "$proj_dir" || exit 1
             git init --quiet

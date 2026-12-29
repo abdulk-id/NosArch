@@ -43,6 +43,24 @@ class DevSetupModule(nosarch.engine.Module):
             "dev-setup-root", self._username
         )
 
+    def _bootstrap_lazyvim(self) -> None:
+        """Install the LazyVim starter once, leaving ~/.config/nvim unmanaged afterwards."""
+
+        if "neovim" not in self._editors:
+            return
+
+        nvim_config: Path = self._userhome() / ".config" / "nvim"
+
+        # An existing config belongs to the user, so only install lazyvim when the directory is absent.
+        if nvim_config.exists() or nvim_config.is_symlink():
+            return
+
+        _ = nosarch.engine.run(
+            ["git", "clone", "--depth", "1", "https://github.com/LazyVim/starter", str(nvim_config)],
+            user=self._username,
+        )
+        _ = nosarch.engine.run(["rm", "-rf", str(nvim_config / ".git")], user=self._username)
+
     @override
     def on_change(self, changes: nosarch.engine.Changes) -> None:
         home: str = f"/home/{self._username}"
@@ -54,8 +72,6 @@ class DevSetupModule(nosarch.engine.Module):
             # Read by `systemd-environment-d-generator` when the user manager starts.
             nosarch.utils.apply.request_logout("development environment variables")
 
-        # The language set is what the config file lists, so only a change to it (or mise arriving) needs tools
-        # installed. A change to any other file of this module does not.
         if changes.files_changed(f"{home}/.config/mise/config.toml") or changes.package_changed(
             "mise", kinds=("pacman",)
         ):
@@ -63,6 +79,9 @@ class DevSetupModule(nosarch.engine.Module):
             mise_environment: dict[str, str] = {"MISE_DATA_DIR": self._mise_data_dir()}
             _ = nosarch.engine.run(["mise", "install"], user=self._username, env=mise_environment)
             _ = nosarch.engine.run(["mise", "prune"], user=self._username, env=mise_environment)
+
+        if changes.package_changed("neovim", kinds=("pacman",)):
+            self._bootstrap_lazyvim()
 
     def _userhome(self) -> Path:
         return Path("/home") / self._username
@@ -139,36 +158,6 @@ class DevSetupModule(nosarch.engine.Module):
                 "/.config/hypr/app-windows/jetbrains.lua",
             )
         )
-
-        if self._editors.__contains__("neovim"):
-            files.update(
-                self._userhome_dotfiles.files(
-                    # Neovim - Lazyvim Config
-                    "/.config/nvim/lua/config/autocmds.lua",
-                    "/.config/nvim/lua/config/keymaps.lua",
-                    "/.config/nvim/lua/config/lazy.lua",
-                    "/.config/nvim/lua/config/options.lua",
-                    "/.config/nvim/lua/plugins/example.lua",
-                    "/.config/nvim/init.lua",
-                    "/.config/nvim/lazy-lock.json",
-                    "/.config/nvim/lazyvim.json",
-                    "/.config/nvim/LICENSE",
-                    "/.config/nvim/README.md",
-                    "/.config/nvim/stylua.toml",
-                )
-            )
-            files.update(
-                {
-                    f"/home/{self._username}/.config/nvim/.neoconf.json": File(
-                        source_file=nosarch.utils.paths.in_package(
-                            "dotfiles/dev-setup-root/home/username/dot_config/nvim/.neoconf.json"
-                        ),
-                        owner=f"{self._username}",
-                    )  # This file is handled separately because using `self._userhome_dotfiles.files()` requires that
-                    # hidden files start with the `dot_` prefix. This file is part of lazyvim and should not be
-                    # modified by NosArch, so therefore, cannot be prefixed with `dot_`.
-                }
-            )
 
         # /etc files
         files.update(

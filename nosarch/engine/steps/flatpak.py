@@ -21,9 +21,8 @@ def _apply(ctx: nosarch.engine.setup.Context, user: str | None, wanted: set[str]
     listed: str = nosarch.engine.command.run(
         ["flatpak", "list", "--app", scope, "--columns=application"], user=user, capture=True
     )
-    installed: set[str] = {
-        line.strip() for line in listed.splitlines() if line.strip() and line.strip() != "Application ID"
-    }
+    names: list[str] = [line.strip() for line in listed.splitlines()]
+    installed: set[str] = {name for name in names if name and name != "Application ID"}
     to_remove: set[str] = installed - wanted
     to_install: set[str] = wanted - installed
 

@@ -25,7 +25,8 @@ def _brew(user: str, *args: str, capture: bool = False) -> str:
 
 
 def _names(user: str, *args: str) -> set[str]:
-    return {line.strip() for line in _brew(user, *args, capture=True).splitlines() if _NAME.match(line.strip())}
+    names: list[str] = [line.strip() for line in _brew(user, *args, capture=True).splitlines()]
+    return {name for name in names if _NAME.match(name)}
 
 
 def run(ctx: nosarch.engine.setup.Context) -> None:

@@ -81,8 +81,8 @@ stay a pair if another release is published during the download.
 The installer also writes the smallest `~/.nosarch_config.json` NosArch accepts, `{"user": {"username": ...}}`, if
 there is none. The username is the account that runs it, or the one that ran it with `sudo`. An existing config is never
 overwritten. A plain root login writes nothing. Everything else in the config has a default, including `user.fullname`
-and `user.git_email`, which only fill in Git's `user.name` and `user.email`. Keep the schema's required fields and
-`tests/test_config_schema.py` in step with what the installer writes.
+and `user.git_email`, which only fill in Git's `user.name` and `user.email`. `tests/repo/test_installer_config.py` fails
+when the installer's config no longer loads, such as after a setting becomes required.
 
 Running it again installs the same version again, which is how a throwaway VM is reset.
 

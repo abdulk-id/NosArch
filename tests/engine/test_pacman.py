@@ -115,3 +115,15 @@ def test_an_enabled_repository_without_a_database_file_is_missing(tmp_path: Path
 
 def test_a_missing_pacman_configuration_is_left_alone(tmp_path: Path) -> None:
     assert _missing_sync_databases(str(tmp_path / "missing.conf")) == []
+
+
+def test_an_optional_dependency_nothing_requires_is_an_orphan() -> None:
+    """As `pacman -Qdtt`, not `-Qdt`: being listed as optional does not keep a package. Declare the ones to keep."""
+    package = nosarch.engine.pacman_db.LocalPackage
+    packages = {
+        "app": package(name="app", version="1", explicit=True, native=True, required_by=set()),
+        # `app` lists it under Optional Deps, so pacman reports it as required by nothing.
+        "optional": package(name="optional", version="1", explicit=False, native=True, required_by=set()),
+    }
+
+    assert nosarch.engine.pacman_db.orphans(packages, native=True) == {"optional"}

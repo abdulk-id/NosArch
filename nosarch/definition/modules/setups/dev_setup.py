@@ -72,9 +72,7 @@ class DevSetupModule(nosarch.engine.Module):
             # Read by `systemd-environment-d-generator` when the user manager starts.
             nosarch.utils.apply.request_logout("development environment variables")
 
-        if changes.files_changed(f"{home}/.config/mise/config.toml") or changes.package_changed(
-            "mise", kinds=("pacman",)
-        ):
+        if changes.files_changed("/etc/mise/conf.d/nosarch.toml") or changes.package_changed("mise", kinds=("pacman",)):
             # The environment from `environment.d` is not in a hook's environment, so the data directory is passed.
             mise_environment: dict[str, str] = {"MISE_DATA_DIR": self._mise_data_dir()}
             _ = nosarch.engine.run(["mise", "install"], user=self._username, env=mise_environment)

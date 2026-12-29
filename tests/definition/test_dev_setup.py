@@ -74,7 +74,7 @@ def test_mise_is_left_alone_for_an_unrelated_change(commands: list[list[str]]) -
 
 def test_mise_installs_when_its_config_changes(commands: list[list[str]]) -> None:
     changes: nosarch.engine.Changes = nosarch.engine.Changes()
-    changes.changed_files = {f"{_HOME}/.config/mise/config.toml"}
+    changes.changed_files = {"/etc/mise/conf.d/nosarch.toml"}
 
     _module(["zed"]).on_change(changes)
 

@@ -22,7 +22,7 @@ jobs:
         steps:
             # Before checkout, as in release.yml: with git, checkout clones instead of downloading a tarball.
             - name: Install tools
-              run: pacman --sync --refresh --sysupgrade --noconfirm git python python-pytest ruff shellcheck
+              run: pacman --sync --refresh --sysupgrade --noconfirm git python python-pytest ruff shellcheck pre-commit
 
             - uses: actions/checkout@v7
               with:
@@ -31,6 +31,10 @@ jobs:
             # The steps after this one run even when an earlier one fails, so one run reports every failure.
             - name: Ruff lint
               run: ruff check .
+
+            - name: Hook config
+              if: ${{ !cancelled() }}
+              run: pre-commit validate-config .pre-commit-config.yaml
 
             - name: Ruff format
               if: ${{ !cancelled() }}

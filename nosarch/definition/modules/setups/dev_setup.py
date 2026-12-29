@@ -5,7 +5,6 @@ from typing import override
 import nosarch.engine
 import nosarch.engine.output
 import nosarch.utils.apply
-import nosarch.utils.dotfile.dev_lang_config
 import nosarch.utils.paths
 from nosarch.definition.user_config import UserConfigReader
 from nosarch.engine import File
@@ -140,13 +139,6 @@ class DevSetupModule(nosarch.engine.Module):
                 "/.config/hypr/app-windows/jetbrains.lua",
             )
         )
-        files.update(
-            {
-                f"/home/{self._username}/.config/mise/config.toml": File(
-                    content=nosarch.utils.dotfile.dev_lang_config.get_mise_config_contents(), owner=f"{self._username}"
-                )
-            }
-        )
 
         if self._editors.__contains__("neovim"):
             files.update(
@@ -181,8 +173,9 @@ class DevSetupModule(nosarch.engine.Module):
         # /etc files
         files.update(
             self._dotfiles.files(
-                "/etc/containers/registries.conf.d/10-unqualified-search-registries.conf",
                 "/etc/containers/registries.conf.d/01-registries.conf",
+                "/etc/containers/registries.conf.d/10-unqualified-search-registries.conf",
+                "/etc/mise/conf.d/nosarch.toml",
             )
         )
 

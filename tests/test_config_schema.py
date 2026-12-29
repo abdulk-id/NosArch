@@ -50,7 +50,6 @@ class UserConfigReaderTest(unittest.TestCase):
             self.assertEqual(config.user.fullname, "Ada Lovelace")
             self.assertEqual(config.user.git_email, "")
             self.assertTrue(config.setups.dev.enabled)
-            self.assertEqual(config.setups.dev.languages, ["python", "rust"])
             self.assertEqual(config.setups.dev.editors, [])
             self.assertFalse(config.setups.basic.enable_virtualization)
             self.assertEqual(config.packaging.snap.install_snaps, {"code": "stable"})
@@ -88,7 +87,7 @@ class UserConfigReaderTest(unittest.TestCase):
             config_path = Path(directory) / "config.json"
             config_path.write_text(
                 json.dumps(
-                    {"user": {"username": "ada", "fullname": "Ada"}, "setups": {"dev": {"languages": ["pascal"]}}}
+                    {"user": {"username": "ada", "fullname": "Ada"}, "setups": {"dev": {"editors": ["some-editor"]}}}
                 ),
                 encoding="utf-8",
             )

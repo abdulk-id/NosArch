@@ -153,27 +153,6 @@
                             },
                             "uniqueItems": true,
                             "default": []
-                        },
-                        "languages": {
-                            "type": "array",
-                            "description": "List of programming languages to setup",
-                            "items": {
-                                "type": "string",
-                                "enum": [
-                                    ".net",
-                                    "go",
-                                    "java-maven",
-                                    "java-gradle",
-                                    "javascript-bun",
-                                    "javascript-deno",
-                                    "javascript-node",
-                                    "python",
-                                    "rust",
-                                    "zig"
-                                ]
-                            },
-                            "uniqueItems": true,
-                            "default": []
                         }
                     }
                 },

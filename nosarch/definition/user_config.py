@@ -115,19 +115,6 @@ _CONTROL_PLANES: tuple[Option, ...] = (
 
 _EDITORS: tuple[str, ...] = ("code-oss", "codium", "jetbrains", "neovim", "vscode", "zed")
 
-_LANGUAGES: tuple[str, ...] = (
-    ".net",
-    "go",
-    "java-maven",
-    "java-gradle",
-    "javascript-bun",
-    "javascript-deno",
-    "javascript-node",
-    "python",
-    "rust",
-    "zig",
-)
-
 
 # A Linux user name as `useradd` accepts it by default. The name ends up in paths, `chown` arguments and unit names.
 _USERNAME: re.Pattern[str] = re.compile(r"[a-z_][a-z0-9_-]*")
@@ -174,7 +161,6 @@ class CreativeSetup:
 class DevSetup:
     enabled: bool = flag("Setup NosArch for Software Development")
     editors: list[str] = text_list("List of code editors to install", choices=_EDITORS)
-    languages: list[str] = text_list("List of programming languages to setup", choices=_LANGUAGES)
 
 
 @dataclass

@@ -20,9 +20,6 @@ early-exit = ["all"]
 # is equivalent to both `["copy", "save", "save-as"]` and `true`
 # Note that exit-early-save-as was removed with 0.21.0.
 
-# Draw corners of rectangles round if the value is greater than 0 (0 disables rounded corners)
-corner-roundness = 0
-
 # Select the tool on startup [possible values: pointer, crop, line, arrow, rectangle, text, marker, blur, brush]
 initial-tool = "pointer"
 
@@ -46,9 +43,6 @@ default-hide-toolbars = false
 # Experimental (since 0.20.0): whether window focus shows/hides toolbars. This does not affect initial state of toolbars, see default-hide-toolbars.
 focus-toggles-toolbars = false
 
-# Fill shapes by default (since 0.20.0)
-default-fill-shapes = false
-
 # The primary highlighter to use, the other is accessible by holding CTRL at the start of a highlight [possible values: block, freehand]
 primary-highlighter = "block"
 
@@ -61,19 +55,11 @@ actions-on-right-click = []
 
 # Actions to trigger on Enter key (order is important)
 # [possible values: save-to-clipboard, save-to-file, save-to-file-as, copy-filepath-to-clipboard, exit]
-actions-on-enter = ["save-to-clipboard"]
+actions-on-enter = ["save-to-file", "save-to-clipboard"]
 
 # Actions to trigger on Escape key (order is important)
 # [possible values: save-to-clipboard, save-to-file, save-to-file-as, copy-filepath-to-clipboard, exit]
 actions-on-escape = ["exit"]
-
-# Action to perform when the Enter key is pressed [possible values: save-to-clipboard, save-to-file]
-# Deprecated: use actions-on-enter instead
-action-on-enter = "save-to-file"
-
-# Right click to copy
-# Deprecated: use actions-on-right-click instead
-right-click-copy = false
 
 # request no window decoration. Please note that the compositor has the final say in this. At this point. requires xdg-decoration-unstable-v1.
 no-window-decoration = true
@@ -104,17 +90,17 @@ app-id = "com.gabm.satty"
 
 # Tool selection keyboard shortcuts (since 0.20.0)
 [keybinds]
-pointer = "p"
-crop = "c"
-brush = "b"
-line = "i"
-arrow = "z"
-rectangle = "r"
-ellipse = "e"
-text = "t"
-marker = "m"
-blur = "u"
-highlight = "g"
+"g" = "highlight"
+"t" = "text"
+"i" = "line"
+"m" = "marker"
+"e" = "ellipse"
+"p" = "pointer"
+"b" = "brush"
+"c" = "crop"
+"z" = "arrow"
+"u" = "blur"
+"r" = "rectangle"
 
 # Font to use for text annotations
 [font]

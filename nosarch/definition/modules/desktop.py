@@ -172,7 +172,8 @@ class DesktopModule(nosarch.engine.Module):
         files.update(
             {
                 f"/home/{self._username}/.local/share/applications/mimeapps.list": File(
-                    content=nosarch.utils.dotfile.mimeapps_list.get_mimeapps_content(), owner=f"{self._username}"
+                    content=nosarch.utils.dotfile.mimeapps_list.render_mimeapps(self._user_config.setups.dev),
+                    owner=f"{self._username}",
                 )
             }
         )

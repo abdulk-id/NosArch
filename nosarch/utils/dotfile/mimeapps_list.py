@@ -1,4 +1,4 @@
-from nosarch.definition.user_config import DevSetup, UserConfigReader
+from nosarch.definition.user_config import DevSetup
 
 # No browser is listed. A browser's own "make default" setting writes ~/.config/mimeapps.list, which is read before
 # this file, and until one does, xdg and gio pick an installed browser.
@@ -72,10 +72,6 @@ def _dev_editor_desktop_file(editors: list[str]) -> str | None:
         if editor in _EDITOR_DESKTOP_FILES:
             return _EDITOR_DESKTOP_FILES[editor]
     return None
-
-
-def get_mimeapps_content() -> str:
-    return render_mimeapps(UserConfigReader.load().setups.dev)
 
 
 def render_mimeapps(dev: DevSetup) -> str:

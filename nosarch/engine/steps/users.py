@@ -19,46 +19,54 @@ def _group_exists(name: str) -> bool:
         grp.getgrnam(name)
     except KeyError:
         return False
+
     return True
 
 
 def _create(ctx: nosarch.engine.setup.Context, user: nosarch.engine.setup.User) -> None:
+    nosarch.engine.output.print_info(f"Creating user {user.username}.")
+
+    if ctx.dry_run:
+        return
+
     cmd: list[str] = ["useradd"]
     if user.group:
         if _group_exists(user.group) or user.group != user.username:
             cmd += ["--gid", user.group]
         else:
             cmd.append("--user-group")
+
     if user.home:
         cmd += ["--create-home", "--home-dir", user.home]
+
     if user.shell:
         cmd += ["--shell", user.shell]
 
     groups: list[str] = [name for name in user.groups if _group_exists(name)]
     if groups:
         cmd += ["--groups", ",".join(groups)]
+
     if user.system:
         cmd.append("--system")
+
     cmd.append(user.username)
 
-    nosarch.engine.output.print_info(f"Creating user {user.username}.")
-    if not ctx.dry_run:
-        nosarch.engine.command.run(cmd)
-        ctx.state.created_users.append(user.username)
+    nosarch.engine.command.run(cmd)
+    ctx.state.created_users.append(user.username)
 
 
 def _sync(ctx: nosarch.engine.setup.Context, user: nosarch.engine.setup.User, final: bool) -> None:
     entry: pwd.struct_passwd = pwd.getpwnam(user.username)
-    cmd: list[str] = ["usermod"]
+    options: list[tuple[str, ...]] = []
 
     if user.group and _group_exists(user.group) and grp.getgrnam(user.group).gr_gid != entry.pw_gid:
-        cmd += ["--gid", user.group]
+        options.append(("--gid", user.group))
 
     if user.home and user.home != entry.pw_dir:
-        cmd += ["--move-home", "--home", user.home]
+        options.append(("--move-home", "--home", user.home))
 
     if user.shell and user.shell != entry.pw_shell:
-        cmd += ["--shell", user.shell]
+        options.append(("--shell", user.shell))
 
     wanted: set[str] = {name for name in user.groups if _group_exists(name)}
     missing: set[str] = set(user.groups) - wanted
@@ -67,15 +75,17 @@ def _sync(ctx: nosarch.engine.setup.Context, user: nosarch.engine.setup.User, fi
     primary: str = grp.getgrgid(entry.pw_gid).gr_name
     if wanted - {primary} != current - {primary}:
         nosarch.engine.output.print_list(f"Setting groups of {user.username}:", sorted(wanted))
-        cmd += ["--groups", ",".join(sorted(wanted))]
+        options.append(("--groups", ",".join(sorted(wanted))))
 
     if missing and final:
         nosarch.engine.output.print_warning(f"Groups for {user.username} do not exist: {', '.join(sorted(missing))}.")
 
-    if len(cmd) > 1:
+    if options:
         nosarch.engine.output.print_info(f"Updating user {user.username}.")
+
         if not ctx.dry_run:
-            nosarch.engine.command.run([*cmd, user.username])
+            cmd: list[str] = ["usermod", *(option for pair in options for option in pair), user.username]
+            nosarch.engine.command.run(cmd)
 
 
 def run(ctx: nosarch.engine.setup.Context) -> None:
@@ -89,15 +99,18 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
         except KeyError:
             _create(ctx, user)
             continue
+
         _sync(ctx, user, final=False)
 
     for username in sorted(set(ctx.state.created_users) - declared):
         try:
             pwd.getpwnam(username)
         except KeyError:
-            # Deleted by hand. Keeping it recorded would have the engine delete a later account by that name.
+            # User was deleted by hand or by a `userdel` that exited 6 (account missing). Stop claiming the name:
+            # keeping it recorded would make the engine delete a later, unrelated account created with the same name.
             if not ctx.dry_run:
                 ctx.state.created_users.remove(username)
+
             continue
 
         nosarch.engine.output.print_info(f"Deleting user {username}.")
@@ -108,6 +121,7 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
             except nosarch.engine.command.CommandFailedError as error:
                 nosarch.engine.output.print_warning(f"Could not delete user {username}: {error}")
                 continue
+
             ctx.state.created_users.remove(username)
 
 
@@ -117,4 +131,5 @@ def finish(ctx: nosarch.engine.setup.Context) -> None:
             pwd.getpwnam(user.username)
         except KeyError:
             continue
+
         _sync(ctx, user, final=True)

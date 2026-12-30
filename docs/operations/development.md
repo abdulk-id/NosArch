@@ -1,19 +1,22 @@
 # Development
 
-`mise setup` sets up the workspace. `mise tasks` lists the lint, format, and test tasks.
+`mise setup` sets up the workspace. `mise tasks` lists all tasks. Commands for working on NosArch are tasks in
+[`mise.toml`](../../mise.toml): add one there, and have workflows, hooks and scripts run it.
 
 ## NosArch Works
 
 Set `advanced.enable_nosarch_works` to `true` in `~/.nosarch_config.json` to install the tools for working on NosArch
 (`shellcheck`, `python-pytest`, `namcap`, `lynis`, and others; see
-[`system.py`](../../nosarch/definition/modules/system.py)).
+[`system/module.py`](../../nosarch/definition/modules/system/module.py)).
 
 ## Testing
 
 Test on a machine running NosArch, with `advanced.enable_nosarch_works` set, which installs `python-pytest` and
 `shellcheck`. A QEMU VM for machines that do not run NosArch is planned and does not exist yet.
 
-- Shell scripts: `shellcheck`.
+- Shell scripts: `mise shellcheck`.
+- Hyprland configs: `mise test` has Hyprland check them as they would be deployed. It is skipped where Hyprland is
+  not installed, which includes CI.
 - Definition code: `mise dryrun`. Without a state file, a dry run treats every module as newly enabled.
 - Engine: `mise test-engine` runs against a scratch directory without root. Most tests are real runs, some are dry
   runs, and the `box` fixture records commands instead of running them. `mise test-engine-root` runs the tests that

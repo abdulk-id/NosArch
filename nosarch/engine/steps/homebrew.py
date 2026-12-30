@@ -25,7 +25,8 @@ def _brew(user: str, *args: str, capture: bool = False) -> str:
 
 
 def _names(user: str, *args: str) -> set[str]:
-    return {line.strip() for line in _brew(user, *args, capture=True).splitlines() if _NAME.match(line.strip())}
+    names: list[str] = [line.strip() for line in _brew(user, *args, capture=True).splitlines()]
+    return {name for name in names if _NAME.match(name)}
 
 
 def run(ctx: nosarch.engine.setup.Context) -> None:
@@ -39,6 +40,7 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
         nosarch.engine.output.print_warning("Homebrew is not installed yet, so its packages cannot be checked.")
         if not ctx.dry_run:
             raise RuntimeError(f"{BREW} is missing.")
+
         return
 
     if not nosarch.engine.command.can_run_as(user):
@@ -53,6 +55,7 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
     to_untap: set[str] = current_taps - wanted_taps - _PROTECTED_TAPS
     nosarch.engine.output.print_list("Homebrew taps to add:", to_tap)
     nosarch.engine.output.print_list("Homebrew taps to remove:", to_untap)
+
     if not dry:
         for tap in sorted(to_tap):
             _brew(user, "tap", tap)
@@ -63,6 +66,7 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
     to_remove: set[str] = on_request - wanted_formulae
     to_install: set[str] = wanted_formulae - installed_formulae
     nosarch.engine.output.print_list("Homebrew formulae to remove:", to_remove)
+
     if to_remove and not dry:
         _brew(user, "uninstall", "--formula", *sorted(to_remove))
         _brew(user, "autoremove")
@@ -83,6 +87,7 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
     cask_install: set[str] = wanted_casks - installed_casks
     nosarch.engine.output.print_list("Homebrew casks to remove:", cask_remove)
     nosarch.engine.output.print_list("Homebrew casks to install:", cask_install)
+
     if not dry:
         if cask_remove:
             _brew(user, "uninstall", "--cask", *sorted(cask_remove))

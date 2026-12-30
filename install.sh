@@ -3,7 +3,7 @@
 # accepts if there is none. It does not apply NosArch: run `nosarch-apply` after.
 #
 # This is the only installer. It lives on master and installs the latest stable release, the newest dev build with
-# --dev, or one tag:
+# --dev, or one tag. Editing it changes how every release is installed, including ones already published.
 #
 #   curl -fsSL https://raw.githubusercontent.com/abdulk-id/NosArch/master/install.sh | sh
 #   curl -fsSL https://raw.githubusercontent.com/abdulk-id/NosArch/master/install.sh | sh -s -- --dev

@@ -47,6 +47,7 @@ def print_list(message: str, items: list[str] | set[str], one_per_line: bool = F
     if one_per_line:
         for item in ordered:
             print(f"    {item}", flush=True)
+
         return
 
     width: int = max(shutil.get_terminal_size().columns - 4, 40)
@@ -72,10 +73,13 @@ def prompt_confirm(message: str, default: bool) -> bool:
 
         if answer == "":
             return default
+
         if answer in ("y", "yes"):
             return True
+
         if answer in ("n", "no"):
             return False
+
         print_error("Answer y or n.")
 
 
@@ -95,6 +99,8 @@ def prompt_choice(message: str, choices: list[str]) -> str:
 
         if answer == "":
             return choices[0]
+
         if answer.isdigit() and 1 <= int(answer) <= len(choices):
             return choices[int(answer) - 1]
+
         print_error("Pick one of the numbers above.")

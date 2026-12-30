@@ -3,7 +3,7 @@
 # Packages the working tree this file sits in. See docs/operations/release.md.
 
 pkgname=nosarch
-# utils/release.py sets NOSARCH_VERSION to the release's version. A build outside a release is 0.0.0.rN.gSHA.
+# scripts/release.py sets NOSARCH_VERSION to the release's version. A build outside a release is 0.0.0.rN.gSHA.
 # This is assigned here and not computed by a pkgver() function, which makepkg would write back into this file.
 pkgver=${NOSARCH_VERSION:-0.0.0.r$(git -C "$startdir" rev-list --count HEAD).g$(git -C "$startdir" rev-parse --short HEAD)}
 pkgrel=1
@@ -15,7 +15,6 @@ license=(MIT)
 # is already installed for it, so it is not repeated in makedepends.
 depends=('python>=3.12' sudo git)
 install=nosarch.install
-# The tree is the repository, so there is nothing to download.
 source=()
 sha256sums=()
 

@@ -125,3 +125,17 @@ def test_adding_a_removed_module_back_fires_on_enable_again(box: harness.Box) ->
     box.apply(box.rec("m"), box.rec("keep"))
 
     assert "on_enable:m" in box.hooks
+
+
+@pytest.mark.parametrize("dry", [True, False])
+def test_a_module_is_told_about_a_dry_run_before_it_declares(box: harness.Box, dry: bool) -> None:
+    seen: list[bool] = []
+
+    class Asks(nosarch.engine.Module):
+        def file_variables(self) -> dict[str, str]:
+            seen.append(self.dry_run)
+            return {}
+
+    box.apply(Asks("m"), dry_run=dry, steps=("files",))
+
+    assert seen and set(seen) == {dry}

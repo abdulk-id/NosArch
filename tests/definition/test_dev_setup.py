@@ -1,13 +1,14 @@
 """The development setup's hooks and the editor it points `EDITOR` at."""
 
+import shutil
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+import nosarch.definition.shared.apply
 import nosarch.engine
-import nosarch.utils.apply
-from nosarch.definition.modules.setups import dev_setup
+from nosarch.definition.modules.dev_setup import module as dev_setup
 from nosarch.definition.user_config import DevSetup, Setups, User, UserConfigReader
 
 _HOME: str = "/home/alice"
@@ -29,8 +30,8 @@ def commands(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
         return ""
 
     monkeypatch.setattr(nosarch.engine, "run", record)
-    monkeypatch.setattr(nosarch.utils.apply, "reload_hyprland", lambda: None)
-    monkeypatch.setattr(nosarch.utils.apply, "request_logout", lambda reason: None)
+    monkeypatch.setattr(nosarch.definition.shared.apply, "reload_hyprland", lambda: None)
+    monkeypatch.setattr(nosarch.definition.shared.apply, "request_logout", lambda reason: None)
     return calls
 
 
@@ -55,7 +56,9 @@ def test_default_editor(editors: list[str], expected: str) -> None:
 
 
 def test_editor_is_not_hardcoded() -> None:
-    dev_conf: Path = Path("nosarch/dotfiles/dev-setup-root/home/username/dot_config/environment.d/dev.conf")
+    dev_conf: Path = Path(
+        "nosarch/definition/modules/dev_setup/dotfiles/home/username/dot_config/environment.d/dev.conf"
+    )
     text: str = dev_conf.read_text()
     assert "zeditor" not in text
     assert "EDITOR=%EDITOR%" in text
@@ -73,7 +76,7 @@ def test_mise_is_left_alone_for_an_unrelated_change(commands: list[list[str]]) -
 
 def test_mise_installs_when_its_config_changes(commands: list[list[str]]) -> None:
     changes: nosarch.engine.Changes = nosarch.engine.Changes()
-    changes.changed_files = {f"{_HOME}/.config/mise/config.toml"}
+    changes.changed_files = {"/etc/mise/conf.d/nosarch.toml"}
 
     _module(["zed"]).on_change(changes)
 
@@ -124,3 +127,64 @@ def test_mise_data_stays_when_declined(monkeypatch: pytest.MonkeyPatch, tmp_path
     module.on_disable()
 
     assert data_dir.exists()
+
+
+def _clone_starter(monkeypatch: pytest.MonkeyPatch, commands: list[list[str]], nvim_config: Path) -> None:
+    def clone(cmd: list[str], **kwargs: Any) -> str:
+        commands.append(cmd)
+        if cmd[0] == "git":
+            (nvim_config / ".git").mkdir(parents=True)
+        elif cmd[0] == "rm":
+            shutil.rmtree(nvim_config / ".git")
+        return ""
+
+    monkeypatch.setattr(nosarch.engine, "run", clone)
+
+
+def test_lazyvim_starter_is_cloned_once_for_neovim(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, commands: list[list[str]]
+) -> None:
+    module: dev_setup.DevSetupModule = _module(["neovim"])
+    monkeypatch.setattr(module, "_userhome", lambda: tmp_path)
+    nvim_config: Path = tmp_path / ".config" / "nvim"
+    changes: nosarch.engine.Changes = nosarch.engine.Changes()
+    changes.added_pkgs["pacman"] = {"neovim"}
+    _clone_starter(monkeypatch, commands, nvim_config)
+
+    module.on_change(changes)
+    assert commands == [
+        ["git", "clone", "--depth", "1", "https://github.com/LazyVim/starter", str(nvim_config)],
+        ["rm", "-rf", str(nvim_config / ".git")],
+    ]
+    assert not (nvim_config / ".git").exists()
+
+    commands.clear()
+    module.on_change(changes)
+    assert commands == []
+
+
+def test_existing_nvim_config_is_left_alone(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, commands: list[list[str]]
+) -> None:
+    module: dev_setup.DevSetupModule = _module(["neovim"])
+    monkeypatch.setattr(module, "_userhome", lambda: tmp_path)
+    (tmp_path / ".config" / "nvim").mkdir(parents=True)
+    changes: nosarch.engine.Changes = nosarch.engine.Changes()
+    changes.added_pkgs["pacman"] = {"neovim"}
+
+    module.on_change(changes)
+
+    assert commands == []
+
+
+def test_lazyvim_starter_is_not_cloned_without_neovim(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, commands: list[list[str]]
+) -> None:
+    module: dev_setup.DevSetupModule = _module(["zed"])
+    monkeypatch.setattr(module, "_userhome", lambda: tmp_path)
+    changes: nosarch.engine.Changes = nosarch.engine.Changes()
+    changes.added_pkgs["pacman"] = {"neovim"}
+
+    module.on_change(changes)
+
+    assert commands == []

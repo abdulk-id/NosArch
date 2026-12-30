@@ -20,8 +20,7 @@ import nosarch.engine.steps.users
 
 def _arguments() -> argparse.Namespace:
     parser: argparse.ArgumentParser = argparse.ArgumentParser(
-        prog="python -m nosarch",
-        description="Deploys the NosArch configuration. Re-runs itself with sudo unless it is a dry run.",
+        prog="python -m nosarch", description="Deploys the NosArch configuration"
     )
     parser.add_argument("--dry-run", action="store_true", help="show what would change without applying changes")
     parser.add_argument("--only", nargs="+", default=[], metavar="STEP", help="run only these steps")
@@ -38,7 +37,7 @@ def _arguments() -> argparse.Namespace:
 
 
 def _rerun_as_root() -> None:
-    nosarch.engine.output.print_info("Applying needs root, re-running with sudo.")
+    nosarch.engine.output.print_info("Applying needs root. Re-running with sudo...")
     # sudo clears PYTHONPATH. The file puts its parent on the path, so the restart does not depend on it.
     main_file: str = os.path.join(os.path.dirname(os.path.abspath(nosarch.__file__)), "__main__.py")
     os.execvp("sudo", ["sudo", sys.executable, "-B", main_file, *sys.argv[1:]])
@@ -63,6 +62,7 @@ def _diff_declarations(ctx: nosarch.engine.setup.Context, kinds: tuple[str, ...]
             changes: nosarch.engine.changes.Changes = ctx.changes_for(module.name)
             changes.added_pkgs[kind] |= after - before
             changes.removed_pkgs[kind] |= before - after
+
             if not ctx.dry_run:
                 ctx.state.declared.setdefault(module.name, {})[kind] = sorted(after)
 
@@ -119,6 +119,7 @@ def run(setup: nosarch.engine.setup.Setup, args: argparse.Namespace) -> None:
     }
 
     for module in setup.modules:
+        module.dry_run = dry
         ctx.declarations[module.name] = nosarch.engine.module.declarations(module)
 
     if "users" in steps:

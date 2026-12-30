@@ -69,7 +69,7 @@ def run(
     nosarch.engine.output.print_debug(f"Running '{shlex.join(cmd)}'{f' as {user}' if user else ''}.")
 
     try:
-        completed: subprocess.CompletedProcess[str] = subprocess.run(
+        completed: subprocess.CompletedProcess[str] = subprocess.run(  # noqa: TID251 - this is the runner
             [executable, *cmd[1:]],
             env=environment,
             cwd=cwd,
@@ -116,4 +116,5 @@ def succeeds(cmd: list[str], *, user: str | None = None) -> bool:
         run(cmd, user=user, capture=True)
     except CommandFailedError:
         return False
+
     return True

@@ -16,53 +16,80 @@ run = "ruff check ."
 description = "Apply Ruff's lint fixes and formatting"
 run = "ruff check --fix . && ruff format ."
 
+[tasks.format-check]
+description = "Report files Ruff would reformat"
+run = "ruff format --check ."
+
 [tasks.shellcheck]
-description = "Shellcheck the installer, the package's launcher, and the shell scripts in the dotfiles"
+description = "Shellcheck every shell script"
+run = ["mise shellcheck-cli", "mise shellcheck-repo"]
+
+[tasks.shellcheck-cli]
+description = "Shellcheck the shell scripts NosArch installs on a machine"
+# The dotfile scripts are found by shebang, as most have no extension. The sourced package libraries have none.
 run = '''
-shellcheck install.sh packaging/arch/nosarch-apply
-# The dotfile scripts are found by shebang, as most have no extension.
-find nosarch/dotfiles -type f -print0 | xargs --null grep --files-with-matches --binary-files=without-match --extended-regexp '^#!.*[/ ](ba|da)?sh( |$)' | xargs --no-run-if-empty shellcheck --shell=sh
+shellcheck packaging/arch/nosarch-apply
+shellcheck --shell=sh nosarch/definition/modules/*/dotfiles/usr/local/bin/util/package/*.sh
+find nosarch/definition/modules -path '*/dotfiles/*' -type f -print0 | xargs --null grep --files-with-matches --binary-files=without-match --extended-regexp '^#!.*[/ ](ba|da)?sh( |$)' | xargs --no-run-if-empty shellcheck --shell=sh
 '''
+
+[tasks.shellcheck-repo]
+description = "Shellcheck the shell scripts that are only run from this repository"
+run = "shellcheck install.sh"
+
+# Repository ---
+[tasks.check-hooks]
+description = "Validate the Git hook config"
+run = "pre-commit validate-config .pre-commit-config.yaml"
+
+[tasks.check-commit-message]
+description = "Check the subject of a commit message file. The commit-msg hook runs this."
+raw_args = true
+run = "python3 -B scripts/check_commit_message.py"
 
 # Coding ---
 [tasks.config-schema]
 description = "Generate `config.schema.json` from the config data classes"
-run = "python3 utils/config_schema_generator.py"
+run = "python3 scripts/config_schema_generator.py"
 
 # Tests ---
+[tasks.test]
+description = "Run every test that needs no root"
+run = "python3 -B -m pytest -q"
+
 [tasks.check]
 description = "Run the checks CI runs: lint, formatting, shellcheck, and the tests that need no root"
-run = ["mise lint", "ruff format --check .", "mise test-config", "python3 -B -m pytest -q", "mise shellcheck"]
-
-[tasks.test-all]
-description = "Run all tests"
-run = ["mise test-config", "mise test-engine", "mise test-engine-root", "mise test-definition"]
+run = ["mise lint", "mise check-hooks", "mise format-check", "mise test", "mise shellcheck"]
 
 [tasks.test-config]
 description = "Test config.schema.json matches the config data classes"
-run = "python3 tests/test_config_schema.py"
+run = "python3 -B -m pytest tests/scripts/test_config_schema_generator.py -q"
+
+[tasks.test-definition]
+description = "Test the definition layer, its helpers and the repository's conventions"
+run = "python3 -B -m pytest tests/definition tests/scripts tests/conventions -q"
 
 [tasks.test-engine]
 description = "Test the engine without root (run order, hooks, files, units, users and the command runner)"
 run = "python3 -B -m pytest tests/engine -q"
 
-[tasks.test-definition]
-description = "Test the definition layer and the helpers it uses (hardware detection, hooks, config checks)"
-run = "python3 -B -m pytest tests/definition tests/utils -q"
-
 [tasks.test-engine-root]
 description = "Test the engine with root (owners, running as a user) in a user namespace that fakes it"
 run = "unshare --user --map-auto --map-root-user python3 -B -m pytest tests/engine -q -m needs_root"
 
+[tasks.test-all]
+description = "Run all tests"
+run = ["mise test-engine", "mise test-engine-root", "mise test-definition"]
+
 # Apply tasks ---
+[tasks.dryrun]
+description = "Show everything a run would change"
+run = "python3 -B -m nosarch --dry-run"
+
 [tasks.apply]
 description = "Apply the NosArch definition"
 raw_args = true
 run = "python3 -B -m nosarch"
-
-[tasks.dryrun]
-description = "Show everything a run would change"
-run = "python3 -B -m nosarch --dry-run"
 
 # Packaging ---
 [tasks.pkg-arch]
@@ -73,4 +100,4 @@ run = "makepkg --force --noconfirm --cleanbuild"
 [tasks.release]
 description = "Build master and publish a release: mise release 0.1.0, or mise release dev. --dry-run builds only."
 raw_args = true
-run = "python3 -B utils/release.py"
+run = "python3 -B scripts/release.py"

@@ -1,19 +1,19 @@
+import nosarch.definition.custom_packages
 import nosarch.engine
 import nosarch.engine.output
-import nosarch.utils.custom_packages
-from nosarch.definition.modules.apply import ApplyModule
-from nosarch.definition.modules.basic_setup import BasicSetupModule
-from nosarch.definition.modules.desktop import DesktopModule
-from nosarch.definition.modules.packaging.flatpak import FlatpakModule
-from nosarch.definition.modules.packaging.homebrew import HomebrewModule
-from nosarch.definition.modules.packaging.snap import SnapModule
-from nosarch.definition.modules.setups.ai_setup import AISetupModule
-from nosarch.definition.modules.setups.creative_setup import CreativeSetupModule
-from nosarch.definition.modules.setups.dev_setup import DevSetupModule
-from nosarch.definition.modules.setups.gaming_setup import GamingSetupModule
-from nosarch.definition.modules.system import SystemModule
-from nosarch.definition.modules.theme import ThemingModule
-from nosarch.definition.modules.user_defined import UserDefinedModule
+from nosarch.definition.modules.ai_setup.module import AISetupModule
+from nosarch.definition.modules.basic_setup.module import BasicSetupModule
+from nosarch.definition.modules.creative_setup.module import CreativeSetupModule
+from nosarch.definition.modules.desktop.module import DesktopModule
+from nosarch.definition.modules.desktop.theming import ThemingModule
+from nosarch.definition.modules.dev_setup.module import DevSetupModule
+from nosarch.definition.modules.flatpak.module import FlatpakModule
+from nosarch.definition.modules.gaming_setup.module import GamingSetupModule
+from nosarch.definition.modules.homebrew.module import HomebrewModule
+from nosarch.definition.modules.snap.module import SnapModule
+from nosarch.definition.modules.system.module import SystemModule
+from nosarch.definition.modules.user_defined.module import UserDefinedModule
+from nosarch.definition.shared.apply import ApplyModule
 from nosarch.definition.user_config import UserConfigReader
 
 
@@ -27,7 +27,7 @@ def setup() -> nosarch.engine.Setup:
     system.aur.build_user = "aurbuilduser"
     system.aur.clean_chroot = user_config.advanced.build_aur_in_clean_chroot
     system.aur.confirm_builds = user_config.advanced.confirm_aur_builds
-    system.aur.custom_pkgbuild_dir = nosarch.utils.custom_packages.package_dir
+    system.aur.custom_pkgbuild_dir = nosarch.definition.custom_packages.package_dir
     system.aur.ignored |= {"xdg-terminal-exec"}
 
     if user_config.packaging.flatpak.enabled:
@@ -64,7 +64,7 @@ def setup() -> nosarch.engine.Setup:
     # ===
 
     # Modules ===
-    # Disabled modules are added too, so their on_disable can run on the run that disables them.
+    # Disabled modules are added too, so their on_disable can trigger on the run that disables them.
     system.add(SystemModule(user_config))
     system.add(DesktopModule(user_config))
     system.add(ThemingModule(user_config))
@@ -73,8 +73,6 @@ def setup() -> nosarch.engine.Setup:
     system.add(FlatpakModule(username), enabled=user_config.packaging.flatpak.enabled)
     system.add(SnapModule(username), enabled=user_config.packaging.snap.enabled)
 
-    # The setups extend the desktop. It is always registered for now; the check is for when NosArch allows headless
-    # installs.
     desktop_enabled: bool = any(module.name == "desktop" for module in system.modules)
     setups: list[tuple[str, bool, nosarch.engine.Module]] = [
         ("Basic", user_config.setups.basic.enabled, BasicSetupModule(user_config)),
@@ -90,8 +88,7 @@ def setup() -> nosarch.engine.Setup:
 
     system.add(UserDefinedModule(user_config))
 
-    # Last on purpose. Its after_update runs the queued apply commands after every other after_update. Do not register
-    # a module after this.
+    # Last on purpose. Its after_update runs the queued apply commands after every other after_update.
     system.add(ApplyModule())
     # ===
 

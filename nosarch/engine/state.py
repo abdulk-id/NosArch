@@ -13,6 +13,8 @@ STATE_VERSION: int = 1
 
 @dataclass
 class State:
+    """Saved world-readable, so a dry run can read it without root. Put no secrets in it."""
+
     enabled_modules: list[str] = field(default_factory=list)
     files: dict[str, list[str]] = field(default_factory=dict)
     declared: dict[str, dict[str, list[str]]] = field(default_factory=dict)
@@ -69,14 +71,16 @@ def load() -> State | None:
     try:
         with open(STATE_FILE, "r", encoding="utf-8") as file:
             data: Any = json.load(file)
-    except FileNotFoundError:
-        return None
     except json.JSONDecodeError as error:
         raise RuntimeError(f"The state file {STATE_FILE} is not valid JSON: {error}. Restore or remove it.") from error
+    except FileNotFoundError:
+        return None
 
     if not isinstance(data, dict):
         raise RuntimeError(f"The state file {STATE_FILE} does not hold a JSON object. Restore or remove it.")
+
     if data.get("version", STATE_VERSION) > STATE_VERSION:
         # Saving it back with this version would drop whatever the newer one recorded.
         raise RuntimeError(f"The state file {STATE_FILE} was written by a newer NosArch. Upgrade the nosarch package.")
+
     return State.from_json(data)

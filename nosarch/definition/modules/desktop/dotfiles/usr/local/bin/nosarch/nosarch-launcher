@@ -1,0 +1,51 @@
+#!/bin/sh
+# Managed by NosArch
+# nosarch:summary=Open the app launcher
+
+set -eu
+
+show_help() {
+    cat <<EOF
+Usage:
+    nosarch-launcher [menu]
+    nosarch-launcher help
+
+Open the app launcher, or a specific menu such as "menus:session".
+
+Options:
+    -h, --help, help        Show this help message
+EOF
+}
+
+## === Utilities ===
+_ensure_command() {
+    if ! command -v "$1" >/dev/null 2>&1; then
+        echo "Error: $1 is required but not found."
+        exit 1
+    fi
+}
+
+## === Features ===
+open_launcher() {
+    _ensure_command walker
+
+    if [ -n "${1:-}" ]; then
+        walker --provider "$1"
+    else
+        walker
+    fi
+}
+
+## ===
+main() {
+    case "${1:-}" in
+        help|-h|--help)
+            show_help
+            ;;
+        *)
+            open_launcher "$@"
+            ;;
+    esac
+}
+
+main "$@"

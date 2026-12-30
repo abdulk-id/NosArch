@@ -45,8 +45,11 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
         nosarch.engine.output.print_warning("snapd is not installed yet, so snaps cannot be checked.")
         if not ctx.dry_run:
             raise RuntimeError("The snap command is missing.")
+
         return
 
+    # The systemd step only enables units, and no hook runs between installing snapd and this step.
+    # `snapd.apparmor.service` loads profiles once, so leaving it to the next boot leaves snaps unconfined until then.
     if not nosarch.engine.command.succeeds(["systemctl", "is-active", "--quiet", "snapd.socket"]):
         if ctx.dry_run:
             nosarch.engine.output.print_warning("snapd is not running, so snaps cannot be checked.")
@@ -54,6 +57,7 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
         nosarch.engine.command.run(["systemctl", "start", "snapd.socket", "snapd.apparmor.service"], check=False)
 
     installed: dict[str, str] = _installed()
+    # By name only: a new channel, or a move between confined and classic, keeps the installed snap.
     to_install: dict[str, tuple[bool, str]] = {name: entry for name, entry in declared.items() if name not in installed}
     to_remove: set[str] = {
         name

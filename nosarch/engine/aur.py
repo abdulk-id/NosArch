@@ -26,9 +26,9 @@ _PACKAGE_FILE: re.Pattern[str] = re.compile(r"^(?P<stem>.+)\.pkg\.tar(\.[A-Za-z0
 
 _HOST_PACMAN_CONF: str = "/etc/pacman.conf"
 
-# Where a build downloads its sources. AppArmor's curl profile (from the apparmor package) lets curl write only under
-# home and temporary directories, so a download into the build directory is denied: makepkg fails with "Failed to
-# open the file ….part: Permission denied". /var/tmp is on disk, unlike /tmp, which is a size-limited tmpfs.
+# Where a build downloads its sources.
+# AppArmor's curl profile lets it write only under home and temp directories, so downloads in the build directory are
+# denied. /tmp is a size-limited tmpfs. /var/tmp is on disk.
 _SOURCES_PARENT: str = "/var/tmp"
 
 
@@ -37,7 +37,8 @@ class AurError(Exception):
 
 
 def require_terminal(action: str) -> None:
-    """Stops a run that would build an AUR commit unreviewed: without a terminal, every prompt answers yes."""
+    """Ensure an interactive terminal is available for reviewing AUR builds."""
+
     if not nosarch.engine.output.interactive():
         raise AurError(f"{action} needs a terminal. Run in one, or pass --aur-noconfirm to build without review.")
 
@@ -97,6 +98,7 @@ class Rpc:
                     checkdepends=result.get("CheckDepends", []),
                     provides=result.get("Provides", []),
                 )
+
             for name in batch:
                 self._cache.setdefault(name, None)
 
@@ -158,6 +160,8 @@ def parse_srcinfo(srcinfo: str, pkgname: str, custom_dir: str) -> PackageInfo:
 def custom_info(pkgname: str, directory: str, build_user: str) -> PackageInfo:
     user: str | None = build_user if nosarch.engine.command.is_root() else None
 
+    # `--printsrcinfo` only prints, but refuses to run unless the build directories are writable, and the custom
+    # PKGBUILD cache is root-owned.
     scratch: str = tempfile.mkdtemp(prefix="nosarch-srcinfo-")
     try:
         if user is not None:
@@ -176,7 +180,7 @@ def repo_unresolvable(dependencies: set[str]) -> set[str]:
     if not dependencies:
         return set()
 
-    completed: subprocess.CompletedProcess[str] = subprocess.run(
+    completed: subprocess.CompletedProcess[str] = subprocess.run(  # noqa: TID251 - needs the exit status and stderr
         ["pacman", "-Sp", "--noconfirm", "--print-format", "%n", "--", *sorted(dependencies)],
         env=dict(os.environ) | {"LC_ALL": "C"},
         capture_output=True,
@@ -200,7 +204,7 @@ def unsatisfied_on_host(dependencies: set[str]) -> set[str]:
     if not dependencies:
         return set()
 
-    completed: subprocess.CompletedProcess[str] = subprocess.run(
+    completed: subprocess.CompletedProcess[str] = subprocess.run(  # noqa: TID251 - exit status 127 is an answer
         ["pacman", "-T", "--", *sorted(dependencies)], capture_output=True, text=True, check=False
     )
     if completed.returncode not in (0, 127):
@@ -261,16 +265,17 @@ class Resolver:
             raise AurError(f"Nothing in the repositories or the AUR provides '{dependency}'.")
 
         if len(providers) > 1 and not nosarch.engine.output.interactive():
-            # Taking the first one unasked would build whichever name sorts first.
             raise AurError(
                 f"Several AUR packages provide {name}: {', '.join(providers)}. "
                 "Run in a terminal to choose one, or declare the one to use."
             )
+
         choice: str = (
             providers[0]
             if len(providers) == 1
             else nosarch.engine.output.prompt_choice(f"Several AUR packages provide {name}:", providers)
         )
+
         self._chosen[name] = choice
         return choice
 
@@ -283,6 +288,7 @@ class Resolver:
             name: str = queue.pop()
             if name in infos:
                 continue
+
             info: PackageInfo = self.info(name)
             infos[name] = info
 
@@ -296,12 +302,15 @@ class Resolver:
             for dependency in info.build_dependencies():
                 if dependency not in foreign:
                     continue
+
                 provider: str = self._foreign_provider(dependency)
                 if provider == name:
                     continue
+
                 plan.build_needs[name].add(provider)
                 if dependency in info.depends:
                     plan.runtime_needs[name].add(provider)
+
                 queue.append(provider)
 
         visiting: set[str] = set()
@@ -311,13 +320,17 @@ class Resolver:
             base: str = infos[name].base
             if base in done:
                 return
+
             if base in visiting:
                 raise AurError(f"Foreign packages depend on each other in a cycle through '{name}'.")
+
             visiting.add(base)
+
             for member in [info for info in infos.values() if info.base == base]:
                 for dependency in plan.build_needs[member.name]:
                     if infos[dependency].base != base:
                         visit(dependency)
+
             visiting.discard(base)
             done.add(base)
             plan.build_order.extend(info.name for info in infos.values() if info.base == base)
@@ -349,6 +362,7 @@ def _package_files(directory: str) -> dict[str, tuple[str, str]]:
     for entry in sorted(os.scandir(directory), key=lambda entry: entry.stat().st_mtime):
         if not entry.is_file() or entry.name.endswith(".sig"):
             continue
+
         parsed: tuple[str, str] | None = _parse_package_file(entry.name)
         if parsed is not None:
             found[parsed[0]] = (parsed[1], entry.path)
@@ -370,14 +384,17 @@ class Builder:
     def cached(self, info: PackageInfo) -> str | None:
         if is_devel(info.name):
             return None
+
         entry: tuple[str, str] | None = _package_files(self._settings.package_cache_dir).get(info.name)
         if entry is not None and entry[0] == info.version:
             return entry[1]
+
         return None
 
     def prepare(self) -> None:
         if os.path.exists(self._settings.build_dir):
             shutil.rmtree(self._settings.build_dir)
+
         nosarch.engine.fs.make_directories(self._settings.build_dir)
         nosarch.engine.fs.make_directories(self._settings.package_cache_dir)
 
@@ -401,6 +418,7 @@ class Builder:
 
         if reviewed == head:
             return
+
         require_terminal(f"Reviewing {base}")
 
         if nosarch.engine.output.prompt_confirm(f"Review the PKGBUILD of {base}?", default=True):
@@ -435,9 +453,11 @@ class Builder:
             for line in host_conf:
                 if line.strip().startswith("HookDir"):
                     continue
+
                 lines.append(line)
                 if line.strip() == "[options]":
                     lines.append(f"HookDir = {empty_hooks}/\n")
+
         with open(conf, "w", encoding="utf-8") as chroot_conf:
             chroot_conf.writelines(lines)
 
@@ -456,7 +476,7 @@ class Builder:
         nosarch.engine.command.run(["chown", "--recursive", self._settings.build_user, directory])
 
         nosarch.engine.output.print_summary(f"Building {base}.")
-        # The profile only lets curl write a file its user owns, so the directory belongs to the build user.
+        # AppArmor's curl profile only lets it write a file its user owns, so the directory belongs to the build user.
         sources: str = tempfile.mkdtemp(prefix=f"nosarch-{base}-", dir=_SOURCES_PARENT)
         try:
             nosarch.engine.command.run(["chown", self._settings.build_user, sources])
@@ -467,6 +487,7 @@ class Builder:
                 cmd: list[str] = ["makechrootpkg", "-c", "-r", self._chroot_dir, "-U", self._settings.build_user]
                 for file in needed_files:
                     cmd += ["-I", file]
+
                 nosarch.engine.command.run(cmd, cwd=directory, env=environment)
             else:
                 nosarch.engine.command.run(
@@ -492,5 +513,6 @@ class Builder:
     def _prune_cache(self, name: str, keep: str) -> None:
         for entry in os.scandir(self._settings.package_cache_dir):
             parsed: tuple[str, str] | None = _parse_package_file(entry.name.removesuffix(".sig"))
+
             if parsed is not None and parsed[0] == name and entry.path != keep and entry.path != f"{keep}.sig":
                 os.remove(entry.path)

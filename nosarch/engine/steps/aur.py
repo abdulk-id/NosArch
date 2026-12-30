@@ -23,14 +23,17 @@ def _custom_infos(ctx: nosarch.engine.setup.Context, names: set[str]) -> dict[st
         directory: str | None = None
         if settings.custom_pkgbuild_dir is not None:
             directory = settings.custom_pkgbuild_dir(name, not ctx.dry_run)
+
         if directory is None:
             unavailable.append(name)
             continue
+
         infos[name] = nosarch.engine.aur.custom_info(name, directory, settings.build_user)
 
     if unavailable:
         if not ctx.dry_run:
             raise nosarch.engine.aur.AurError(f"No PKGBUILD found for custom packages: {', '.join(unavailable)}.")
+
         nosarch.engine.output.print_list("Custom packages not fetched yet, so not checked for upgrades:", unavailable)
 
     return infos
@@ -57,6 +60,7 @@ def _upgrades(
         if info is None:
             if name not in ctx.declared("custom"):
                 unknown.append(name)
+
             continue
 
         devel: bool = ctx.setup.aur.upgrade_devel and nosarch.engine.aur.is_devel(name)
@@ -228,8 +232,10 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
 
     if remove:
         nosarch.engine.command.run(["pacman", "-Rs", "--noconfirm", *sorted(remove)])
+
     if demote:
         nosarch.engine.command.run(["pacman", "-D", "--asdeps", *sorted(demote)], capture=True)
+
     if to_mark:
         nosarch.engine.command.run(["pacman", "-D", "--asexplicit", *sorted(to_mark)], capture=True)
 

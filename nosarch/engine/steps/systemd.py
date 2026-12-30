@@ -22,6 +22,7 @@ def _enable(prefix: list[str], names: list[str]) -> set[str]:
     except nosarch.engine.command.CommandFailedError as error:
         if not _missing_unit(error):
             raise
+
         if len(names) == 1:
             nosarch.engine.output.print_warning(f"{names[0]} is not installed, so it was not enabled.")
             return set(names)
@@ -29,6 +30,7 @@ def _enable(prefix: list[str], names: list[str]) -> set[str]:
         missing: set[str] = set()
         for name in names:
             missing |= _enable(prefix, [name])
+
         return missing
 
     return set()
@@ -62,6 +64,7 @@ def _apply(ctx: nosarch.engine.setup.Context) -> None:
     nosarch.engine.output.print_list("Enabling systemd units:", to_enable)
     missing: set[str] = _enable(["systemctl"], sorted(to_enable)) if to_enable and not dry else set()
     nosarch.engine.output.print_list("Disabling systemd units:", to_disable)
+
     if to_disable and not dry:
         nosarch.engine.command.run(["systemctl", "disable", *sorted(to_disable)], check=False)
     if not dry:
@@ -73,6 +76,7 @@ def _apply(ctx: nosarch.engine.setup.Context) -> None:
             nosarch.engine.output.print_list(f"{label} systemd units for {user}:", planned[user])
             if dry:
                 continue
+
             skipped: set[str] = set()
             if planned[user]:
                 prefix: list[str] = ["systemctl", "--user", "-M", f"{user}@"]
@@ -80,6 +84,7 @@ def _apply(ctx: nosarch.engine.setup.Context) -> None:
                     skipped = _enable(prefix, sorted(planned[user]))
                 else:
                     nosarch.engine.command.run([*prefix, verb, *sorted(planned[user])], check=False)
+
             current: set[str] = set(enabled_user.get(user, []))
             updated: set[str] = (current | planned[user]) - skipped if verb == "enable" else current - planned[user]
             enabled_user[user] = sorted(updated)

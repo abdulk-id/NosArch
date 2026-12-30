@@ -1,41 +1,13 @@
 # NosArch
 
-NosArch is an Arch Linux dotfile and system configuration repo. `docs/README.md` is the project overview.
+NosArch is an Arch Linux dotfile and system configuration repo, applied by its own engine (`nosarch/engine/`).
+`nosarch/definition/source.py` builds the `Setup` from the modules in `nosarch/definition/modules/`.
+Each module's folder holds its code and, in `dotfiles/`, its dotfiles, mirrored from the machine's `/`.
 
-## Documentation
-
-Read before changing:
-
-- `docs/internal/engine.md`: engine steps, dry-run behaviour, state, or anything that differs from decman.
-- `docs/internal/hooks.md`: `on_change`, `on_enable`, `on_disable`, hook order, module names, or apply requests.
-- `docs/internal/dotfiles.md`: how a file is declared and rendered.
-- `docs/internal/packages.md`: pacman, AUR, Flatpak, Snap, Homebrew, or custom packages.
-- `docs/internal/appimages.md`: AppImage install.
-- `docs/internal/glossary.md`: the meaning of a term used in the docs.
-
-`docs/operations/` holds maintainer setup, testing, and release procedures.
-
-Most code changes need no internal documentation change. Before adding to `docs/internal/`, ask what a maintainer would
-get wrong without it; reading the code answers most questions.
-
-- An internal page holds a reason that crosses files, or a trap the source does not show. A reason inside one function
-  is a short comment beside it.
-- Types and code record fields, control flow, and the lists of modules, paths, and commands. Link the source.
-- When a documented decision changes, rewrite or remove the affected text. A new internal page needs a distinct,
-  durable reason to exist.
-- When the documentation and the code conflict, follow the code's conventions.
-
-## Testing
-
-- Definition code: `mise dryrun`.
-- A real apply needs root; ask the user to run `mise apply`.
-- Engine changes (`nosarch/engine/`): `mise run test-all`.
-- More in `docs/operations/development.md`.
-
-## Formatting
-
-Run `mise format` before committing Python changes. `mise lint` only reports.
-
-## Searching
-
-Search the repo without `.worktrees/`, which holds worktrees checked out to other branches.
+- Never apply: `mise apply`, and `python -m nosarch` without `--dry-run`, change this machine. Ask the user to run them.
+- Check with `mise check`. For definition changes also run `mise dryrun` (NosArch machines only), and for engine changes
+  `mise run test-all`, as CI skips the root tests.
+- Commands for working on this repo are tasks in `mise.toml`. Workflows, hooks and scripts run the task.
+- Put the reason for a choice in a short comment beside the code, and a rule in a test.
+- Credit copied or adapted code with a source link.
+- When text and code disagree, follow the code.

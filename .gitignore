@@ -4,6 +4,7 @@
 !.zed/
 !.editorconfig
 !.github/
+!.luarc.json
 !.pre-commit-config.yaml
 
 __pycache__

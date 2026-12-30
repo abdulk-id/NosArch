@@ -21,13 +21,21 @@ description = "Report files Ruff would reformat"
 run = "ruff format --check ."
 
 [tasks.shellcheck]
-description = "Shellcheck the installer, the package's launcher, and the shell scripts in the dotfiles"
+description = "Shellcheck every shell script"
+run = ["mise shellcheck-cli", "mise shellcheck-repo"]
+
+[tasks.shellcheck-cli]
+description = "Shellcheck the shell scripts NosArch installs on a machine"
+# The dotfile scripts are found by shebang, as most have no extension. The sourced package libraries have none.
 run = '''
-shellcheck install.sh packaging/arch/nosarch-apply
+shellcheck packaging/arch/nosarch-apply
 shellcheck --shell=sh nosarch/definition/modules/*/dotfiles/usr/local/bin/util/package/*.sh
-# The dotfile scripts are found by shebang, as most have no extension.
 find nosarch/definition/modules -path '*/dotfiles/*' -type f -print0 | xargs --null grep --files-with-matches --binary-files=without-match --extended-regexp '^#!.*[/ ](ba|da)?sh( |$)' | xargs --no-run-if-empty shellcheck --shell=sh
 '''
+
+[tasks.shellcheck-repo]
+description = "Shellcheck the shell scripts that are only run from this repository"
+run = "shellcheck install.sh"
 
 # Repository ---
 [tasks.check-hooks]

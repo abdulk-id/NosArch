@@ -5,6 +5,7 @@ description = "Arch Linux dotfile and system configuration repo."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
+
 requires-python = ">=3.12"
 dependencies = []
 
@@ -20,8 +21,7 @@ markers = [
 target-version = "py312"
 line-length = 120
 indent-width = 4
-# Pre-commit passes changed files to Ruff explicitly, so exclusions must apply to them too.
-force-exclude = true
+force-exclude = true  # Pre-commit passes changed files to Ruff explicitly, so exclusions must apply to them too.
 extend-exclude = ["*.md"]
 
 [tool.ruff.lint]

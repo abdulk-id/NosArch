@@ -1,6 +1,6 @@
 # Development
 
-`mise setup` sets up the workspace. `mise tasks` lists the lint, format, and test tasks.
+`mise setup` sets up the workspace. `mise tasks` lists all tasks.
 
 ## NosArch Works
 

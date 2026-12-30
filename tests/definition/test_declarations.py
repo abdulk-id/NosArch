@@ -62,10 +62,10 @@ def test_no_target_is_declared_twice(build: Build) -> None:
 
 
 def test_every_dotfile_is_declared(build: Build) -> None:
-    """A file in a module's `root/` that no module declares is silently never applied."""
+    """A file in a module's `dotfiles/` that no module declares is silently never applied."""
     declared: set[Path] = {Path(file.source_file) for _, _, file, _ in _declared(build()) if file.source_file}
     present: set[Path] = {
-        path for path in MODULES.glob("*/root/**/*") if path.is_file() and "__pycache__" not in path.parts
+        path for path in MODULES.glob("*/dotfiles/**/*") if path.is_file() and "__pycache__" not in path.parts
     }
     assert present, "No dotfiles found"
     assert sorted(str(path.relative_to(MODULES)) for path in present - declared) == []

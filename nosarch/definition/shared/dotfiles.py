@@ -3,9 +3,9 @@ import os
 from nosarch.engine import File
 
 
-def root_beside(module_file: str) -> str:
-    """The `root/` tree next to a module: its dotfiles, mirrored from the machine's `/`."""
-    return os.path.join(os.path.dirname(os.path.abspath(module_file)), "root")
+def beside(module_file: str) -> str:
+    """The `dotfiles/` tree next to a module, mirrored from the machine's `/`."""
+    return os.path.join(os.path.dirname(os.path.abspath(module_file)), "dotfiles")
 
 
 def _dot_source_path(rel_path: str) -> str:

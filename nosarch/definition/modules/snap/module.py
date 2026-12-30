@@ -28,9 +28,9 @@ class SnapModule(nosarch.engine.Module):
     def files(self) -> dict[str, File]:
         # nosarch-package sources this when it exists and skips Snap when it does not, which is how the CLI follows
         # this module being enabled or disabled.
-        return nosarch.definition.shared.dotfiles.Dotfiles(
-            nosarch.definition.shared.dotfiles.root_beside(__file__)
-        ).files("/usr/local/bin/util/package/snap.sh")
+        return nosarch.definition.shared.dotfiles.Dotfiles(nosarch.definition.shared.dotfiles.beside(__file__)).files(
+            "/usr/local/bin/util/package/snap.sh"
+        )
 
     @override
     def symlinks(self) -> dict[str, str | Symlink]:

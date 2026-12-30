@@ -12,10 +12,10 @@ _MODULES: str = "nosarch.definition.modules."
 
 
 def _imports(folder: Path) -> Iterator[tuple[Path, str]]:
-    """Every NosArch name imported under `folder`, leaving out the dotfiles in `root/`."""
+    """Every NosArch name imported under `folder`, leaving out the dotfiles in `dotfiles/`."""
     for path in sorted(folder.rglob("*.py")):
         relative: Path = path.relative_to(REPO)
-        if "root" in relative.parts:
+        if "dotfiles" in relative.parts:
             continue
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Import):

@@ -30,7 +30,7 @@ class HomebrewModule(nosarch.engine.Module):
         # nosarch-package sources this when it exists and skips Homebrew when it does not, which is how the CLI
         # follows this module being enabled or disabled.
         files: dict[str, File] = nosarch.definition.shared.dotfiles.Dotfiles(
-            nosarch.definition.shared.dotfiles.root_beside(__file__)
+            nosarch.definition.shared.dotfiles.beside(__file__)
         ).files("/usr/local/bin/util/package/homebrew.sh")
 
         homebrew_bashrc_contents: str = (

@@ -31,9 +31,9 @@ class FlatpakModule(nosarch.engine.Module):
     def files(self) -> dict[str, File]:
         # nosarch-package sources the library when it exists and skips Flatpak when it does not, which is how the CLI
         # follows this module being enabled or disabled. The hook adds Flathub on the run that installs flatpak.
-        return nosarch.definition.shared.dotfiles.Dotfiles(
-            nosarch.definition.shared.dotfiles.root_beside(__file__)
-        ).files("/usr/local/bin/util/package/flatpak.sh", "/etc/pacman.d/hooks/10-flatpak-flathub.hook")
+        return nosarch.definition.shared.dotfiles.Dotfiles(nosarch.definition.shared.dotfiles.beside(__file__)).files(
+            "/usr/local/bin/util/package/flatpak.sh", "/etc/pacman.d/hooks/10-flatpak-flathub.hook"
+        )
 
     @pacman.packages
     def flatpak_runtime(self) -> set[str]:

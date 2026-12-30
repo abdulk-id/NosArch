@@ -16,7 +16,7 @@ import nosarch.engine.steps.snap
 
 REPO: Path = Path(__file__).resolve().parents[2]
 MODULES: Path = REPO / "nosarch" / "definition" / "modules"
-_PACKAGE_LIB: str = "root/usr/local/bin/util/package"
+_PACKAGE_LIB: str = "dotfiles/usr/local/bin/util/package"
 CLEANUP: Path = MODULES / "system" / _PACKAGE_LIB / "cleanup.sh"
 # A packaging method is a module that ships a library named after itself.
 METHODS: list[str] = sorted(
@@ -93,7 +93,9 @@ def test_both_snap_removal_paths_keep_the_same_base_snaps(name: str) -> None:
 
 def test_flathub_hook_runs_the_same_command_as_before_update(build: Build, monkeypatch: pytest.MonkeyPatch) -> None:
     """The hook covers the run that installs flatpak, `before_update` every later one."""
-    hook: str = (MODULES / "flatpak" / "root" / "etc" / "pacman.d" / "hooks" / "10-flatpak-flathub.hook").read_text()
+    hook: str = (
+        MODULES / "flatpak" / "dotfiles" / "etc" / "pacman.d" / "hooks" / "10-flatpak-flathub.hook"
+    ).read_text()
     exec_line: str = next(line for line in hook.splitlines() if line.startswith("Exec = "))
     ran: list[list[str]] = []
     monkeypatch.setattr(nosarch.definition.modules.flatpak.module.shutil, "which", lambda name: "/usr/bin/flatpak")

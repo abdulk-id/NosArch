@@ -55,7 +55,7 @@ ban-relative-imports = "parents"
 [tool.ruff.lint.per-file-ignores]
 # PyGObject needs `gi.require_version()` to run before `gi.repository` is imported. The host has no types for its API,
 # and the extensions run inside Nautilus, not the engine.
-"nosarch/definition/modules/desktop/root/home/username/dot_local/share/nautilus-python/extensions/*.py" = [
+"nosarch/definition/modules/desktop/dotfiles/home/username/dot_local/share/nautilus-python/extensions/*.py" = [
     "ANN",
     "E402",
     "TID251",

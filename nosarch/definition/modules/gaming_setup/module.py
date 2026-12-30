@@ -16,11 +16,11 @@ class GamingSetupModule(nosarch.engine.Module):
         self._username: str = self._user_config.user.username
 
         self._dotfiles: nosarch.definition.shared.dotfiles.Dotfiles = nosarch.definition.shared.dotfiles.Dotfiles(
-            nosarch.definition.shared.dotfiles.root_beside(__file__)
+            nosarch.definition.shared.dotfiles.beside(__file__)
         )
         self._userhome_dotfiles: nosarch.definition.shared.dotfiles.UserhomeDotfiles = (
             nosarch.definition.shared.dotfiles.UserhomeDotfiles(
-                nosarch.definition.shared.dotfiles.root_beside(__file__), self._username
+                nosarch.definition.shared.dotfiles.beside(__file__), self._username
             )
         )
 

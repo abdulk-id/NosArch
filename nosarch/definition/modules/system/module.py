@@ -28,11 +28,11 @@ class SystemModule(nosarch.engine.Module):
         self._swapfile_enabled: bool = self._user_config.advanced.enable_swapfile
 
         self._dotfiles: nosarch.definition.shared.dotfiles.Dotfiles = nosarch.definition.shared.dotfiles.Dotfiles(
-            nosarch.definition.shared.dotfiles.root_beside(__file__)
+            nosarch.definition.shared.dotfiles.beside(__file__)
         )
         self._userhome_dotfiles: nosarch.definition.shared.dotfiles.UserhomeDotfiles = (
             nosarch.definition.shared.dotfiles.UserhomeDotfiles(
-                nosarch.definition.shared.dotfiles.root_beside(__file__), self._username
+                nosarch.definition.shared.dotfiles.beside(__file__), self._username
             )
         )
 

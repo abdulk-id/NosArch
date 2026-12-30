@@ -8,18 +8,18 @@ from typing import Any, NoReturn
 
 import pytest
 
-import nosarch.definition.modules.desktop
+import nosarch.definition.modules.desktop.module
+import nosarch.definition.modules.system.luks_uuid
+import nosarch.definition.modules.system.swapfile
+import nosarch.definition.modules.system.wireless_regdom
+import nosarch.definition.shared.hardware.chassis_type
+import nosarch.definition.shared.hardware.cpu_vendor
+import nosarch.definition.shared.hardware.firmware_vendors
+import nosarch.definition.shared.hardware.gpu_vendor
+import nosarch.definition.shared.hardware.thunderbolt
 import nosarch.definition.source
 import nosarch.engine
 import nosarch.engine.command
-import nosarch.utils.dotfile.luks_uuid
-import nosarch.utils.dotfile.wireless_regdom
-import nosarch.utils.hardware.chassis_type
-import nosarch.utils.hardware.cpu_vendor
-import nosarch.utils.hardware.firmware_vendors
-import nosarch.utils.hardware.gpu_vendor
-import nosarch.utils.hardware.thunderbolt
-import nosarch.utils.swapfile
 from nosarch.definition.user_config import UserConfigReader, field_json_name, read_into
 
 USERNAME: str = "alice"
@@ -66,21 +66,21 @@ def _no_commands(*args: object, **kwargs: object) -> NoReturn:
 
 
 def _stub_machine(monkeypatch: pytest.MonkeyPatch) -> None:
-    gpu = nosarch.utils.hardware.gpu_vendor
+    gpu = nosarch.definition.shared.hardware.gpu_vendor
     vendors: set[str] = {gpu.INTEL, gpu.AMD, gpu.NVIDIA_GSP, gpu.NVIDIA_NON_GSP}
-    monkeypatch.setattr(nosarch.definition.modules.desktop, "_gpu_vendors", vendors)
+    monkeypatch.setattr(nosarch.definition.modules.desktop.module, "_gpu_vendors", vendors)
     for module, name, value in (
-        (nosarch.utils.hardware.chassis_type, "is_laptop", True),
-        (nosarch.utils.hardware.chassis_type, "has_battery", True),
-        (nosarch.utils.hardware.cpu_vendor, "is_cpu_intel", True),
-        (nosarch.utils.hardware.cpu_vendor, "is_cpu_amd", False),
-        (nosarch.utils.hardware.cpu_vendor, "is_intel_hybrid", True),
-        (nosarch.utils.hardware.thunderbolt, "is_thunderbolt_present", True),
-        (nosarch.utils.hardware.firmware_vendors, "get_firmware_packages", {"linux-firmware"}),
-        (nosarch.utils.dotfile.luks_uuid, "get_luks_uuid", "0000-luks"),
-        (nosarch.utils.dotfile.wireless_regdom, "get_wireless_regdom_contents", 'WIRELESS_REGDOM="US"\n'),
-        (nosarch.utils.swapfile, "exists", True),
-        (nosarch.utils.swapfile, "get_resume_offset", "1234"),
+        (nosarch.definition.shared.hardware.chassis_type, "is_laptop", True),
+        (nosarch.definition.shared.hardware.chassis_type, "has_battery", True),
+        (nosarch.definition.shared.hardware.cpu_vendor, "is_cpu_intel", True),
+        (nosarch.definition.shared.hardware.cpu_vendor, "is_cpu_amd", False),
+        (nosarch.definition.shared.hardware.cpu_vendor, "is_intel_hybrid", True),
+        (nosarch.definition.shared.hardware.thunderbolt, "is_thunderbolt_present", True),
+        (nosarch.definition.shared.hardware.firmware_vendors, "get_firmware_packages", {"linux-firmware"}),
+        (nosarch.definition.modules.system.luks_uuid, "get_luks_uuid", "0000-luks"),
+        (nosarch.definition.modules.system.wireless_regdom, "get_wireless_regdom_contents", 'WIRELESS_REGDOM="US"\n'),
+        (nosarch.definition.modules.system.swapfile, "exists", True),
+        (nosarch.definition.modules.system.swapfile, "get_resume_offset", "1234"),
     ):
         monkeypatch.setattr(module, name, lambda *args, _value=value: _value)
 

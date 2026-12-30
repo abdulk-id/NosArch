@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import pkgutil
 import shutil
 import subprocess
 from collections.abc import Callable
@@ -10,16 +9,19 @@ from pathlib import Path
 
 import pytest
 
-import nosarch.definition.modules.packaging
-import nosarch.definition.modules.packaging.flatpak
+import nosarch.definition.modules.flatpak.module
 import nosarch.engine
 import nosarch.engine.output
 import nosarch.engine.steps.snap
 
 REPO: Path = Path(__file__).resolve().parents[2]
-SYSTEM_ROOT: Path = REPO / "nosarch" / "dotfiles" / "system-root"
-LIBRARIES: Path = SYSTEM_ROOT / "usr" / "local" / "bin" / "util" / "package"
-METHODS: list[str] = sorted(info.name for info in pkgutil.iter_modules(nosarch.definition.modules.packaging.__path__))
+MODULES: Path = REPO / "nosarch" / "definition" / "modules"
+_PACKAGE_LIB: str = "root/usr/local/bin/util/package"
+CLEANUP: Path = MODULES / "system" / _PACKAGE_LIB / "cleanup.sh"
+# A packaging method is a module that ships a library named after itself.
+METHODS: list[str] = sorted(
+    path.name for path in MODULES.iterdir() if (path / _PACKAGE_LIB / f"{path.name}.sh").is_file()
+)
 
 Build = Callable[..., nosarch.engine.Setup]
 # The `build` fixture forbids subprocesses, and these tests read the shell scripts with one.
@@ -45,7 +47,7 @@ def test_cleanup_offers_what_on_disable_offers(method: str, build: Build, monkey
 
     Each packaging module needs a `_<method>_leftovers` in cleanup.sh listing the same paths.
     """
-    listed: str = _sh(f'. "{LIBRARIES}/cleanup.sh"; _{method}_leftovers')
+    listed: str = _sh(f'. "{CLEANUP}"; _{method}_leftovers')
 
     setup: nosarch.engine.Setup = build(enabled=False)
     module: nosarch.engine.Module = next(module for module in setup.disabled_modules if module.name == method)
@@ -81,7 +83,9 @@ def test_on_disable_asks_with_no_as_the_default(method: str, build: Build, monke
 )
 def test_both_snap_removal_paths_keep_the_same_base_snaps(name: str) -> None:
     """Removing a base snap breaks every other snap. The engine step and `nosarch-package` each decide separately."""
-    shell: str = _sh(f'. "{LIBRARIES}/snap.sh"; if snap_is_base {name} ""; then echo base; else echo not; fi')
+    shell: str = _sh(
+        f'. "{MODULES / "snap" / _PACKAGE_LIB / "snap.sh"}"; if snap_is_base {name} ""; then echo base; else echo not; fi'
+    )
     step = nosarch.engine.steps.snap
     engine_keeps: bool = name in step._BASE_SNAP_NAMES or name.startswith(step._BASE_SNAP_PREFIXES)
     assert engine_keeps == (shell.strip() == "base")
@@ -89,13 +93,13 @@ def test_both_snap_removal_paths_keep_the_same_base_snaps(name: str) -> None:
 
 def test_flathub_hook_runs_the_same_command_as_before_update(build: Build, monkeypatch: pytest.MonkeyPatch) -> None:
     """The hook covers the run that installs flatpak, `before_update` every later one."""
-    hook: str = (SYSTEM_ROOT / "etc" / "pacman.d" / "hooks" / "10-flatpak-flathub.hook").read_text()
+    hook: str = (MODULES / "flatpak" / "root" / "etc" / "pacman.d" / "hooks" / "10-flatpak-flathub.hook").read_text()
     exec_line: str = next(line for line in hook.splitlines() if line.startswith("Exec = "))
     ran: list[list[str]] = []
-    monkeypatch.setattr(nosarch.definition.modules.packaging.flatpak.shutil, "which", lambda name: "/usr/bin/flatpak")
+    monkeypatch.setattr(nosarch.definition.modules.flatpak.module.shutil, "which", lambda name: "/usr/bin/flatpak")
     monkeypatch.setattr(nosarch.engine, "run", lambda cmd, **kwargs: ran.append(cmd) or "")
 
-    nosarch.definition.modules.packaging.flatpak.FlatpakModule("alice").before_update()
+    nosarch.definition.modules.flatpak.module.FlatpakModule("alice").before_update()
 
     assert exec_line.removeprefix("Exec = /usr/bin/").split() == ran[0]
 

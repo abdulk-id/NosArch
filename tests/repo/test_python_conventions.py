@@ -10,12 +10,12 @@ from collections.abc import Iterator
 from pathlib import Path
 
 REPO: Path = Path(__file__).resolve().parents[2]
-# Everything that is NosArch code. External integration code, such as Nautilus extensions, lives under dotfiles.
+# Everything that is NosArch code. External integration code, such as Nautilus extensions, lives under a module's `root/`.
 SOURCES: list[Path] = sorted(
     path
     for root in ("nosarch", "utils")
     for path in (REPO / root).rglob("*.py")
-    if "dotfiles" not in path.relative_to(REPO).parts
+    if "root" not in path.relative_to(REPO).parts
 )
 
 
@@ -32,7 +32,7 @@ def _is_module(name: str) -> bool:
 
 
 def test_functions_are_called_through_their_module() -> None:
-    """`import nosarch.utils.x` then `nosarch.utils.x.f()`, so a call site shows where the name comes from.
+    """`import nosarch.a.b` then `nosarch.a.b.f()`, so a call site shows where the name comes from.
 
     `from` imports are for classes, constants and submodules. A package's `__init__.py` re-exports freely.
     """

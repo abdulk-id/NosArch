@@ -6,9 +6,9 @@ from typing import Any
 
 import pytest
 
+import nosarch.definition.shared.apply
 import nosarch.engine
-import nosarch.utils.apply
-from nosarch.definition.modules.setups import dev_setup
+from nosarch.definition.modules.dev_setup import module as dev_setup
 from nosarch.definition.user_config import DevSetup, Setups, User, UserConfigReader
 
 _HOME: str = "/home/alice"
@@ -30,8 +30,8 @@ def commands(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
         return ""
 
     monkeypatch.setattr(nosarch.engine, "run", record)
-    monkeypatch.setattr(nosarch.utils.apply, "reload_hyprland", lambda: None)
-    monkeypatch.setattr(nosarch.utils.apply, "request_logout", lambda reason: None)
+    monkeypatch.setattr(nosarch.definition.shared.apply, "reload_hyprland", lambda: None)
+    monkeypatch.setattr(nosarch.definition.shared.apply, "request_logout", lambda reason: None)
     return calls
 
 
@@ -56,7 +56,7 @@ def test_default_editor(editors: list[str], expected: str) -> None:
 
 
 def test_editor_is_not_hardcoded() -> None:
-    dev_conf: Path = Path("nosarch/dotfiles/dev-setup-root/home/username/dot_config/environment.d/dev.conf")
+    dev_conf: Path = Path("nosarch/definition/modules/dev_setup/root/home/username/dot_config/environment.d/dev.conf")
     text: str = dev_conf.read_text()
     assert "zeditor" not in text
     assert "EDITOR=%EDITOR%" in text

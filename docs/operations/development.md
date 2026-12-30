@@ -6,7 +6,7 @@
 
 Set `advanced.enable_nosarch_works` to `true` in `~/.nosarch_config.json` to install the tools for working on NosArch
 (`shellcheck`, `python-pytest`, `namcap`, `lynis`, and others; see
-[`system.py`](../../nosarch/definition/modules/system.py)).
+[`system/module.py`](../../nosarch/definition/modules/system/module.py)).
 
 ## Testing
 

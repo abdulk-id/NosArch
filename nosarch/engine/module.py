@@ -50,7 +50,7 @@ class Module:
         again: a later change calls it, and a run that stops inside it hands the same change to the next one. Once it
         returns, the change is dropped.
 
-        Apply a change to the running system, and ask for a logout or reboot, through `nosarch.utils.apply`.
+        Apply a change to the running system, and ask for a logout or reboot, through `nosarch.definition.shared.apply`.
         """
 
     def after_update(self) -> None:

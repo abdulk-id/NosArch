@@ -23,7 +23,7 @@ def _is_script(path: Path) -> bool:
 SCRIPTS: list[Path] = [
     REPO / "install.sh",
     REPO / "packaging" / "arch" / "nosarch-apply",
-    *sorted(path for path in (REPO / "nosarch" / "dotfiles").rglob("*") if _is_script(path)),
+    *sorted(path for path in (REPO / "nosarch" / "definition" / "modules").glob("*/root/**/*") if _is_script(path)),
 ]
 # Run by a person, directly or through the `nosarch` command.
 USER_FACING: list[Path] = [
@@ -33,7 +33,7 @@ USER_FACING = [path for path in USER_FACING if path.name != "nosarch-apply" and 
 USER_FACING = [path for path in USER_FACING if "util" not in path.parts] + [
     path for path in SCRIPTS if path.name == "nosarch"
 ]
-LIBRARIES: list[Path] = sorted((REPO / "nosarch" / "dotfiles").rglob("util/package/*.sh"))
+LIBRARIES: list[Path] = sorted((REPO / "nosarch" / "definition" / "modules").glob("*/root/**/util/package/*.sh"))
 
 # GNU commands with long options. `[ -f x ]`, `command -v` and `id -u` are POSIX shell, which has none.
 _COMMANDS: str = "awk|chmod|chown|cp|curl|cut|grep|head|jq|ls|mkdir|mktemp|mv|pacman|paru|rm|sed|sort|tail|tr|uniq|wc"

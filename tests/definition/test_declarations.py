@@ -10,7 +10,7 @@ import nosarch.engine.module
 import nosarch.engine.steps.files
 
 REPO: Path = Path(__file__).resolve().parents[2]
-DOTFILES: Path = REPO / "nosarch" / "dotfiles"
+MODULES: Path = REPO / "nosarch" / "definition" / "modules"
 
 Build = Callable[..., nosarch.engine.Setup]
 
@@ -62,13 +62,13 @@ def test_no_target_is_declared_twice(build: Build) -> None:
 
 
 def test_every_dotfile_is_declared(build: Build) -> None:
-    """A file under `nosarch/dotfiles/` that no module declares is silently never applied."""
+    """A file in a module's `root/` that no module declares is silently never applied."""
     declared: set[Path] = {Path(file.source_file) for _, _, file, _ in _declared(build()) if file.source_file}
     present: set[Path] = {
-        path for path in DOTFILES.rglob("*") if path.is_file() and path.relative_to(DOTFILES).parts[0] != "unused"
+        path for path in MODULES.glob("*/root/**/*") if path.is_file() and "__pycache__" not in path.parts
     }
-    present = {path for path in present if "__pycache__" not in path.parts}
-    assert sorted(str(path.relative_to(DOTFILES)) for path in present - declared) == []
+    assert present, "No dotfiles found"
+    assert sorted(str(path.relative_to(MODULES)) for path in present - declared) == []
 
 
 def test_only_theming_declares_whole_directories(build: Build) -> None:

@@ -7,10 +7,10 @@ from collections.abc import Callable, Iterator
 
 import pytest
 
+import nosarch.definition.shared.apply
+import nosarch.definition.shared.graphical_session
 import nosarch.engine
 import nosarch.engine.changes
-import nosarch.utils.apply
-import nosarch.utils.session
 
 Build = Callable[..., nosarch.engine.Setup]
 
@@ -36,8 +36,8 @@ _APPLY_PROGRAMS: frozenset[str] = frozenset(
 
 _REQUESTS: dict[str, Callable[..., None]] = {
     name: function
-    for name, function in inspect.getmembers(nosarch.utils.apply, inspect.isfunction)
-    if function.__module__ == nosarch.utils.apply.__name__
+    for name, function in inspect.getmembers(nosarch.definition.shared.apply, inspect.isfunction)
+    if function.__module__ == nosarch.definition.shared.apply.__name__
     and not name.startswith("_")
     and name not in ("flush", "request_logout", "request_reboot")
 }
@@ -45,9 +45,9 @@ _REQUESTS: dict[str, Callable[..., None]] = {
 
 @pytest.fixture(autouse=True)
 def clean_queue() -> Iterator[None]:
-    nosarch.utils.apply._clear()
+    nosarch.definition.shared.apply._clear()
     yield
-    nosarch.utils.apply._clear()
+    nosarch.definition.shared.apply._clear()
 
 
 @pytest.fixture
@@ -65,8 +65,8 @@ def commands(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
 
     monkeypatch.setattr(nosarch.engine, "run", record)
     monkeypatch.setattr(nosarch.engine, "sh", lambda script, **kwargs: record(["/bin/sh", "-c", script]))
-    monkeypatch.setattr(nosarch.utils.session, "has_graphical_session", lambda: True)
-    monkeypatch.setattr(nosarch.utils.session, "run_in_session", record_in_session)
+    monkeypatch.setattr(nosarch.definition.shared.graphical_session, "has_graphical_session", lambda: True)
+    monkeypatch.setattr(nosarch.definition.shared.graphical_session, "run_in_session", record_in_session)
     return ran
 
 
@@ -78,7 +78,7 @@ def _call(function: Callable[..., None]) -> None:
 def test_every_request_runs_something(name: str, commands: list[list[str]]) -> None:
     """A request whose name is missing from `_ROOT_ORDER` and `_SESSION` is recorded and then silently dropped."""
     _call(_REQUESTS[name])
-    nosarch.utils.apply.flush()
+    nosarch.definition.shared.apply.flush()
     assert commands, f"apply.{name}() records a request that flush() never runs"
 
 
@@ -86,7 +86,7 @@ def test_order_of_a_run_that_requests_everything(commands: list[list[str]]) -> N
     for function in _REQUESTS.values():
         _call(function)
         _call(function)
-    nosarch.utils.apply.flush()
+    nosarch.definition.shared.apply.flush()
 
     lines: list[str] = [" ".join(command) for command in commands]
     reload: int = lines.index("systemctl daemon-reload")
@@ -106,9 +106,9 @@ def test_a_failing_command_does_not_stop_the_rest(monkeypatch: pytest.MonkeyPatc
         raise OSError("boom")
 
     monkeypatch.setattr(nosarch.engine, "run", fail)
-    nosarch.utils.apply.reload_systemd()
-    nosarch.utils.apply.apply_sysctl()
-    nosarch.utils.apply.flush()
+    nosarch.definition.shared.apply.reload_systemd()
+    nosarch.definition.shared.apply.apply_sysctl()
+    nosarch.definition.shared.apply.flush()
     assert len(ran) == 2
 
 
@@ -129,7 +129,7 @@ def test_on_change_only_requests(build: Build, commands: list[list[str]], monkey
     """`on_change` queues what has to be applied. `ApplyModule` runs the queue once, after every hook."""
     setup: nosarch.engine.Setup = build()
     # `dev_setup` installs the user's tools from its hook. That is work, not applying a change to a session.
-    monkeypatch.setattr("nosarch.definition.modules.setups.dev_setup.DevSetupModule._bootstrap_lazyvim", lambda _: None)
+    monkeypatch.setattr("nosarch.definition.modules.dev_setup.module.DevSetupModule._bootstrap_lazyvim", lambda _: None)
     for module in setup.modules:
         module.on_change(_Everything())
     assert [command for command in commands if command[0] in _APPLY_PROGRAMS] == []

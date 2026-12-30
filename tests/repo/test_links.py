@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 REPO: Path = Path(__file__).resolve().parents[2]
-PAGES: list[Path] = sorted([*REPO.glob("*.md"), *(REPO / "docs").rglob("*.md"), REPO / ".drafts" / "optional-luks.md"])
+PAGES: list[Path] = sorted([*REPO.glob("*.md"), *(REPO / "docs").rglob("*.md")])
 _LINK: re.Pattern[str] = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
 
 

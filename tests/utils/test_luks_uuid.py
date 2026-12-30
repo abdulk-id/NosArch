@@ -74,17 +74,17 @@ def test_the_uuid_comes_from_the_root_device(monkeypatch: pytest.MonkeyPatch) ->
     assert calls[1][-1] == "/dev/mapper/cryptroot"
 
 
-def test_root_not_on_luks_names_the_requirement(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_root_not_on_luks_is_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
     _fake_commands(monkeypatch, findmnt="/dev/nvme0n1p2\n", lsblk=_PLAIN_ROOT)
 
-    with pytest.raises(RuntimeError, match=r"requires the root filesystem to be on a LUKS-encrypted device"):
+    with pytest.raises(RuntimeError, match="not on a LUKS container"):
         luks_uuid.get_luks_uuid()
 
 
 def test_root_that_is_not_a_block_device(monkeypatch: pytest.MonkeyPatch) -> None:
     _fake_commands(monkeypatch, findmnt="overlay\n", lsblk="")
 
-    with pytest.raises(RuntimeError, match="LUKS"):
+    with pytest.raises(RuntimeError, match="not a block device"):
         luks_uuid.get_luks_uuid()
 
 

@@ -63,7 +63,7 @@ downloads is still the package from that release.
 The installer also writes the smallest `~/.nosarch_config.json` NosArch accepts, if there is none. An existing config
 is never overwritten. A plain root login writes nothing.
 
-`tests/repo/test_installer_config.py` fails when the installer's config doesn't load.
+`tests/definition/test_installer_config.py` fails when the installer's config doesn't load.
 
 ## The package
 

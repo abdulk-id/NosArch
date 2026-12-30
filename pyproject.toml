@@ -39,7 +39,7 @@ split-on-trailing-comma = false
 known-first-party = ["nosarch"]
 
 [tool.ruff.lint.flake8-tidy-imports]
-# Imports are module-qualified, never parent-relative. tests/repo/test_python_conventions.py checks the rest.
+# Imports are module-qualified, never parent-relative. tests/conventions/test_python_conventions.py checks the rest.
 ban-relative-imports = "parents"
 
 # A command goes through `nosarch.engine.run`, which switches user as root, and which tests replace with a recorder. A

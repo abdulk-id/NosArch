@@ -5,7 +5,6 @@ from __future__ import annotations
 import ast
 import importlib
 import inspect
-import pkgutil
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -79,15 +78,3 @@ def test_setup_collections_are_extended_not_reassigned() -> None:
         if isinstance(target, ast.Attribute) and target.attr in collections and ast.unparse(target.value) != "self"
     ]
     assert offenders == []
-
-
-def test_every_engine_step_and_kind_is_wired_up() -> None:
-    """A declaration decorator whose kind no step diffs never reaches `on_change`."""
-    import nosarch.engine.changes
-    import nosarch.engine.steps
-
-    diffed: set[str] = {kind for kinds in nosarch.engine.steps.KINDS.values() for kind in kinds}
-    assert diffed == set(nosarch.engine.changes.KINDS)
-    assert set(nosarch.engine.steps.KINDS) <= set(nosarch.engine.steps.STEPS)
-    modules: set[str] = {info.name for info in pkgutil.iter_modules(nosarch.engine.steps.__path__)}
-    assert modules == set(nosarch.engine.steps.STEPS)

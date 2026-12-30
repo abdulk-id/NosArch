@@ -40,8 +40,8 @@ description = "Test config.schema.json matches the config data classes"
 run = "python3 -B -m pytest tests/scripts/test_config_schema_generator.py -q"
 
 [tasks.test-definition]
-description = "Test the definition layer, its helpers and the repository conventions"
-run = "python3 -B -m pytest tests/definition tests/scripts tests/repo -q"
+description = "Test the definition layer, its helpers and the repository's conventions"
+run = "python3 -B -m pytest tests/definition tests/scripts tests/conventions -q"
 
 [tasks.test-engine]
 description = "Test the engine without root (run order, hooks, files, units, users and the command runner)"

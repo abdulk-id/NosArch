@@ -3,18 +3,18 @@ default_install_hook_types: [pre-commit, commit-msg]
 repos:
     - repo: local
       hooks:
-          - id: ruff-check
-            name: ruff check --fix
+          - id: ruff-lint
+            name: "Ruff lint"
             entry: ruff check --fix
             language: system
             types_or: [python]
           - id: ruff-format
-            name: ruff format
+            name: "Ruff format"
             entry: ruff format
             language: system
             types_or: [python]
-          - id: commit-message
-            name: "commit subject is `Area: Action summary`"
+          - id: commit-message-check
+            name: "Commit message format check"
             entry: python3 -B utils/check_commit_message.py
             language: system
             stages: [commit-msg]

@@ -430,9 +430,6 @@ class DesktopModule(nosarch.engine.Module):
 
     @aur.packages
     def aur_pkgs(self) -> set[str]:
-        # Packages that are no longer used by NosArch. Config files of these packages are still present in the repo.
-        # unused_aur_pkgs: set[str] = {"vicinae-bin"}
-
         desktop_set: set[str] = {
             "elephant-bin",
             "elephant-calc-bin",

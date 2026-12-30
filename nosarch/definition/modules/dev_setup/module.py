@@ -191,13 +191,13 @@ class DevSetupModule(nosarch.engine.Module):
         }
 
         # Code Editors
-        if self._editors.__contains__("neovim"):
+        if "neovim" in self._editors:
             pkgs.update({"ast-grep", "luarocks", "neovim", "tectonic"})
 
-        if self._editors.__contains__("code-oss"):
+        if "code-oss" in self._editors:
             pkgs.add("code")
 
-        if self._editors.__contains__("zed"):
+        if "zed" in self._editors:
             pkgs.add("zed")
 
         return pkgs

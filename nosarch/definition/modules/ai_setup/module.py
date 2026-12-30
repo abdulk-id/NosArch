@@ -51,10 +51,10 @@ class AISetupModule(nosarch.engine.Module):
         pkgs: set[str] = set()
 
         # Agents
-        if self._agents.__contains__("codex"):
+        if "codex" in self._agents:
             pkgs.add("openai-codex")
 
-        if self._agents.__contains__("opencode"):
+        if "opencode" in self._agents:
             pkgs.add("opencode")
 
         if "gemini-cli" in self._agents:
@@ -71,7 +71,7 @@ class AISetupModule(nosarch.engine.Module):
         aur_pkgs: set[str] = set()
 
         # Agents
-        if self._agents.__contains__("kilocode"):
+        if "kilocode" in self._agents:
             aur_pkgs.add("kilo-bin")
 
         # Control planes

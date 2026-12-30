@@ -1,5 +1,4 @@
 import os
-import sys
 from typing import override
 
 import nosarch.definition.modules.system.luks_uuid
@@ -396,7 +395,7 @@ class SystemModule(nosarch.engine.Module):
 
         # A dry run is not root and skips hooks, so it can neither create the swapfile nor read its offset (the file is
         # root-only), and the offset is not known yet.
-        if "--dry-run" in sys.argv:
+        if self.dry_run:
             return "resume=/dev/mapper/cryptroot resume_offset=<read at apply time>"
 
         # `before_update` creates the swapfile before the files step.

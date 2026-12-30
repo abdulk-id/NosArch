@@ -36,6 +36,8 @@ class Module:
 
     def __init__(self, name: str) -> None:
         self.name: str = name
+        # Set by the engine before it asks for declarations. A dry run is not root, so some values cannot be read.
+        self.dry_run: bool = False
 
     def before_update(self) -> None:
         """Runs for every enabled module before the steps other than users."""

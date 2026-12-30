@@ -119,6 +119,7 @@ def run(setup: nosarch.engine.setup.Setup, args: argparse.Namespace) -> None:
     }
 
     for module in setup.modules:
+        module.dry_run = dry
         ctx.declarations[module.name] = nosarch.engine.module.declarations(module)
 
     if "users" in steps:

@@ -13,7 +13,6 @@ from nosarch.definition.user_config import UserConfigReader
 from nosarch.engine import File
 from nosarch.engine.steps import aur, pacman, systemd
 
-_gpu_vendors: set[str] = nosarch.definition.shared.hardware.gpu_vendor.get_gpu_vendors()
 _NVIDIA_VENDORS: set[str] = {
     nosarch.definition.shared.hardware.gpu_vendor.NVIDIA_GSP,
     nosarch.definition.shared.hardware.gpu_vendor.NVIDIA_NON_GSP,
@@ -26,6 +25,7 @@ class DesktopModule(nosarch.engine.Module):
 
         self._user_config: UserConfigReader = user_config_reader
         self._username: str = self._user_config.user.username
+        self._gpu_vendors: set[str] = nosarch.definition.shared.hardware.gpu_vendor.get_gpu_vendors()
 
         self._dotfiles: nosarch.definition.shared.dotfiles.Dotfiles = nosarch.definition.shared.dotfiles.Dotfiles(
             nosarch.definition.shared.dotfiles.beside(__file__)
@@ -224,13 +224,13 @@ class DesktopModule(nosarch.engine.Module):
         def get_nvidia_uwsm_user_config() -> str:
             # These variables send every GLX and VA-API client to the NVIDIA GPU. On a machine with another GPU
             # the integrated one drives the display, and the NVIDIA GPU is used for offload.
-            if _gpu_vendors - _NVIDIA_VENDORS:
+            if self._gpu_vendors - _NVIDIA_VENDORS:
                 return ""
-            if nosarch.definition.shared.hardware.gpu_vendor.NVIDIA_GSP in _gpu_vendors:
+            if nosarch.definition.shared.hardware.gpu_vendor.NVIDIA_GSP in self._gpu_vendors:
                 return "export NVD_BACKEND=direct\nexport LIBVA_DRIVER_NAME=nvidia\nexport __GLX_VENDOR_LIBRARY_NAME=nvidia"
             return "export NVD_BACKEND=egl\nexport __GLX_VENDOR_LIBRARY_NAME=nvidia"
 
-        if _gpu_vendors & _NVIDIA_VENDORS:
+        if self._gpu_vendors & _NVIDIA_VENDORS:
             files.update(self._dotfiles.files("/etc/mkinitcpio.conf.d/nvidia.conf", "/etc/modprobe.d/nvidia.conf"))
             files.update(
                 {
@@ -355,7 +355,7 @@ class DesktopModule(nosarch.engine.Module):
 
         graphics_set: set[str] = set()
 
-        if nosarch.definition.shared.hardware.gpu_vendor.INTEL in _gpu_vendors:
+        if nosarch.definition.shared.hardware.gpu_vendor.INTEL in self._gpu_vendors:
             graphics_set |= {
                 "intel-media-driver",
                 "lib32-mesa",
@@ -369,7 +369,7 @@ class DesktopModule(nosarch.engine.Module):
                 "vulkan-intel",
             }
 
-        if nosarch.definition.shared.hardware.gpu_vendor.AMD in _gpu_vendors:
+        if nosarch.definition.shared.hardware.gpu_vendor.AMD in self._gpu_vendors:
             graphics_set |= {
                 "lib32-mesa",
                 "lib32-vulkan-radeon",
@@ -379,7 +379,7 @@ class DesktopModule(nosarch.engine.Module):
                 "vulkan-radeon",
             }
 
-        if nosarch.definition.shared.hardware.gpu_vendor.NVIDIA_GSP in _gpu_vendors:
+        if nosarch.definition.shared.hardware.gpu_vendor.NVIDIA_GSP in self._gpu_vendors:
             graphics_set |= {"lib32-nvidia-utils", "libva-nvidia-driver", "nvidia-open-dkms", "nvidia-utils"}
 
         media_set: set[str] = {
@@ -451,7 +451,7 @@ class DesktopModule(nosarch.engine.Module):
             "walker-bin",
         }
 
-        if nosarch.definition.shared.hardware.gpu_vendor.NVIDIA_NON_GSP in _gpu_vendors:
+        if nosarch.definition.shared.hardware.gpu_vendor.NVIDIA_NON_GSP in self._gpu_vendors:
             desktop_set |= {"lib32-nvidia-580xx-utils", "nvidia-580xx-dkms", "nvidia-580xx-utils"}
 
         apps_set: set[str] = {

@@ -8,7 +8,6 @@ from typing import Any, NoReturn
 
 import pytest
 
-import nosarch.definition.modules.desktop.module
 import nosarch.definition.modules.system.luks_uuid
 import nosarch.definition.modules.system.swapfile
 import nosarch.definition.modules.system.wireless_regdom
@@ -68,8 +67,8 @@ def _no_commands(*args: object, **kwargs: object) -> NoReturn:
 def _stub_machine(monkeypatch: pytest.MonkeyPatch) -> None:
     gpu = nosarch.definition.shared.hardware.gpu_vendor
     vendors: set[str] = {gpu.INTEL, gpu.AMD, gpu.NVIDIA_GSP, gpu.NVIDIA_NON_GSP}
-    monkeypatch.setattr(nosarch.definition.modules.desktop.module, "_gpu_vendors", vendors)
     for module, name, value in (
+        (gpu, "get_gpu_vendors", vendors),
         (nosarch.definition.shared.hardware.chassis_type, "is_laptop", True),
         (nosarch.definition.shared.hardware.chassis_type, "has_battery", True),
         (nosarch.definition.shared.hardware.cpu_vendor, "is_cpu_intel", True),

@@ -2,10 +2,8 @@ import functools
 
 import nosarch.engine
 
-# The graphical session's environment lives in its systemd user manager, because Hyprland's
-# autostart config runs `systemctl --user import-environment`. Reading it back is exact.
-# Reconstructing `WAYLAND_DISPLAY` or the Hyprland instance signature would be guessing, so
-# `run_in_session` skips the action instead of acting on a guessed environment.
+# The graphical session's environment lives in its systemd user manager, because Hyprland's autostart config runs
+# `systemctl --user import-environment`.
 _SESSION_ENV_KEYS: tuple[str, ...] = (
     "DBUS_SESSION_BUS_ADDRESS",
     "DISPLAY",
@@ -20,7 +18,7 @@ _SESSION_ENV_KEYS: tuple[str, ...] = (
 
 @functools.cache
 def _graphical_session() -> tuple[int, str] | None:
-    """UID and username of the active graphical session, or None when there is none."""
+    """UID and username of the active graphical session."""
 
     # Captured output is not a terminal, so systemd does not colorize it. Escape codes would land in
     # the middle of the fields.
@@ -59,9 +57,8 @@ def has_graphical_session() -> bool:
 def run_in_session(cmd: list[str]) -> bool:
     """Run a command as the owner of the active graphical session.
 
-    Returns False when there is no graphical session to run in, or when its environment could not
-    be read. Never raises: applying a change to a live session is best-effort and must not fail a
-    run.
+    Returns False when there is no graphical session to run in, or when its environment could not be read.
+    Never raises: applying a change to a live session is best-effort and must not fail a run.
     """
 
     session: tuple[int, str] | None = _graphical_session()
@@ -70,8 +67,7 @@ def run_in_session(cmd: list[str]) -> bool:
 
     uid, username = session
 
-    # `-M` goes through the system manager, so root reaches the user's manager without the
-    # session's bus.
+    # `-M` goes through the system manager, so root reaches the user's manager without the session's bus.
     show_environment: str = nosarch.engine.run(
         ["systemctl", "--user", "-M", f"{username}@", "show-environment"], check=False, capture=True
     )

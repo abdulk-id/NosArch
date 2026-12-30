@@ -7,19 +7,13 @@ USB_DEVICES: Path = Path("/sys/bus/usb/devices")
 MODULES: Path = Path("/proc/modules")
 
 # Firmware packages installed regardless of what is detected.
-#
-# `linux-firmware-whence` is only licensing metadata and is a dependency of the
-# vendor splits. `linux-firmware-other` holds firmware for devices that are not
-# cleanly attributable to a PCI/USB vendor (keyboards, touch controllers, some
-# webcams), so there is no reliable signal to gate it on.
+# `linux-firmware-whence` is only licensing metadata and is a dependency of the vendor splits. `linux-firmware-other`
+# holds firmware for devices that are not cleanly attributable to a PCI/USB vendor so it is always installed.
 ALWAYS_INSTALLED_FIRMWARE: set[str] = {"linux-firmware-other", "linux-firmware-whence"}
 
 # Vendor firmware selected by PCI vendor ID.
-#
-# Device IDs are the trustworthy signal here. Module presence is not: `btusb`
-# pulls in `btmtk`, `btrtl`, `btbcm` and `btintel` together on every machine
-# with USB bluetooth, so a module-based check reports four vendors on hardware
-# that only has one.
+# Module presence is not a trustworthy signal: `btusb` pulls in `btmtk`, `btrtl`, `btbcm` and `btintel` together on
+# machines with USB bluetooth, so a module-based check reports four vendors on hardware that only has one.
 PCI_VENDOR_FIRMWARE: dict[str, str] = {
     "0x14e4": "linux-firmware-broadcom",  # Broadcom
     "0x1043": "linux-firmware-atheros",  # Atheros
@@ -44,11 +38,8 @@ USB_VENDOR_FIRMWARE: dict[str, str] = {
 }
 
 # GPU firmware selected by loaded kernel module.
-#
-# Unlike the bluetooth helpers, graphics modules only load when matching
-# hardware is present, so this is a sound signal. `nvidia` is deliberately
-# absent: the proprietary driver ships its own firmware, and
-# `linux-firmware-nvidia` exists for nouveau.
+# Graphics modules only load when matching hardware is present, so this is a good signal. `nvidia` is deliberately
+# absent: the proprietary driver ships its own firmware, and `linux-firmware-nvidia` exists for nouveau.
 MODULE_FIRMWARE: dict[str, str] = {
     "amdgpu": "linux-firmware-amdgpu",
     "radeon": "linux-firmware-radeon",
@@ -106,12 +97,8 @@ def get_firmware_packages() -> set[str]:
     """
     The `linux-firmware-*` packages this machine needs.
 
-    Replaces the `linux-firmware` meta package, which depends on every vendor
-    split and installs roughly 400 MiB regardless of the hardware present.
-
-    Detection only sees devices attached when NosArch applies. A wifi dongle plugged
-    in later is not covered, so a rebuild is needed after adding hardware that
-    needs its own firmware.
+    Detection only sees devices attached when NosArch applies. Devices attached later are not covered, so a rebuild is
+    needed after adding hardware that needs its own firmware.
     """
     pci_vendors: set[str] = get_pci_vendors()
     usb_vendors: set[str] = get_usb_vendors()

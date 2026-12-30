@@ -13,11 +13,7 @@ def exists() -> bool:
 
 
 def create() -> None:
-    """Create the swapfile if it does not exist, sized to hold RAM plus headroom so hibernation can write it all out.
-
-    The file lives in its own subvolume. A subvolume that holds an active swapfile cannot be snapshotted, and a nested
-    subvolume is skipped when its parent is, so snapshots of the root subvolume keep working.
-    """
+    """Create the swapfile if it does not exist"""
     if exists():
         return
 

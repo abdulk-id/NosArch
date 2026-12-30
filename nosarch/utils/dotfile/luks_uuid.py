@@ -2,14 +2,9 @@ import json
 import subprocess
 from typing import Any
 
-_REQUIREMENT: str = "NosArch requires the root filesystem to be on a LUKS-encrypted device, with Btrfs inside it."
-
 
 def get_luks_uuid() -> str:
-    """The UUID of the LUKS container that holds the root filesystem.
-
-    Other encrypted disks, such as a plugged-in USB drive, are not considered.
-    """
+    """The UUID of the LUKS container that holds the root filesystem."""
     root: str = _root_device()
 
     try:
@@ -21,7 +16,7 @@ def get_luks_uuid() -> str:
 
     luks_uuid: str | None = find_luks_uuid(output)
     if luks_uuid is None:
-        raise RuntimeError(f"{_REQUIREMENT} The root filesystem ({root}) is not on a LUKS container.")
+        raise RuntimeError(f"The root filesystem ({root}) is not on a LUKS container.")
 
     return luks_uuid
 
@@ -51,6 +46,6 @@ def _root_device() -> str:
         raise RuntimeError(f"Could not find the device of the root filesystem: {error}") from error
 
     if not source.startswith("/dev/"):
-        raise RuntimeError(f"{_REQUIREMENT} The root filesystem source is {source!r}, not a block device.")
+        raise RuntimeError(f"The root filesystem source is {source!r}, not a block device.")
 
     return source

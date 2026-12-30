@@ -9,7 +9,6 @@ LAPTOP_CHASSIS: set[str] = {"8", "9", "10", "14", "30", "31", "32"}
 # 31 - Convertible
 # 32 - Detachable
 # Source: https://www.dmtf.org/sites/default/files/standards/documents/DSP0134_3.5.0.pdf
-# More types: 5="pizza box", 16="lunch-box"
 
 
 def is_laptop() -> bool:
@@ -21,7 +20,7 @@ def is_laptop() -> bool:
 
 
 def has_battery(power_supplies: Path = Path("/sys/class/power_supply")) -> bool:
-    """Whether the machine has a battery of its own, not one in a peripheral such as a wireless mouse or a gamepad."""
+    """Whether the machine has a battery of its own"""
     if not power_supplies.exists():
         return False
 

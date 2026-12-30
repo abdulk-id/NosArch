@@ -1,8 +1,7 @@
 from nosarch.definition.user_config import DevSetup, UserConfigReader
 
 # No browser is listed. A browser's own "make default" setting writes ~/.config/mimeapps.list, which is read before
-# this file, and until one does, xdg and gio pick an installed browser. A hidden routing entry here would not
-# help: xdg treats a Hidden=true entry as deleted, while gio still hands links to it.
+# this file, and until one does, xdg and gio pick an installed browser.
 desktop_mimes: dict[str, str] = {
     "inode/directory": "org.gnome.Nautilus.desktop",
     # Images
@@ -39,8 +38,8 @@ desktop_mimes: dict[str, str] = {
     "application/x-iso9660-appimage": "nosarch-appimage-installer.desktop",
 }
 
-# The desktop file of each editor that is a sensible default for code. Editors missing here, such as the JetBrains
-# IDEs and the VS Code builds, are left to the text editor default.
+# The desktop file of each editor that is a sensible default for code. Editors missing here, such as JetBrains IDEs
+# and VS Code builds, are left to the text editor default.
 _EDITOR_DESKTOP_FILES: dict[str, str] = {"neovim": "nvim.desktop", "zed": "dev.zed.Zed.desktop"}
 
 dev_mime_types: tuple[str, ...] = (

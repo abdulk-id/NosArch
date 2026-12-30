@@ -67,14 +67,9 @@ def _cached_revision() -> str | None:
 
 
 def _remote_revision() -> str:
-    """
-    The commit id the branch currently points at.
+    """The commit id the branch currently points at."""
 
-    `git ls-remote` rather than the GitHub API: the API needs no token for a public repository but is rate limited to
-    a few dozen requests an hour per address, and a shared or CI address can exhaust that. This asks git directly and
-    answers with a commit id and nothing else.
-    """
-
+    # Using `git ls-remote` instead of the GitHub API to avoid rate limits
     completed: subprocess.CompletedProcess[str] = _git("ls-remote", "--exit-code", REPO_URL, f"refs/heads/{BRANCH}")
 
     if completed.returncode != 0:
@@ -149,8 +144,7 @@ def _install(revision: str) -> None:
     """
     Fetches `revision` and makes it the cached copy, replacing whatever was there.
 
-    Extracted to a sibling and moved into place, so a download or unpack that fails leaves the previous PKGBUILDs
-    intact. A half-extracted tree would be built from, which is worse than building a slightly old package.
+    Extracted safely and moved into place, so a download or unpack that fails leaves the previous PKGBUILDs intact.
     """
 
     staging: str = f"{CACHE_DIR}.new"
@@ -226,9 +220,6 @@ def ensure_packages() -> str:
     """
     Makes sure the PKGBUILDs are on disk and returns the directory holding them, one subdirectory per package.
 
-    Downloads on the first run and when the branch has moved on since. Callers get the same path every run, so a
-    module declaring a package resolves to the same directory whether or not this had to fetch anything.
-
     Memoized because a module calls this once per declared package, and an uncached version fetched on every call
     would hit the network once per package to learn about one repository.
     """
@@ -244,7 +235,7 @@ def ensure_packages() -> str:
 
 def package_dir(pkgname: str, fetch: bool = True) -> str | None:
     """
-    The directory holding one package's PKGBUILD, or None when it is not there.
+    The directory holding a package's PKGBUILD, or None when it is not there.
 
     `fetch` downloads the PKGBUILDs first when the branch has moved on. A dry run passes False, since the cache is
     root-owned, and makes do with what is cached.

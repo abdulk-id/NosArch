@@ -10,8 +10,7 @@ def create_subvolume() -> None:
 
     `snapper create-config` normally does this, but NosArch writes snapper's config itself, so nothing else would.
     Snapper fails with `open failed path://.snapshots` without it. The package backup pacman hook runs in the first
-    pacman transaction, so this has to happen before that step. A root that is not Btrfs is left alone, because snapper
-    cannot take snapshots there either.
+    pacman transaction, so this has to happen before that step.
     """
     if os.path.exists(SNAPSHOTS_DIR):
         return

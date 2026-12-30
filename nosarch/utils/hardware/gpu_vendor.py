@@ -18,7 +18,7 @@ _DISPLAY_DEVICE: re.Pattern[str] = re.compile(
     r"^\S+ .*\[03[0-9a-f]{2}\]: (?P<name>.*) \[(?P<vendor>[0-9a-f]{4}):[0-9a-f]{4}\]"
 )
 
-# GPUs that run the open kernel modules: Turing and newer, which have the GSP firmware.
+# NVIDIA GPUs that run the open kernel modules: Turing and newer, which have the GSP firmware.
 _NVIDIA_GSP: re.Pattern[str] = re.compile(
     r"GTX 16[0-9]{2}|"
     r"RTX [2-5][0-9]{3}|"
@@ -31,7 +31,7 @@ _NVIDIA_GSP: re.Pattern[str] = re.compile(
     r"\bL[0-9]+\b",
     re.IGNORECASE,
 )
-# Pascal and older, which need the proprietary 580xx branch.
+# NVIDIA GPUs Pascal and older, which need the proprietary 580xx branch.
 _NVIDIA_NON_GSP: re.Pattern[str] = re.compile(
     r"GTX (9[0-9]{2}|10[0-9]{2})|"
     r"GT 10[0-9]{2}|"
@@ -53,7 +53,9 @@ def _classify_nvidia(name: str) -> str | None:
 
 
 def parse_gpu_vendors(lspci_output: str) -> set[str]:
-    """The GPU vendors in `lspci -nn` output. Unknown vendors, such as virtual GPUs, are left out."""
+    """The GPU vendors in `lspci -nn` output.
+
+    Unknown vendors, such as virtual GPUs, are left out."""
     vendors: set[str] = set()
 
     for line in lspci_output.splitlines():

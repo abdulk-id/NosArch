@@ -2,7 +2,6 @@ from typing import override
 
 import nosarch.engine
 import nosarch.utils.apply
-import nosarch.utils.custom_packages
 import nosarch.utils.paths
 from nosarch.definition.user_config import UserConfigReader
 from nosarch.engine import File
@@ -141,35 +140,3 @@ class AISetupModule(nosarch.engine.Module):
             custom_pkgs.add("zeron-nosarch")
 
         return custom_pkgs
-
-
-# For reference
-# Agents:
-# - antigravity-cli -> aur.custom_packages
-# - claude-code -> homebrew.casks
-# - codex -> pacman.packages
-# - copilot-cli -> homebrew.formulae
-# - crush -> aur.custom_packages
-# - devin-cli -> aur.custom_packages
-# - gemini-cli -> pacman.packages
-# - grok-build-cli -> aur.custom_packages
-# - kilocode -> aur.packages
-# - mimocode -> aur.custom_packages
-# - muse-code -> aur.custom_packages
-# - omp -> aur.custom_packages
-# - opencode -> pacman.packages
-# - pi -> aur.custom_packages
-#
-# Apps:
-# - chatgpt-desktop -> aur.packages
-# - claude-desktop -> aur.packages
-# - devin-desktop -> aur.packages
-# - github-copilot-app -> aur.custom_packages
-# - grok-build -> aur.custom_packages
-# - opencode-desktop -> pacman.packages
-#
-# Control planes:
-# - openchamber -> aur.custom_packages
-# - t3code-cli -> aur.custom_packages
-# - t3code-desktop -> aur.packages
-# - zeron -> aur.custom_packages

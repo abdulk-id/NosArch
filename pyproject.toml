@@ -1,7 +1,7 @@
 [project]
 name = "nosarch"
 version = "0.0.0"
-description = "Arch Linux system configuration, deployed from this checkout by its own engine."
+description = "Arch Linux dotfile and system configuration repo."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

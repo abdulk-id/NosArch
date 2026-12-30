@@ -15,6 +15,8 @@ Test on a machine running NosArch, with `advanced.enable_nosarch_works` set, whi
 `shellcheck`. A QEMU VM for machines that do not run NosArch is planned and does not exist yet.
 
 - Shell scripts: `mise shellcheck`.
+- Hyprland configs: `mise test` has Hyprland check them as they would be deployed. It is skipped where Hyprland is
+  not installed, which includes CI.
 - Definition code: `mise dryrun`. Without a state file, a dry run treats every module as newly enabled.
 - Engine: `mise test-engine` runs against a scratch directory without root. Most tests are real runs, some are dry
   runs, and the `box` fixture records commands instead of running them. `mise test-engine-root` runs the tests that

@@ -474,7 +474,4 @@ class DesktopModule(nosarch.engine.Module):
             "nosarch-eyesight-reminder.timer",
         }
 
-        if nosarch.utils.hardware.chassis_type.has_battery():
-            desktop_user_services.add("nosarch-battery-monitor.timer")
-
         return {f"{self._username}": desktop_user_services}

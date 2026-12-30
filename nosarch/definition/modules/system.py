@@ -94,12 +94,13 @@ class SystemModule(nosarch.engine.Module):
             )
 
         # /usr files
-        files.update(
-            self._dotfiles.files(
-                "/usr/lib/systemd/user/nosarch-battery-monitor.service",
-                "/usr/lib/systemd/user/nosarch-battery-monitor.timer",
+        if nosarch.utils.hardware.chassis_type.has_battery():
+            files.update(
+                self._dotfiles.files(
+                    "/usr/lib/systemd/user/nosarch-battery-monitor.service",
+                    "/usr/lib/systemd/user/nosarch-battery-monitor.timer",
+                )
             )
-        )
 
         ## Plymouth theme files
         files.update(
@@ -372,7 +373,12 @@ class SystemModule(nosarch.engine.Module):
 
     @systemd.user_units
     def system_user_services(self) -> dict[str, set[str]]:
-        return {self._username: {"gnome-keyring-daemon.service", "gcr-ssh-agent.socket"}}
+        desktop_user_services: set[str] = {"gnome-keyring-daemon.service", "gcr-ssh-agent.socket"}
+
+        if nosarch.utils.hardware.chassis_type.has_battery():
+            desktop_user_services.add("nosarch-battery-monitor.timer")
+
+        return {self._username: desktop_user_services}
 
     def _resume_params(self) -> str:
         if not self._swapfile_enabled:

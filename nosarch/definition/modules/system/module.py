@@ -311,7 +311,6 @@ class SystemModule(nosarch.engine.Module):
 
         security_set: set[str] = {
             "apparmor",
-            "firewalld",
             "polkit",  # nosarch-security asks for root through pkexec
             "ufw",
         }

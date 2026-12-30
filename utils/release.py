@@ -1,11 +1,9 @@
 """Build master and publish it as a GitHub release. See docs/operations/release.md.
 
-`mise release` runs this file, and so does the Release workflow. Run it yourself when GitHub Actions is down.
-
-    mise release 0.1.0                  a stable version
-    mise release dev                    a dev build, named for the stable version it leads to
-    mise release dev --next 0.1.1       the same, leading to 0.1.1 instead of the next minor version
-    mise release --dry-run <the above>  everything except publishing, and a failed check only warns
+    python3 -B release.py 0.1.0                  a stable version
+    python3 -B  release dev                      a dev build, named for the stable version it leads to
+    python3 -B  release dev --next 0.1.1         the same, leading to 0.1.1 instead of the next minor version
+    python3 -B  release --dry-run <the above>    everything except publishing, and a failed check only warns
 
 It needs git, gh (logged in), makepkg, python and pytest.
 """
@@ -63,9 +61,11 @@ def run(
     completed: subprocess.CompletedProcess[str] = subprocess.run(
         command, cwd=directory, env=environment, check=False, text=True, capture_output=capture
     )
+
     if completed.returncode != 0:
         detail: str = f"\n{completed.stderr.strip()}" if capture and completed.stderr else ""
         raise ReleaseError(f"`{' '.join(command)}` failed with exit code {completed.returncode}.{detail}")
+
     return completed.stdout.strip() if capture else ""
 
 
@@ -95,6 +95,7 @@ def check_tools(dry_run: bool) -> None:
     for tool in ["git", "makepkg", "pacman"] + ([] if dry_run else ["gh"]):
         if shutil.which(tool) is None:
             raise ReleaseError(f"{tool} is required.")
+
     if not dry_run and subprocess.run(["gh", "auth", "status"], capture_output=True, check=False).returncode != 0:
         raise ReleaseError("gh is not logged in. Run: gh auth login")
 
@@ -105,17 +106,20 @@ def check_state(dry_run: bool) -> None:
 
     branch: str = git("rev-parse", "--abbrev-ref", "HEAD")
     if branch != "master":
-        problems.append(f"a release is made from master. This is {branch}.")
+        problems.append(f"A release should be made from master. This is {branch}.")
+
     if git("status", "--porcelain"):
-        problems.append("the working tree has uncommitted changes.")
+        problems.append("The working tree has uncommitted changes.")
+
     git("fetch", "--quiet", "--tags", "origin")
     if git("rev-parse", "HEAD") != git("rev-parse", "origin/master"):
         problems.append("HEAD is not origin/master. Pull or push first.")
 
     if problems and not dry_run:
         raise ReleaseError(problems[0])
+
     for problem in problems:
-        print(f"release: a real run would stop: {problem}", file=sys.stderr)
+        print(f"Release problem: {problem}", file=sys.stderr)
 
 
 def latest_stable(tags: list[str]) -> Version | None:
@@ -128,24 +132,29 @@ def make_plan(arguments: Arguments, tags: list[str], today: str) -> Plan:
 
     if arguments.kind == "stable":
         version: Version = parse_version(arguments.version)
+
         if latest is not None and version <= latest:
             raise ReleaseError(
                 f"{format_version(version)} is not newer than the latest version, {format_version(latest)}."
             )
+
         text: str = format_version(version)
         title: str = f"NosArch {text}" + (" (alpha)" if version[0] == 0 else "")
+
         return Plan("stable", f"v{text}", text, title, "")
 
     leads_to: Version
+
     if arguments.next_version:
         leads_to = parse_version(arguments.next_version)
     elif latest is None:
         leads_to = (0, 1, 0)
     else:
         leads_to = (latest[0], latest[1] + 1, 0)
+
     if latest is not None and leads_to <= latest:
         raise ReleaseError(
-            f"a dev build leads to a version newer than {format_version(latest)}. {format_version(leads_to)} is not."
+            f"A dev build leads to a version newer than {format_version(latest)}. {format_version(leads_to)} is not."
         )
 
     # The run is how many dev builds leading to this version were made today, plus one.
@@ -169,9 +178,11 @@ def release_state(tag: str) -> str:
     listing: str = run(
         ["gh", "release", "list", "--repo", REPO, "--limit", "200", "--json", "tagName,isDraft"], capture=True
     )
+
     for release in json.loads(listing):
         if release["tagName"] == tag:
             return "draft" if release["isDraft"] else "published"
+
     return "none"
 
 
@@ -201,10 +212,13 @@ def build_package(plan: Plan, work: Path) -> Path:
     packages: list[Path] = list(built.glob("nosarch-*-any.pkg.tar.zst"))
     if len(packages) != 1:
         raise ReleaseError("makepkg did not produce exactly one package.")
+
     information: str = run(["pacman", "--query", "--info", "--file", str(packages[0])], capture=True)
     match: re.Match[str] | None = re.search(r"^Version\s*:\s*(\S+)", information, re.MULTILINE)
+
     if match is None or match[1] != f"{plan.package_version}-1":
-        raise ReleaseError(f"the package is {match[1] if match else 'unversioned'}, not {plan.package_version}-1.")
+        raise ReleaseError(f"The package is {match[1] if match else 'unversioned'}, not {plan.package_version}-1.")
+
     return packages[0]
 
 
@@ -277,19 +291,21 @@ def parse_arguments(argv: list[str]) -> Arguments:
     parser: argparse.ArgumentParser = argparse.ArgumentParser(
         description="Build master and publish it as a GitHub release.", epilog="See docs/operations/release.md."
     )
-    parser.add_argument("target", metavar="dev|X.Y.Z", help="a dev build, or the stable version to release")
+    parser.add_argument("target", metavar="dev|X.Y.Z", help="The stable version to release, or a dev build")
     parser.add_argument(
-        "--next", dest="next_version", default="", metavar="X.Y.Z", help="the version a dev build leads to"
+        "--next", dest="next_version", default="", metavar="X.Y.Z", help="The version a dev build leads to"
     )
     parser.add_argument(
-        "--dry-run", action="store_true", help="do everything except publish, and only warn on a failed check"
+        "--dry-run", action="store_true", help="Do everything except publish, and only warn on a failed check"
     )
     parsed: argparse.Namespace = parser.parse_args(argv)
 
     if parsed.target == "dev":
         return Arguments("dev", "", parsed.next_version, parsed.dry_run)
+
     if parsed.next_version:
         parser.error("--next only applies to a dev build")
+
     return Arguments("stable", parsed.target.removeprefix("v"), "", parsed.dry_run)
 
 
@@ -300,6 +316,7 @@ def release(arguments: Arguments) -> None:
     tags: list[str] = git("tag", "--list").splitlines()
     today: str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d")
     plan: Plan = make_plan(arguments, tags, today)
+
     if plan.tag in tags or (not arguments.dry_run and release_state(plan.tag) == "published"):
         raise ReleaseError(f"{plan.tag} already exists.")
 
@@ -318,6 +335,7 @@ def release(arguments: Arguments) -> None:
             print(f"\nDry run: nothing was published. It would have published {plan.tag} with:")
             for asset in assets:
                 print(f"  {asset.name}  {asset.stat().st_size} bytes")
+
             print(f"\nTitle: {plan.title}\n{notes.read_text()}\nThe build is kept in {work}")
             return
 

@@ -2,6 +2,12 @@ THEME: dict[str, str] = {
     "%NAME%": "NosArch Blue Dark",
     "%FILENAME%": "nosarch_blue_dark",
     "%ICON_THEME%": "Yaru-blue",
+    # A file in this theme's wallpapers/. Their sources:
+    # 1.jpg https://wallhaven.cc/w/d628jm
+    # 2.jpg https://wallhaven.cc/w/gpxpql
+    # 3.jpg https://wallhaven.cc/w/jxqv85
+    # 4.jpg https://wallhaven.cc/w/l8v8wr
+    "%DEFAULT_WALLPAPER%": "1.jpg",
     # Theme Style (dark or light)
     "%THEME_STYLE%": "dark",
     # Colors

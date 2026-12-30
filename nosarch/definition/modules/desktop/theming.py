@@ -17,15 +17,10 @@ def _wallpaper_dir() -> str:
     return os.path.join(os.path.dirname(__file__), "themes", THEME["%FILENAME%"], "wallpapers")
 
 
-def _first_wallpaper() -> str:
-    wallpapers: list[str] = [entry.name for entry in os.scandir(_wallpaper_dir()) if entry.is_file()]
-    return wallpapers[0]
-
-
 def wallpaper_path(username: str, *, lockscreen: bool = False) -> str:
     # hyprpaper decides the image type from the filename. A link with no extension is not a wallpaper.
     stem: str = "current-lockscreen-wallpaper" if lockscreen else "current-wallpaper"
-    extension: str = os.path.splitext(_first_wallpaper())[1]
+    extension: str = os.path.splitext(THEME["%DEFAULT_WALLPAPER%"])[1]
     return f"/home/{username}/.local/share/nosarch/current-theme/{stem}{extension}"
 
 
@@ -46,7 +41,9 @@ class ThemingModule(nosarch.engine.Module):
     @override
     def symlinks(self) -> dict[str, str | Symlink]:
         # To test: Would break if symlinks were made BEFORE the directories were created
-        wallpaper: str = f"/home/{self._username}/.local/share/nosarch/current-theme/wallpapers/{_first_wallpaper()}"
+        wallpaper: str = (
+            f"/home/{self._username}/.local/share/nosarch/current-theme/wallpapers/{THEME['%DEFAULT_WALLPAPER%']}"
+        )
         return {
             wallpaper_path(self._username): Symlink(target=wallpaper, owner=f"{self._username}"),
             wallpaper_path(self._username, lockscreen=True): Symlink(target=wallpaper, owner=f"{self._username}"),

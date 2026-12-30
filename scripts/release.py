@@ -188,8 +188,7 @@ def release_state(tag: str) -> str:
 
 def test() -> None:
     step("Testing")
-    run([sys.executable, "tests/test_config_schema.py"])
-    run([sys.executable, "-B", "-m", "pytest", "tests/engine", "-q"])
+    run([sys.executable, "-B", "-m", "pytest", "tests/scripts/test_config_schema_generator.py", "tests/engine", "-q"])
 
 
 def build_package(plan: Plan, work: Path) -> Path:

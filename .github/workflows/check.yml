@@ -40,10 +40,6 @@ jobs:
               if: ${{ !cancelled() }}
               run: ruff format --check .
 
-            - name: Config schema
-              if: ${{ !cancelled() }}
-              run: python tests/test_config_schema.py
-
             # Every test under tests/ (pyproject.toml's testpaths), so a new test directory runs without editing this.
             - name: Tests
               if: ${{ !cancelled() }}

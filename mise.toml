@@ -33,11 +33,11 @@ run = "python3 scripts/config_schema_generator.py"
 # Tests ---
 [tasks.check]
 description = "Run the checks CI runs: lint, formatting, shellcheck, and the tests that need no root"
-run = ["mise lint", "pre-commit validate-config .pre-commit-config.yaml", "ruff format --check .", "mise test-config", "python3 -B -m pytest -q", "mise shellcheck"]
+run = ["mise lint", "pre-commit validate-config .pre-commit-config.yaml", "ruff format --check .", "python3 -B -m pytest -q", "mise shellcheck"]
 
 [tasks.test-config]
 description = "Test config.schema.json matches the config data classes"
-run = "python3 tests/test_config_schema.py"
+run = "python3 -B -m pytest tests/scripts/test_config_schema_generator.py -q"
 
 [tasks.test-definition]
 description = "Test the definition layer, its helpers and the repository conventions"
@@ -53,7 +53,7 @@ run = "unshare --user --map-auto --map-root-user python3 -B -m pytest tests/engi
 
 [tasks.test-all]
 description = "Run all tests"
-run = ["mise test-config", "mise test-engine", "mise test-engine-root", "mise test-definition"]
+run = ["mise test-engine", "mise test-engine-root", "mise test-definition"]
 
 # Apply tasks ---
 [tasks.dryrun]

@@ -1,8 +1,8 @@
-import shutil
 from pathlib import Path
 from typing import override
 
 import nosarch.definition.shared.dotfiles
+import nosarch.definition.shared.leftovers
 import nosarch.engine
 import nosarch.engine.output
 from nosarch.engine import File, Symlink
@@ -60,29 +60,19 @@ class SnapModule(nosarch.engine.Module):
             Path("/snap"),  # The link above, pointing into it
             userhome / "snap",  # Per-user app data, for system-wide snaps too
         ]
-        present: list[Path] = [p for p in paths if p.exists() or p.is_symlink()]
+        present: list[Path] = nosarch.definition.shared.leftovers.existing(paths)
 
-        if not present:
-            return
-
-        nosarch.engine.output.print_warning("Snap is disabled, but its data is still on disk.")
-        nosarch.engine.output.print_list("These paths can be deleted:", [str(p) for p in present], one_per_line=True)
-        nosarch.engine.output.print_warning(
-            "Deleting them also deletes every Snap app's settings and data. This cannot be undone."
-        )
-
-        # Without a terminal nothing is asked, so the data stays.
-        if not nosarch.engine.output.prompt_confirm("Delete all Snap data?", default=False):
+        if not nosarch.definition.shared.leftovers.confirm_delete(
+            "Snap is disabled, but its data is still on disk.",
+            present,
+            warning="Deleting them also deletes every Snap app's settings and data. This cannot be undone.",
+            question="Delete all Snap data?",
+        ):
             return
 
         # Snapd holds squashfs mounts of its own. Stopping the socket tears the daemon down so the directories
         # underneath are not in use. There is no `snap remove --all`, so the snaps go with the directories.
         _ = nosarch.engine.run(["systemctl", "stop", "snapd.socket"], check=False)
 
-        for path in present:
-            if path.is_symlink() or path.is_file():
-                path.unlink(missing_ok=True)
-            elif path.is_dir():
-                shutil.rmtree(path, ignore_errors=True)
-
+        nosarch.definition.shared.leftovers.delete(present)
         nosarch.engine.output.print_info("Deleted Snap data.")

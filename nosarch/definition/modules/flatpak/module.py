@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import override
 
 import nosarch.definition.shared.dotfiles
+import nosarch.definition.shared.leftovers
 import nosarch.engine
 import nosarch.engine.output
 from nosarch.engine import File
@@ -72,22 +73,15 @@ class FlatpakModule(nosarch.engine.Module):
                 if os.readlink(entry).startswith(export_dirs):
                     candidates.append(entry)
 
-        present: list[Path] = [p for p in data_paths if p.exists()]
+        present: list[Path] = nosarch.definition.shared.leftovers.existing(data_paths)
 
-        if not present and not candidates:
-            return
-
-        nosarch.engine.output.print_warning("Flatpak is disabled, but its apps and data are still on disk:")
-        nosarch.engine.output.print_list("These paths can be deleted:", [str(p) for p in present], one_per_line=True)
-        nosarch.engine.output.print_list(
-            "These desktop entries point into the paths above:", [str(p) for p in candidates], one_per_line=True
-        )
-        nosarch.engine.output.print_warning(
-            "Deleting them uninstalls every Flatpak app and deletes its settings and data. This cannot be undone."
-        )
-
-        # Without a terminal nothing is asked, so the data stays.
-        if not nosarch.engine.output.prompt_confirm("Delete all Flatpak apps and data?", default=False):
+        if not nosarch.definition.shared.leftovers.confirm_delete(
+            "Flatpak is disabled, but its apps and data are still on disk:",
+            present,
+            desktop_entries=candidates,
+            warning="Deleting them uninstalls every Flatpak app and deletes its settings and data. This cannot be undone.",
+            question="Delete all Flatpak apps and data?",
+        ):
             return
 
         # Uninstall with Flatpak first so it drops its own runtimes and export entries before the directories go.
@@ -98,11 +92,7 @@ class FlatpakModule(nosarch.engine.Module):
             _ = nosarch.engine.run([*uninstall, "--system"], check=False)
             _ = nosarch.engine.run([*uninstall, "--user"], user=self._username, check=False)
 
-        for path in present:
-            if path.is_symlink() or path.is_file():
-                path.unlink(missing_ok=True)
-            elif path.is_dir():
-                shutil.rmtree(path, ignore_errors=True)
+        nosarch.definition.shared.leftovers.delete(present)
 
         # Only the links broken by what was just removed.
         for entry in candidates:

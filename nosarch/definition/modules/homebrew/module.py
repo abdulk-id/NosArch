@@ -1,10 +1,10 @@
 import os
 import re
-import shutil
 from pathlib import Path
 from typing import override
 
 import nosarch.definition.shared.dotfiles
+import nosarch.definition.shared.leftovers
 import nosarch.engine
 import nosarch.engine.output
 from nosarch.engine import File
@@ -87,19 +87,14 @@ class HomebrewModule(nosarch.engine.Module):
             userhome / ".config/homebrew",  # The analytics trust record
             userhome / ".homebrew",  # Its lock file
         ]
-        present: list[Path] = [p for p in paths if p.exists() or p.is_symlink()]
+        present: list[Path] = nosarch.definition.shared.leftovers.existing(paths)
 
-        if not present:
-            return
-
-        nosarch.engine.output.print_warning("Homebrew is disabled, but its data is still on disk.")
-        nosarch.engine.output.print_list("These paths can be deleted:", [str(p) for p in present], one_per_line=True)
-        nosarch.engine.output.print_warning(
-            "Deleting them also deletes every formula brew installed. This cannot be undone."
-        )
-
-        # Without a terminal nothing is asked, so the data stays.
-        if not nosarch.engine.output.prompt_confirm("Delete all Homebrew data?", default=False):
+        if not nosarch.definition.shared.leftovers.confirm_delete(
+            "Homebrew is disabled, but its data is still on disk.",
+            present,
+            warning="Deleting them also deletes every formula brew installed. This cannot be undone.",
+            question="Delete all Homebrew data?",
+        ):
             return
 
         # A cask can install files outside the prefix, so deleting the prefix leaves them behind and brew then
@@ -125,10 +120,5 @@ class HomebrewModule(nosarch.engine.Module):
                     [_BREW_BIN, "uninstall", "--cask", *casks], user=self._username, env=environment, check=False
                 )
 
-        for path in present:
-            if path.is_symlink() or path.is_file():
-                path.unlink(missing_ok=True)
-            elif path.is_dir():
-                shutil.rmtree(path, ignore_errors=True)
-
+        nosarch.definition.shared.leftovers.delete(present)
         nosarch.engine.output.print_info("Deleted Homebrew data.")

@@ -1,9 +1,9 @@
-import shutil
 from pathlib import Path
 from typing import override
 
 import nosarch.definition.shared.apply
 import nosarch.definition.shared.dotfiles
+import nosarch.definition.shared.leftovers
 import nosarch.engine
 import nosarch.engine.output
 from nosarch.definition.user_config import UserConfigReader
@@ -104,27 +104,17 @@ class DevSetupModule(nosarch.engine.Module):
             userhome / ".local/state/mise",  # Trust records and tracked configs
             userhome / ".cache/mise",  # Downloads and the plugin cache
         ]
-        present: list[Path] = [p for p in paths if p.exists() or p.is_symlink()]
+        present: list[Path] = nosarch.definition.shared.leftovers.existing(paths)
 
-        if not present:
+        if not nosarch.definition.shared.leftovers.confirm_delete(
+            "Development setup is disabled, but mise's data is still on disk.",
+            present,
+            warning="Deleting them also deletes every language tool mise installed. This cannot be undone.",
+            question="Delete all mise data?",
+        ):
             return
 
-        nosarch.engine.output.print_warning("Development setup is disabled, but mise's data is still on disk.")
-        nosarch.engine.output.print_list("These paths can be deleted:", [str(p) for p in present], one_per_line=True)
-        nosarch.engine.output.print_warning(
-            "Deleting them also deletes every language tool mise installed. This cannot be undone."
-        )
-
-        # Without a terminal nothing is asked, so the data stays.
-        if not nosarch.engine.output.prompt_confirm("Delete all mise data?", default=False):
-            return
-
-        for path in present:
-            if path.is_symlink() or path.is_file():
-                path.unlink(missing_ok=True)
-            elif path.is_dir():
-                shutil.rmtree(path, ignore_errors=True)
-
+        nosarch.definition.shared.leftovers.delete(present)
         nosarch.engine.output.print_info("Deleted mise data.")
 
     @override

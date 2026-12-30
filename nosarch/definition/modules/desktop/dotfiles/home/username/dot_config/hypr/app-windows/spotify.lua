@@ -15,7 +15,7 @@ hl.on("window.open", function(window)
     local spotify = nil
 
     for _, client in pairs(hl.get_windows()) do
-        for _, tag in ipairs(client.tags) do
+        for _, tag in ipairs(client.tags --[=[@as string[]]=]) do
             if tag == "spotify-player*" then
                 spotify = client
                 break

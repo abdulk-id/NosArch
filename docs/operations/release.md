@@ -10,7 +10,7 @@ A release is a GitHub release with two files: `nosarch-source.pkg.tar.zst` (the 
 | Stable  | `mise release 0.1.0` | yes                  |
 | Dev     | `mise release dev`   | never                |
 
-- **Locally**: Run the commands stated above. It needs Arch (`makepkg`), `gh`, `python` and `python-pytest`.
+- **Locally**: Run the commands stated above. It needs Arch (`makepkg`), `gh`, `mise`, `python` and `python-pytest`.
 - **GitHub Actions**: Run the `release.yml` workflow from `master`, then pick `stable` or `dev`.
 
 The release is made by [`release.py`](../../scripts/release.py) (both locally and on GitHub Actions). It:

@@ -37,11 +37,14 @@ jobs:
             KIND: ${{ inputs.kind }}
             VERSION: ${{ inputs.version }}
             NEXT: ${{ inputs.next }}
+            MISE_TRUSTED_CONFIG_PATHS: /__w
+            # A release needs neither Ruff nor pre-commit, so `mise run` downloads nothing.
+            MISE_TASK_RUN_AUTO_INSTALL: "false"
         steps:
             # Before checkout: without git, checkout downloads a tarball with no history or tags, and the script
             # numbers a dev build from the tags.
             - name: Install tools
-              run: pacman --sync --refresh --sysupgrade --noconfirm git github-cli python python-pytest
+              run: pacman --sync --refresh --sysupgrade --noconfirm git github-cli mise python python-pytest
 
             - uses: actions/checkout@v7
               with:
@@ -64,8 +67,8 @@ jobs:
                     export HOME=/home/builder
                     cd "$GITHUB_WORKSPACE"
                     if [ "$KIND" = stable ]; then
-                      python3 -B scripts/release.py "$VERSION"
+                      mise run release "$VERSION"
                     else
-                      python3 -B scripts/release.py dev ${NEXT:+--next "$NEXT"}
+                      mise run release dev ${NEXT:+--next "$NEXT"}
                     fi
                   '

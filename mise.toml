@@ -16,6 +16,10 @@ run = "ruff check ."
 description = "Apply Ruff's lint fixes and formatting"
 run = "ruff check --fix . && ruff format ."
 
+[tasks.format-check]
+description = "Report files Ruff would reformat"
+run = "ruff format --check ."
+
 [tasks.shellcheck]
 description = "Shellcheck the installer, the package's launcher, and the shell scripts in the dotfiles"
 run = '''
@@ -25,15 +29,29 @@ shellcheck --shell=sh nosarch/definition/modules/*/dotfiles/usr/local/bin/util/p
 find nosarch/definition/modules -path '*/dotfiles/*' -type f -print0 | xargs --null grep --files-with-matches --binary-files=without-match --extended-regexp '^#!.*[/ ](ba|da)?sh( |$)' | xargs --no-run-if-empty shellcheck --shell=sh
 '''
 
+# Repository ---
+[tasks.check-hooks]
+description = "Validate the Git hook config"
+run = "pre-commit validate-config .pre-commit-config.yaml"
+
+[tasks.check-commit-message]
+description = "Check the subject of a commit message file. The commit-msg hook runs this."
+raw_args = true
+run = "python3 -B scripts/check_commit_message.py"
+
 # Coding ---
 [tasks.config-schema]
 description = "Generate `config.schema.json` from the config data classes"
 run = "python3 scripts/config_schema_generator.py"
 
 # Tests ---
+[tasks.test]
+description = "Run every test that needs no root"
+run = "python3 -B -m pytest -q"
+
 [tasks.check]
 description = "Run the checks CI runs: lint, formatting, shellcheck, and the tests that need no root"
-run = ["mise lint", "pre-commit validate-config .pre-commit-config.yaml", "ruff format --check .", "python3 -B -m pytest -q", "mise shellcheck"]
+run = ["mise lint", "mise check-hooks", "mise format-check", "mise test", "mise shellcheck"]
 
 [tasks.test-config]
 description = "Test config.schema.json matches the config data classes"

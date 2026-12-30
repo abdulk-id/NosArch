@@ -1,6 +1,6 @@
 name: Check
 
-# The same checks as `mise check`. Keep the two in step.
+# The same checks as `mise check`.
 on:
     push:
         branches: [master]
@@ -19,40 +19,41 @@ jobs:
         runs-on: ubuntu-latest
         # The engine targets Arch, so its tests run on Arch.
         container: archlinux:base-devel
+        env:
+            MISE_TRUSTED_CONFIG_PATHS: /__w
+            # Downloading the tools without a token runs into GitHub's rate limit.
+            GITHUB_TOKEN: ${{ github.token }}
         steps:
             # Before checkout, as in release.yml: with git, checkout clones instead of downloading a tarball.
             - name: Install tools
-              run: pacman --sync --refresh --sysupgrade --noconfirm git python python-pytest ruff shellcheck pre-commit
+              run: pacman --sync --refresh --sysupgrade --noconfirm git mise python python-pytest shellcheck
 
             - uses: actions/checkout@v7
               with:
                   persist-credentials: false
 
-            # The steps after this one run even when an earlier one fails, so one run reports every failure.
+            # Ruff and pre-commit, at the versions mise.toml pins.
+            - name: Install mise tools
+              run: mise install
+
+            # Each step is a task of `mise check`, kept in step with it. They run even when an earlier one fails, so one
+            # run reports every failure.
             - name: Ruff lint
-              run: ruff check .
+              run: mise run lint
 
             - name: Hook config
               if: ${{ !cancelled() }}
-              run: pre-commit validate-config .pre-commit-config.yaml
+              run: mise run check-hooks
 
             - name: Ruff format
               if: ${{ !cancelled() }}
-              run: ruff format --check .
-
-            # Every test under tests/ (pyproject.toml's testpaths), so a new test directory runs without editing this.
-            - name: Tests
-              if: ${{ !cancelled() }}
-              run: python -B -m pytest -q
+              run: mise run format-check
 
             # The needs_root tests are not run because they need a user namespace, not available in hosted runners
+            - name: Tests
+              if: ${{ !cancelled() }}
+              run: mise run test
 
             - name: Shellcheck
               if: ${{ !cancelled() }}
-              # Same as `mise shellcheck`. The dotfile scripts are found by shebang, as most have no extension.
-              run: |
-                  shellcheck install.sh packaging/arch/nosarch-apply
-                  shellcheck --shell=sh nosarch/definition/modules/*/dotfiles/usr/local/bin/util/package/*.sh
-                  find nosarch/definition/modules -path '*/dotfiles/*' -type f -print0 \
-                    | xargs --null grep --files-with-matches --binary-files=without-match --extended-regexp '^#!.*[/ ](ba|da)?sh( |$)' \
-                    | xargs --no-run-if-empty shellcheck --shell=sh
+              run: mise run shellcheck

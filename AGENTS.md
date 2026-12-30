@@ -7,6 +7,7 @@ Each module's folder holds its code and, in `dotfiles/`, its dotfiles, mirrored 
 - Never apply: `mise apply`, and `python -m nosarch` without `--dry-run`, change this machine. Ask the user to run them.
 - Check with `mise check`. For definition changes also run `mise dryrun` (NosArch machines only), and for engine changes
   `mise run test-all`, as CI skips the root tests.
+- Commands for working on this repo are tasks in `mise.toml`. Workflows, hooks and scripts run the task.
 - Put the reason for a choice in a short comment beside the code, and a rule in a test.
 - Credit copied or adapted code with a source link.
 - When text and code disagree, follow the code.

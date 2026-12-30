@@ -5,7 +5,7 @@
     python3 -B  release dev --next 0.1.1         the same, leading to 0.1.1 instead of the next minor version
     python3 -B  release --dry-run <the above>    everything except publishing, and a failed check only warns
 
-It needs git, gh (logged in), makepkg, python and pytest.
+Run it with `mise release`. It needs git, gh (logged in), makepkg, mise, python and pytest.
 """
 
 from __future__ import annotations
@@ -92,7 +92,7 @@ def parse_version(text: str) -> Version:
 
 
 def check_tools(dry_run: bool) -> None:
-    for tool in ["git", "makepkg", "pacman"] + ([] if dry_run else ["gh"]):
+    for tool in ["git", "makepkg", "mise", "pacman"] + ([] if dry_run else ["gh"]):
         if shutil.which(tool) is None:
             raise ReleaseError(f"{tool} is required.")
 
@@ -188,7 +188,7 @@ def release_state(tag: str) -> str:
 
 def test() -> None:
     step("Testing")
-    run([sys.executable, "-B", "-m", "pytest", "tests/scripts/test_config_schema_generator.py", "tests/engine", "-q"])
+    run(["mise", "run", "test"])
 
 
 def build_package(plan: Plan, work: Path) -> Path:
@@ -202,11 +202,7 @@ def build_package(plan: Plan, work: Path) -> Path:
         "BUILDDIR": str(work / "build"),
         "PKGDEST": str(built),
     }
-    run(
-        ["makepkg", "--force", "--noconfirm", "--cleanbuild"],
-        directory=ROOT / "packaging" / "arch",
-        environment=environment,
-    )
+    run(["mise", "run", "pkg-arch"], environment=environment)
 
     packages: list[Path] = list(built.glob("nosarch-*-any.pkg.tar.zst"))
     if len(packages) != 1:

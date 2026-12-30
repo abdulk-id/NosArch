@@ -1,29 +1,29 @@
 # Managed by NosArch
 
 [filter "lfs"]
-	clean = git-lfs clean -- %f
-	smudge = git-lfs smudge -- %f
-	process = git-lfs filter-process
-	required = true
+    clean = git-lfs clean -- %f
+    smudge = git-lfs smudge -- %f
+    process = git-lfs filter-process
+    required = true
 [user]
-	name = %FULLNAME%
-	email = %GIT_EMAIL%
+    name = %FULLNAME%
+    email = %GIT_EMAIL%
 [init]
-	defaultBranch = master
+    defaultBranch = master
 [push]
-	autoSetupRemote = true   # Automatically set upstream branch on push
+    autoSetupRemote = true   # Automatically set upstream branch on push
 [diff]
-	algorithm = histogram    # Clearer diffs on moved/edited lines
-	colorMoved = plain       # Highlight moved blocks in diffs
-	mnemonicPrefix = true    # More intuitive refs in diff output
+    algorithm = histogram    # Clearer diffs on moved/edited lines
+    colorMoved = plain       # Highlight moved blocks in diffs
+    mnemonicPrefix = true    # More intuitive refs in diff output
 [commit]
-	verbose = true           # Include diff comment in commit message template
+    verbose = true           # Include diff comment in commit message template
 [column]
-	ui = auto 			     # Output in columns when possible
+    ui = auto 			     # Output in columns when possible
 [branch]
-	sort = -committerdate    # Sort branches by most recent commit first
+    sort = -committerdate    # Sort branches by most recent commit first
 [tag]
-	sort = -version:refname  # Sort version numbers as you would expect
+    sort = -version:refname  # Sort version numbers as you would expect
 [rerere]
-	enabled = true           # Record and reuse conflict resolutions
-	autoupdate = true        # Apply stored conflict resolutions automatically
+    enabled = true           # Record and reuse conflict resolutions
+    autoupdate = true        # Apply stored conflict resolutions automatically

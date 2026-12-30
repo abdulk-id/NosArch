@@ -19,7 +19,7 @@ def problem(message: str) -> str | None:
     if subject.startswith(_GENERATED) or _SUBJECT.fullmatch(subject):
         return None
 
-    return f"Commit subject {subject!r} is not `Area: Action summary`, such as `Engine: Reject duplicate targets`."
+    return f"Commit subject {subject!r} does not follow this repo's standard: `Area: Action summary`."
 
 
 def main(argv: list[str]) -> int:

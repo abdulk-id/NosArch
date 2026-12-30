@@ -28,7 +28,7 @@ find nosarch/definition/modules -path '*/root/*' -type f -print0 | xargs --null 
 # Coding ---
 [tasks.config-schema]
 description = "Generate `config.schema.json` from the config data classes"
-run = "python3 utils/config_schema_generator.py"
+run = "python3 scripts/config_schema_generator.py"
 
 # Tests ---
 [tasks.check]
@@ -41,7 +41,7 @@ run = "python3 tests/test_config_schema.py"
 
 [tasks.test-definition]
 description = "Test the definition layer, its helpers and the repository conventions"
-run = "python3 -B -m pytest tests/definition tests/utils tests/repo -q"
+run = "python3 -B -m pytest tests/definition tests/scripts tests/repo -q"
 
 [tasks.test-engine]
 description = "Test the engine without root (run order, hooks, files, units, users and the command runner)"
@@ -74,4 +74,4 @@ run = "makepkg --force --noconfirm --cleanbuild"
 [tasks.release]
 description = "Build master and publish a release: mise release 0.1.0, or mise release dev. --dry-run builds only."
 raw_args = true
-run = "python3 -B utils/release.py"
+run = "python3 -B scripts/release.py"

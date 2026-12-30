@@ -63,7 +63,7 @@ ban-relative-imports = "parents"
 # Tests start real processes to check the shell scripts and the command runner.
 "tests/**" = ["TID251"]
 # Maintainer tooling that runs outside the engine, on a checkout or in CI.
-"utils/**" = ["TID251"]
+"scripts/**" = ["TID251"]
 
 [tool.ruff.format]
 indent-style = "space"

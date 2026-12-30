@@ -13,7 +13,7 @@ A release is a GitHub release with two files: `nosarch-source.pkg.tar.zst` (the 
 - **Locally**: Run the commands stated above. It needs Arch (`makepkg`), `gh`, `python` and `python-pytest`.
 - **GitHub Actions**: Run the `release.yml` workflow from `master`, then pick `stable` or `dev`.
 
-The release is made by [`release.py`](../../utils/release.py) (both locally and on GitHub Actions). It:
+The release is made by [`release.py`](../../scripts/release.py) (both locally and on GitHub Actions). It:
 
 1. Stops unless you are on `master`, the tree is clean, and `HEAD` is `origin/master`.
 2. Works out the tag and the package version (below), and stops if the tag already exists.

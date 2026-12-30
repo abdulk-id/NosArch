@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from utils import release
+from scripts import release
 
 REPO: Path = Path(__file__).resolve().parents[2]
 

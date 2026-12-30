@@ -2,7 +2,7 @@
 
 import pytest
 
-from utils import check_commit_message
+from scripts import check_commit_message
 
 
 @pytest.mark.parametrize(

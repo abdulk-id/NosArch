@@ -13,7 +13,7 @@ REPO: Path = Path(__file__).resolve().parents[2]
 # Everything that is NosArch code. External integration code, such as Nautilus extensions, lives under a module's `root/`.
 SOURCES: list[Path] = sorted(
     path
-    for root in ("nosarch", "utils")
+    for root in ("nosarch", "scripts")
     for path in (REPO / root).rglob("*.py")
     if "root" not in path.relative_to(REPO).parts
 )

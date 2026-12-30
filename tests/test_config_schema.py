@@ -14,7 +14,7 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 from nosarch.definition.user_config import UserConfigReader, flag, read_into  # noqa: E402
-from utils.config_schema_generator import config_schema_text, object_schema, schema_file_path  # noqa: E402
+from scripts.config_schema_generator import config_schema_text, object_schema, schema_file_path  # noqa: E402
 
 
 class ConfigSchemaSyncTest(unittest.TestCase):
@@ -25,7 +25,7 @@ class ConfigSchemaSyncTest(unittest.TestCase):
             committed,
             generated,
             "config.schema.json is generated from nosarch/definition/user_config.py. "
-            "Run `python utils/config_schema_generator.py` to refresh it.",
+            "Run `python scripts/config_schema_generator.py` to refresh it.",
         )
 
 

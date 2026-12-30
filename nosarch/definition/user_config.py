@@ -1,7 +1,7 @@
 """NosArch user config data classes.
 
 These data classes are the source of truth.
-`config.schema.json` is generated from these classes by `utils/config_schema_generator.py`.
+`config.schema.json` is generated from these classes by `scripts/config_schema_generator.py`.
 """
 
 from __future__ import annotations

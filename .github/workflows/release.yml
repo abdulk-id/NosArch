@@ -44,7 +44,7 @@ jobs:
             # Before checkout: without git, checkout downloads a tarball with no history or tags, and the script
             # numbers a dev build from the tags.
             - name: Install tools
-              run: pacman --sync --refresh --sysupgrade --noconfirm git github-cli mise python python-pytest
+              run: pacman --sync --refresh --sysupgrade --noconfirm git github-cli jq mise python python-pytest
 
             - uses: actions/checkout@v7
               with:

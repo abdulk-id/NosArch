@@ -38,12 +38,7 @@ class DesktopModule(nosarch.engine.Module):
 
     @override
     def file_variables(self) -> dict[str, str]:
-        variables: dict[str, str] = dict(nosarch.definition.modules.desktop.theming.get_current_theme())
-        variables["%CURRENT_WALLPAPER%"] = nosarch.definition.modules.desktop.theming.wallpaper_path(self._username)
-        variables["%CURRENT_LOCKSCREEN_WALLPAPER%"] = nosarch.definition.modules.desktop.theming.wallpaper_path(
-            self._username, lockscreen=True
-        )
-        return variables
+        return dict(nosarch.definition.modules.desktop.theming.get_current_theme())
 
     @override
     def before_update(self) -> None:

@@ -1,34 +1,17 @@
-# NosArch
+<p align="center">
+  <a href="https://t3.codes">
+    <img src="./assets/icon/nosarch.png" width="80" height="80" alt="NosArch logo" />
+  </a>
+</p>
 
-NosArch is an Arch Linux dotfile and system configuration repo.
+<h1 align="center">NosArch</h1>
 
-## Installing
+<p align="center">An Arch Linux dotfile and system configuration repo.</p>
 
-On Arch Linux, [manual-install.md](docs/user/manual-install.md) installs NosArch from the newest dev build, as there is
-no stable release yet. NosArch is alpha: every version is `0.x`, and an upgrade can break a machine.
+## Install
 
-## Usage
+> **NosArch is in alpha. Expect breaking changes**.
 
-1. Install `git` and `python`.
-2. Clone this repository:
+On Arch Linux, follow the [manual install](docs/user/manual-install.md) guide to install NosArch on top.
 
-    ```sh
-    git clone https://github.com/abdulk-id/NosArch ~/NosArch
-    ```
-
-3. Configure NosArch in `~/.nosarch_config.json`. Use [`config.schema.json`](config.schema.json) for validating the
-   config JSON.
-4. From `~/NosArch`, apply the configuration:
-
-    ```sh
-    python -m nosarch  # re-runs itself with sudo
-    ```
-
-    To see what changes would be made without applying them:
-
-    ```sh
-    python -m nosarch --dry-run
-    ```
-
-Applying does not upgrade installed packages; `nosarch-package update` does. Arch and AUR packages you install or
-remove with any tool, and Flatpak apps through `nosarch-package`, are recorded in your config.
+Proper ISOs for installation will be released Soon&trade;.

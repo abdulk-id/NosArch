@@ -119,8 +119,11 @@ aur_install() {
     pkg_names=$(printf '%s\n' "$fzf_output" | tr '\n' ' ')
 
     if [ -n "$pkg_names" ]; then
+        flags=--sync
+        confirm_aur_builds || flags="$flags --noconfirm"
+
         # shellcheck disable=SC2086
-        if with_sudo paru --sync --noconfirm $pkg_names; then
+        if with_sudo paru $flags $pkg_names; then
             update_db
 
             gum style --foreground 10 "✓ Installation complete!"
@@ -152,8 +155,11 @@ arch_update() {
 
     gum style --foreground 10 "▸ Updating Arch and AUR packages..."
 
-    if paru --sync --refresh --sysupgrade --noconfirm; then
-        # paru -Syu = paru --sync --refresh --sysupgrade
+    # paru -Syu. Without --noconfirm it offers each new PKGBUILD for review and asks before going ahead.
+    set -- --sync --refresh --sysupgrade
+    confirm_aur_builds || set -- "$@" --noconfirm
+
+    if paru "$@"; then
         update_db
 
         gum style --foreground 10 "✓ Arch and AUR packages updated!"

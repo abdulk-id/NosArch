@@ -49,6 +49,12 @@ _ensure_command() {
     fi
 }
 
+# The config's `advanced.confirm_aur_builds`, which is on unless the config turns it off. A config that cannot be read
+# counts as on.
+confirm_aur_builds() {
+    ! jq --exit-status '.advanced.confirm_aur_builds == false' "$HOME/.nosarch_config.json" >/dev/null 2>&1
+}
+
 update_db() {
     if command -v updatedb >/dev/null 2>&1; then
         sudo updatedb

@@ -115,7 +115,9 @@ def _build_and_install(
     final: list[str] = [files[name] for name in sorted(to_install) if name not in installed_for_build]
     if final:
         nosarch.engine.output.print_summary("Installing foreign packages.")
-        nosarch.engine.command.run(["pacman", "-U", "--asdeps", "--noconfirm", *final])
+        # --ask 4 answers yes to "Remove the conflicting package?", which --noconfirm alone declines. What is declared
+        # replaces what was installed by hand.
+        nosarch.engine.command.run(["pacman", "-U", "--asdeps", "--noconfirm", "--ask", "4", *final])
     if explicit:
         nosarch.engine.command.run(["pacman", "-D", "--asexplicit", *sorted(explicit)], capture=True)
 
@@ -206,7 +208,20 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
         name for name in ctx.declared("aur") if lookup is not None and lookup(name, not ctx.dry_run) is not None
     }
     custom: dict[str, nosarch.engine.aur.PackageInfo] = _custom_infos(ctx, (declared_custom | listed) - protected)
+    rpc: nosarch.engine.aur.Rpc = nosarch.engine.aur.Rpc()
+
+    # Such as a package built by hand on another machine, which the pacman hook recorded. The rest still install.
+    rpc.fetch(to_install - set(custom))
+    unknown: set[str] = {name for name in to_install - set(custom) if rpc.get(name) is None}
+    if unknown:
+        nosarch.engine.output.print_warning(
+            f"Neither in the AUR nor a custom package, so not installed: {', '.join(sorted(unknown))}."
+        )
+        to_install -= unknown
+    if not to_install:
+        return
+
     resolver: nosarch.engine.aur.Resolver = nosarch.engine.aur.Resolver(
-        nosarch.engine.aur.Rpc(), custom, host_satisfies=not settings.clean_chroot
+        rpc, custom, host_satisfies=not settings.clean_chroot
     )
     _build_and_install(ctx, resolver, to_install, to_install, installed)

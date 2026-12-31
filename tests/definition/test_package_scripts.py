@@ -107,7 +107,9 @@ def _machine(tmp_path: Path, native: str, foreign: str) -> dict[str, str]:
     # The recorder names installed paths, so a copy points at this checkout.
     record: Path = tmp_path / "record.sh"
     record.write_text(
-        RECORD.read_text(encoding="utf-8").replace("/usr/local/bin/nosarch/nosarch-config", str(CONFIG)),
+        RECORD.read_text(encoding="utf-8")
+        .replace("/usr/local/bin/nosarch/nosarch-config", str(CONFIG))
+        .replace("/var/lib/nosarch/state.json", str(tmp_path / "state.json")),
         encoding="utf-8",
     )
     return {"PATH": f"{bin_dir}{os.pathsep}/usr/bin", "RECORD": str(record), "HOME": "/root"}
@@ -197,3 +199,31 @@ def test_custom_packages_are_listed_first_under_the_name_they_stand_in_for(tmp_p
     )
 
     assert completed.stdout.splitlines() == ["tool-nosarch\ttool", "abc\tabc", "zed\tzed"]
+
+
+def _declare(tmp_path: Path) -> None:
+    declared: dict = {"ai_setup": {"custom": ["claude-code-nosarch"]}, "user_defined": {"aur": ["spotify"]}}
+    (tmp_path / "state.json").write_text(json.dumps({"declared": declared}), encoding="utf-8")
+
+
+@pytest.mark.parametrize(("apply", "warns"), [("", True), ("1", False)])
+def test_removing_a_setup_package_by_hand_says_that_apply_brings_it_back(
+    tmp_path: Path, apply: str, warns: bool
+) -> None:
+    env: dict[str, str] = _machine(tmp_path, native="", foreign="")
+    _declare(tmp_path)
+    _write(tmp_path, '{"packaging": {"aur": {"install-packages": ["spotify", "claude-code"]}}}')
+
+    completed = subprocess.run(
+        ["sh", env["RECORD"], "removed", "ada"],
+        env=env | {"NOSARCH_APPLY": apply},
+        input="claude-code-nosarch\nclaude-code\nspotify",
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    # Apply's own removals still leave the list, or a package it replaced would be swapped back by the next run.
+    assert _read(tmp_path)["packaging"]["aur"]["install-packages"] == []
+    assert ("claude-code-nosarch is declared by the ai_setup module" in completed.stdout) is warns
+    assert "spotify" not in completed.stdout

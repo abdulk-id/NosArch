@@ -249,3 +249,17 @@ def test_a_custom_package_listed_as_an_aur_package_is_built_from_its_recipe(
     box.apply(_DeclaresAur(box.log, {"tool-nosarch"}), steps=STEPS, aur=settings)
 
     assert ["pacman", "-D", "--asexplicit", "tool-nosarch"] in box.argv
+
+
+@pytest.mark.usefixtures("no_terminal")
+def test_an_unknown_package_does_not_stop_the_others(
+    box: harness.Box, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    nosarch.engine.state.State(aur_reviewed={"foo": "abc123"}).save()
+    _builds_foo(box, monkeypatch, tmp_path)
+
+    box.apply(_DeclaresAur(box.log, {"foo", "built-by-hand"}), steps=STEPS, aur=_host_build(tmp_path))
+
+    assert ["pacman", "-D", "--asexplicit", "foo"] in box.argv
+    output = capsys.readouterr()
+    assert "built-by-hand" in output.out + output.err

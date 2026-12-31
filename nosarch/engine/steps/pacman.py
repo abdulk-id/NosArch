@@ -95,7 +95,8 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
     if to_install and not ctx.dry_run:
         # Installs from the databases as they are. Refreshing them here would need a full upgrade.
         try:
-            nosarch.engine.command.run(["pacman", "-S", "--needed", "--noconfirm", *sorted(to_install)])
+            # --ask 4 lets a declared package replace a conflicting one, as in the aur step.
+            nosarch.engine.command.run(["pacman", "-S", "--needed", "--noconfirm", "--ask", "4", *sorted(to_install)])
         except nosarch.engine.command.CommandFailedError:
             nosarch.engine.output.print_warning(
                 "If a download failed, the package databases are out of date. Run `sudo pacman -Syu`, then apply again."

@@ -36,7 +36,7 @@ def test_transactions_do_not_prompt(box: harness.Box) -> None:
     assert box.argv == [
         ["pacman", "-Qqn"],
         ["pacman", "-Qi"],
-        ["pacman", "-S", "--needed", "--noconfirm", "git"],
+        ["pacman", "-S", "--needed", "--noconfirm", "--ask", "4", "git"],
         ["pacman", "-D", "--asexplicit", "git"],
     ]
 

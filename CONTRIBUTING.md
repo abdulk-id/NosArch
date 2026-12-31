@@ -12,7 +12,7 @@ All recognised areas:
 - `Source`: Changes to `nosarch/definition/source.py`.
 - `Config`: Changes to the user settings in `nosarch/definition/user_config.py`.
 - A module, for changes in its definition code or dotfiles: `System`, `Desktop`, `Theming`, `Homebrew`, `Flatpak`,
-  `Snap`, `Basic Setup`, `AI`, `Creative`, `Dev` or `Gaming`.
+  `Basic Setup`, `AI`, `Creative`, `Dev` or `Gaming`.
 - `CLI`: Changes targeting user-facing CLI and shell-scripts in multiple modules.
 - `Tests`: Changes to tests alone.
 - `Cleanup`: Tidying that does not change behaviour.

@@ -26,15 +26,6 @@ _flatpak_leftovers() {
         "$CLEANUP_HOME/.var/app"
 }
 
-# No base-snap exception here: once snapd is gone the base snaps are just data, and every
-# snap's settings are inside them.
-_snap_leftovers() {
-    printf '%s\n' \
-        /var/lib/snapd \
-        /snap \
-        "$CLEANUP_HOME/snap"
-}
-
 _homebrew_leftovers() {
     printf '%s\n' \
         /home/linuxbrew \
@@ -90,13 +81,12 @@ _flatpak_dangling_entries() {
 # What each disabled method left behind, as "method<TAB>path" rows. Nothing prints for a
 # method whose module is still enabled, so the caller reads an empty list as "nothing to do".
 cleanup_candidates() {
-    for method in flatpak snap homebrew; do
+    for method in flatpak homebrew; do
         # A library file that is still here means the module is enabled, so its data is in use.
         [ -f "$PACKAGE_LIB_DIR/$method.sh" ] && continue
 
         case "$method" in
             flatpak) _flatpak_leftovers ;;
-            snap) _snap_leftovers ;;
             homebrew) _homebrew_leftovers ;;
         esac |
             while IFS= read -r path; do
@@ -128,13 +118,6 @@ cleanup_method() {
     method=$1
 
     case "$method" in
-        snap)
-            # snapd holds squashfs mounts of its own, so the daemon comes down before
-            # anything underneath it does.
-            systemctl stop snapd.socket >/dev/null 2>&1 || true
-
-            _snap_leftovers | _cleanup_remove_paths
-            ;;
         flatpak)
             # Read before the data goes and removed after, because whether a link resolves
             # is only settled once the paths it points into are gone.

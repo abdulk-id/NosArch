@@ -55,11 +55,6 @@ def text_list(
     return field(default_factory=list, metadata=metadata)
 
 
-def text_map(description: str, *, json_name: str) -> Any:
-    """A mapping of strings to strings, such as a snap name to its channel."""
-    return field(default_factory=dict, metadata={"description": description, "json_name": json_name})
-
-
 def field_json_name(config_field: Any) -> str:
     """The name used in the config file and the schema."""
     name = config_field.metadata.get("json_name")
@@ -208,17 +203,6 @@ class HomebrewPackages:
 
 
 @dataclass
-class SnapPackages:
-    enabled: bool = flag("Add support for Snap packages to NosArch")
-    install_snaps: dict[str, str] = text_map(
-        "Add Snap packages to install, including the channel to install from", json_name="install-snaps"
-    )
-    install_classic_snaps: dict[str, str] = text_map(
-        "Add Snap classic packages to install, including the channel to install from", json_name="install-classic-snaps"
-    )
-
-
-@dataclass
 class Packaging:
     """Manage installed packages and packaging methods in NosArch"""
 
@@ -226,7 +210,6 @@ class Packaging:
     aur: AurPackages = field(default_factory=AurPackages)
     flatpak: FlatpakPackages = field(default_factory=FlatpakPackages)
     homebrew: HomebrewPackages = field(default_factory=HomebrewPackages)
-    snap: SnapPackages = field(default_factory=SnapPackages)
 
 
 @dataclass
@@ -357,11 +340,6 @@ def _convert(hint: Any, value: Any, path: str, config_field: Any) -> Any:
             raise TypeError(f"Expected list[str] at '{path}'")
         _check_choices(value, path, config_field.metadata.get("choices"))
         return list(value)
-
-    if origin is dict:
-        if type(value) is not dict or not all(type(key) is str and type(item) is str for key, item in value.items()):
-            raise TypeError(f"Expected dict[str, str] at '{path}'")
-        return dict(value)
 
     raise TypeError(f"Unsupported config type at '{path}'")
 

@@ -1,6 +1,6 @@
 import nosarch.engine
 from nosarch.definition.user_config import UserConfigReader
-from nosarch.engine.steps import aur, flatpak, homebrew, pacman, snap
+from nosarch.engine.steps import aur, flatpak, homebrew, pacman
 
 
 class UserDefinedModule(nosarch.engine.Module):
@@ -44,17 +44,3 @@ class UserDefinedModule(nosarch.engine.Module):
             return set()
 
         return set(self._user_config.packaging.homebrew.install_casks)
-
-    @snap.snaps
-    def snaps(self) -> dict[str, str]:
-        if not self._user_config.packaging.snap.enabled:
-            return {}
-
-        return self._user_config.packaging.snap.install_snaps
-
-    @snap.classic_snaps
-    def classic_snaps(self) -> dict[str, str]:
-        if not self._user_config.packaging.snap.enabled:
-            return {}
-
-        return self._user_config.packaging.snap.install_classic_snaps

@@ -357,11 +357,11 @@ def test_binary_files_in_a_directory_need_bin_files_once_the_module_has_variable
 # --- Symlinks ---------------------------------------------------------------------------------------------------------
 def test_symlink_is_created_at_the_literal_target_and_dangling_is_fine(box: harness.Box) -> None:
     def module() -> harness.Rec:
-        return box.rec("m", symlinks={box.path("snap"): "/var/lib/snapd/snap"})
+        return box.rec("m", symlinks={box.path("link"): "/var/lib/target"})
 
     box.apply(module())
 
-    assert os.readlink(box.path("snap")) == "/var/lib/snapd/snap"
+    assert os.readlink(box.path("link")) == "/var/lib/target"
     assert box.hooks[2] == "on_change:m"
 
     box.apply(module())

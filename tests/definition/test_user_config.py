@@ -40,7 +40,7 @@ def test_reads_values_and_uses_field_defaults(tmp_path: Path) -> None:
         {
             "user": {"username": "ada", "fullname": "Ada Lovelace"},
             "setups": {"dev": {"enabled": True, "languages": ["python", "rust"]}},
-            "packaging": {"snap": {"install-snaps": {"code": "stable"}}},
+            "packaging": {"flatpak": {"install-packages": ["org.gimp.GIMP"]}},
             "system": {"enable_lts_kernel": True},
         },
     )
@@ -51,8 +51,8 @@ def test_reads_values_and_uses_field_defaults(tmp_path: Path) -> None:
     assert config.setups.dev.enabled
     assert config.setups.dev.editors == []
     assert not config.setups.basic.enable_virtualization
-    assert config.packaging.snap.install_snaps == {"code": "stable"}
-    assert config.packaging.snap.install_classic_snaps == {}
+    assert config.packaging.flatpak.install_packages == ["org.gimp.GIMP"]
+    assert config.packaging.flatpak.install_user_packages == []
     assert config.system.enable_lts_kernel
     assert not config.advanced.enable_nosarch_works
     assert not config.advanced.enable_swapfile

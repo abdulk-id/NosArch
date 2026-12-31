@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Cleaned up from the VTracer output: exact symmetric proportions, true semicircular arch. -->
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="270" height="270" viewBox="0 0 270 270">
+  <rect width="270" height="270" fill="#FDFDFD"/>
+  <!-- Symmetric "n": 180-wide body (x=45..225), 130-wide top tab (x=70..200), 66-wide semicircular arch centered at x=135. -->
+  <path fill="#040206" d="M 70 49 H 200 V 75 H 225 V 229 H 168 V 134 A 33 33 0 0 0 102 134 V 229 H 45 V 75 H 70 Z"/>
+</svg>

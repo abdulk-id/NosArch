@@ -221,3 +221,31 @@ def test_apply_does_not_upgrade_an_installed_foreign_package(box: harness.Box, m
     box.apply(_DeclaresAur(box.log, {"foo"}), steps=STEPS)
 
     assert box.argv == []
+
+
+def test_a_custom_package_listed_as_an_aur_package_is_built_from_its_recipe(
+    box: harness.Box, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # `packaging.aur.install-packages` holds custom packages too: nosarch-package records them there.
+    (tmp_path / "var-tmp").mkdir()
+    monkeypatch.setattr(nosarch.engine.aur, "_SOURCES_PARENT", str(tmp_path / "var-tmp"))
+    monkeypatch.setattr(nosarch.engine.aur.Rpc, "_request", lambda self, url: {"results": []})
+    monkeypatch.setattr(nosarch.engine.pacman_db, "local_packages", dict)
+    source: Path = tmp_path / "repo" / "tool-nosarch"
+    source.mkdir(parents=True)
+    box.commands.answer(
+        "makepkg", "--printsrcinfo", output="pkgbase = tool-nosarch\npkgver = 2\npkgrel = 1\npkgname = tool-nosarch\n"
+    )
+
+    def package(cmd: list[str]) -> None:
+        if "--printsrcinfo" not in cmd:
+            (tmp_path / "build" / "tool-nosarch" / "tool-nosarch-2-1-any.pkg.tar.zst").touch()
+
+    box.commands.on("makepkg", effect=package)
+    settings: nosarch.engine.setup.AurSettings = _host_build(tmp_path)
+    settings.confirm_builds = False
+    settings.custom_pkgbuild_dir = lambda name, fetch: str(source) if name == "tool-nosarch" else None
+
+    box.apply(_DeclaresAur(box.log, {"tool-nosarch"}), steps=STEPS, aur=settings)
+
+    assert ["pacman", "-D", "--asexplicit", "tool-nosarch"] in box.argv

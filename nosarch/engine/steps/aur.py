@@ -200,7 +200,12 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
     if not to_install:
         return
 
-    custom: dict[str, nosarch.engine.aur.PackageInfo] = _custom_infos(ctx, declared_custom - protected)
+    # A name declared as an AUR package can be a custom one: `nosarch-package` records both in the same list.
+    lookup = settings.custom_pkgbuild_dir
+    listed: set[str] = {
+        name for name in ctx.declared("aur") if lookup is not None and lookup(name, not ctx.dry_run) is not None
+    }
+    custom: dict[str, nosarch.engine.aur.PackageInfo] = _custom_infos(ctx, (declared_custom | listed) - protected)
     resolver: nosarch.engine.aur.Resolver = nosarch.engine.aur.Resolver(
         nosarch.engine.aur.Rpc(), custom, host_satisfies=not settings.clean_chroot
     )

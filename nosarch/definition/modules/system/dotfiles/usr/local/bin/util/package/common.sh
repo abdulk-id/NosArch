@@ -49,10 +49,12 @@ _ensure_command() {
     fi
 }
 
+NOSARCH_CONFIG_COMMAND=${NOSARCH_CONFIG_COMMAND:-/usr/local/bin/nosarch/nosarch-config}
+
 # The config's `advanced.confirm_aur_builds`, which is on unless the config turns it off. A config that cannot be read
 # counts as on.
 confirm_aur_builds() {
-    ! jq --exit-status '.advanced.confirm_aur_builds == false' "$HOME/.nosarch_config.json" >/dev/null 2>&1
+    [ "$("$NOSARCH_CONFIG_COMMAND" get advanced.confirm_aur_builds 2>/dev/null)" != false ]
 }
 
 update_db() {

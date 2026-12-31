@@ -1,0 +1,12 @@
+# Managed by NosArch
+
+[Trigger]
+Operation = Remove
+Type = Package
+Target = *
+
+[Action]
+Description = Removing packages from the NosArch config...
+Exec = /usr/local/bin/util/nosarch-record-packages.sh removed %USER%
+When = PostTransaction
+NeedsTargets

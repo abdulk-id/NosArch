@@ -70,7 +70,7 @@ arch_summary() {
 }
 
 aur_summary() {
-    printf '%s\n' "Install packages from the AUR"
+    printf '%s\n' "Install packages from the AUR and NosArch"
 }
 
 # Registered twice rather than as one `[arch]|[aur]` arm: an arm is a literal case
@@ -110,10 +110,16 @@ aur_install() {
         _ensure_command "$cmd"
     done
 
-    candidates=$(paru --sync --list --quiet --aur)
+    # NosArch's custom packages come from the repository /etc/paru.conf adds. Offline, the list is the last download.
+    paru --sync --refresh --mode=pkgbuilds >/dev/null 2>&1 || true
+
+    candidates=$(
+        paru --sync --list --quiet nosarch 2>/dev/null || true
+        paru --sync --list --quiet --aur
+    )
 
     fzf_output=$(
-        fzf_select "$candidates" 'paru --sync --info --info --aur {1}' --color 'pointer:green,marker:green'
+        fzf_select "$candidates" 'paru --sync --info --info {1}' --color 'pointer:green,marker:green'
     ) || return 0
 
     pkg_names=$(printf '%s\n' "$fzf_output" | tr '\n' ' ')

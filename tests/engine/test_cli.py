@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from collections.abc import Callable
 
@@ -125,3 +126,18 @@ def test_no_hooks_runs_no_hook(box: harness.Box, monkeypatch: pytest.MonkeyPatch
     _main(monkeypatch, lambda: _setup(box), "--no-hooks")
 
     assert box.hooks == []
+
+
+def test_a_run_marks_its_commands_as_apply(box: harness.Box, monkeypatch: pytest.MonkeyPatch, as_user: None) -> None:
+    # The pacman hooks skip recording when they see this.
+    monkeypatch.delenv("NOSARCH_APPLY", raising=False)
+    seen: list[str | None] = []
+
+    def setup() -> nosarch.engine.Setup:
+        seen.append(os.environ.get("NOSARCH_APPLY"))
+        raise ValueError("stop here")
+
+    with pytest.raises(SystemExit):
+        _main(monkeypatch, setup, "--dry-run")
+
+    assert seen == ["1"]

@@ -191,6 +191,9 @@ def main(build_setup: Callable[[], nosarch.engine.setup.Setup]) -> None:
     if not args.dry_run and not nosarch.engine.command.is_root():
         _rerun_as_root()
 
+    # Inherited by every pacman the run starts, so that its hooks do not record what is declared in the user's config.
+    os.environ["NOSARCH_APPLY"] = "1"
+
     try:
         run(build_setup(), args)
     except KeyboardInterrupt:

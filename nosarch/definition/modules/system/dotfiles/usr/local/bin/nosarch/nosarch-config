@@ -1,0 +1,112 @@
+#!/bin/sh
+# Managed by NosArch
+# nosarch:summary=Read and change your NosArch config
+
+set -eu
+
+show_help() {
+    cat <<'EOF'
+Usage:
+    nosarch-config get <key>              Print a value; a list prints one item per line
+    nosarch-config set <key> <value>      Set a value; true, false, numbers and JSON are read as such
+    nosarch-config add <key> <item>...    Add the items a list does not have yet
+    nosarch-config remove <key> <item>... Remove items from a list
+    nosarch-config help
+
+A key is a dotted path, such as packaging.aur.install-packages.
+EOF
+}
+
+# The config of the user who ran sudo, as apply reads it.
+config_path() {
+    if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
+        printf '%s/.nosarch_config.json\n' "$(getent passwd "$SUDO_USER" | cut --delimiter=: --fields=6)"
+    else
+        printf '%s/.nosarch_config.json\n' "$HOME"
+    fi
+}
+
+config_get() {
+    jq --raw-output --arg key "$1" 'getpath($key | split("."))
+        | if . == null then empty elif type == "array" then .[] elif type == "object" then tojson else . end' "$config"
+}
+
+# Rewrites the config through the jq filter "$2", which sees key "$1" as $path and the other arguments as
+# $ARGS.positional.
+config_edit() {
+    key=$1
+    filter=$2
+    shift 2
+
+    # Held until the script exits, so that two writers cannot drop each other's change.
+    exec 9<"$config"
+    flock 9
+
+    updated=$(jq --indent 4 --arg key "$key" '($key | split(".")) as $path | '"$filter" "$config" --args "$@")
+
+    # Left alone when nothing changes, which keeps the file's own formatting.
+    if [ "$(printf '%s\n' "$updated" | jq --sort-keys .)" = "$(jq --sort-keys . "$config")" ]; then
+        return 0
+    fi
+
+    # Written into the existing file, which keeps its owner and keeps a symlinked config a symlink.
+    printf '%s\n' "$updated" >"$config"
+}
+
+config_set() {
+    if jq --null-input --argjson value "$2" empty >/dev/null 2>&1; then
+        value=$2
+    else
+        value=$(jq --null-input --arg value "$2" '$value')
+    fi
+
+    # shellcheck disable=SC2016  # $path and $ARGS are jq's.
+    config_edit "$1" 'setpath($path; $ARGS.positional[0] | fromjson)' "$value"
+}
+
+config_add() {
+    key=$1
+    shift
+    # shellcheck disable=SC2016
+    config_edit "$key" 'setpath($path; (getpath($path) // []) | . + ($ARGS.positional - .))' "$@"
+}
+
+config_remove() {
+    key=$1
+    shift
+    # shellcheck disable=SC2016
+    config_edit "$key" 'if getpath($path) then setpath($path; getpath($path) - $ARGS.positional) else . end' "$@"
+}
+
+main() {
+    case "${1:-help}" in
+        help|-h|--help)
+            show_help
+            return 0
+            ;;
+        get|set|add|remove) ;;
+        *)
+            show_help >&2
+            return 1
+            ;;
+    esac
+
+    verb=$1
+    shift
+
+    if [ "$#" -eq 0 ] || { [ "$verb" != get ] && [ "$#" -lt 2 ]; }; then
+        show_help >&2
+        return 1
+    fi
+
+    config=$(config_path)
+
+    if [ ! -f "$config" ]; then
+        echo "nosarch-config: $config does not exist." >&2
+        return 1
+    fi
+
+    "config_$verb" "$@"
+}
+
+main "$@"

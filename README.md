@@ -30,4 +30,5 @@ no stable release yet. NosArch is alpha: every version is `0.x`, and an upgrade 
     python -m nosarch --dry-run
     ```
 
-Applying does not upgrade installed packages; `nosarch-package update` does.
+Applying does not upgrade installed packages; `nosarch-package update` does. Arch and AUR packages you install or
+remove with any tool, and Flatpak apps through `nosarch-package`, are recorded in your config.

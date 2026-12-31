@@ -1,0 +1,12 @@
+# Managed by NosArch
+
+[Trigger]
+Operation = Install
+Type = Package
+Target = *
+
+[Action]
+Description = Recording installed packages in the NosArch config...
+Exec = /usr/local/bin/util/nosarch-record-packages.sh installed %USER%
+When = PostTransaction
+NeedsTargets

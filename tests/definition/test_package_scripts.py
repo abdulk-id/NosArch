@@ -146,3 +146,54 @@ def test_removed_packages_leave_both_lists(tmp_path: Path) -> None:
     _hook(env, "removed", "a", "c")
 
     assert _read(tmp_path)["packaging"] == {"arch": {"install-packages": ["b"]}, "aur": {"install-packages": []}}
+
+
+# --- The AUR picker ---------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize(
+    ("custom", "shown"), [("tool-nosarch", ["tool-git", "other"]), ("", ["tool", "tool-bin", "tool-git", "other"])]
+)
+def test_the_aur_packages_a_custom_one_stands_in_for_are_left_out(
+    tmp_path: Path, custom: str, shown: list[str]
+) -> None:
+    paru: Path = tmp_path / "paru"
+    paru.write_text(
+        "#!/bin/sh\nprintf 'Name : tool-nosarch\\nProvides        : tool=1.0\\nConflicts With  : tool  tool-bin\\n'\n",
+        encoding="utf-8",
+    )
+    paru.chmod(0o755)
+
+    completed = subprocess.run(
+        ["sh", "-eu", "-c", '. "$1"; without_replaced "$2"', "sh", str(COMMON), custom],
+        env={"PATH": f"{tmp_path}{os.pathsep}/usr/bin"},
+        input="tool\ntool-bin\ntool-git\nother\n",
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    assert completed.stdout.split() == shown
+
+
+def test_custom_packages_are_listed_first_under_the_name_they_stand_in_for(tmp_path: Path) -> None:
+    paru: Path = tmp_path / "paru"
+    paru.write_text("#!/bin/sh\n", encoding="utf-8")
+    paru.chmod(0o755)
+
+    completed = subprocess.run(
+        [
+            "sh",
+            "-eu",
+            "-c",
+            'TAB_CHAR=$(printf "\\t"); . "$1"; aur_picker_rows "$2"',
+            "sh",
+            str(COMMON),
+            "tool-nosarch",
+        ],
+        env={"PATH": f"{tmp_path}{os.pathsep}/usr/bin"},
+        input="zed\nabc\n",
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    assert completed.stdout.splitlines() == ["tool-nosarch\ttool", "abc\tabc", "zed\tzed"]

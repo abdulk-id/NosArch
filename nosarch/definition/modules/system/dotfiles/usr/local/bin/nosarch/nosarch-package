@@ -113,16 +113,24 @@ aur_install() {
     # NosArch's custom packages come from the repository /etc/paru.conf adds. Offline, the list is the last download.
     paru --sync --refresh --mode=pkgbuilds >/dev/null 2>&1 || true
 
-    candidates=$(
-        paru --sync --list --quiet nosarch 2>/dev/null || true
-        paru --sync --list --quiet --aur
-    )
+    custom=$(paru --sync --list --quiet nosarch 2>/dev/null || true)
 
+    # An AUR package that a custom one stands in for is left out. `paru -S` still installs it by name.
+    candidates=$(paru --sync --list --quiet --aur | aur_picker_rows "$custom")
+
+    # Only the shown name is searched. Equally good matches are ranked by where they match, then by their order above.
     fzf_output=$(
-        fzf_select "$candidates" 'paru --sync --info --info {1}' --color 'pointer:green,marker:green'
+        fzf_select "$candidates" 'paru --sync --info --info {1}' \
+            --delimiter="$TAB_CHAR" \
+            --with-nth=2 \
+            --tiebreak=begin,index \
+            --preview-label='alt-p: toggle description, alt-b/B: toggle PKGBUILD, alt-j/k: scroll, tab: multi-select' \
+            --bind 'alt-b:change-preview:paru --getpkgbuild --print {1}' \
+            --bind 'alt-B:change-preview:paru --sync --info --info {1}' \
+            --color 'pointer:green,marker:green'
     ) || return 0
 
-    pkg_names=$(printf '%s\n' "$fzf_output" | tr '\n' ' ')
+    pkg_names=$(printf '%s\n' "$fzf_output" | cut --fields=1 | tr '\n' ' ')
 
     if [ -n "$pkg_names" ]; then
         flags=--sync

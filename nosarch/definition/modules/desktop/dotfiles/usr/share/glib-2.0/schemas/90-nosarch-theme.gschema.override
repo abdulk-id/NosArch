@@ -1,0 +1,8 @@
+# Managed by NosArch
+
+# GTK 4, libadwaita and the xdg-desktop-portal Settings portal (which browsers use for `prefers-color-scheme`) read
+# `color-scheme` from GSettings, not from gtk-*/settings.ini. Without this override they stay on the light default
+# even though the theme is dark.
+
+[org.gnome.desktop.interface]
+color-scheme='%GSettings_COLOR_SCHEME%'

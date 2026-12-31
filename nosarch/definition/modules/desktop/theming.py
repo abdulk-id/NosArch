@@ -1,12 +1,14 @@
 import os
 from typing import override
 
+import nosarch.definition.shared.apply
+import nosarch.definition.shared.dotfiles
 import nosarch.engine
 
 # Change this import to change the active theme.
 from nosarch.definition.modules.desktop.themes.nosarch_blue_dark.nosarch_blue_dark import THEME
 from nosarch.definition.user_config import UserConfigReader
-from nosarch.engine import Directory, Symlink
+from nosarch.engine import Directory, File, Symlink
 
 
 def get_current_theme() -> dict[str, str]:
@@ -30,6 +32,33 @@ class ThemingModule(nosarch.engine.Module):
         self._user_config: UserConfigReader = user_config_reader
         self._username: str = self._user_config.user.username
 
+        self._dotfiles: nosarch.definition.shared.dotfiles.Dotfiles = nosarch.definition.shared.dotfiles.Dotfiles(
+            nosarch.definition.shared.dotfiles.beside(__file__)
+        )
+
+    @override
+    def file_variables(self) -> dict[str, str]:
+        variables: dict[str, str] = dict(THEME)
+
+        style: str = variables["%THEME_STYLE%"]
+        if style not in ("dark", "light"):
+            raise ValueError(f"[THEME] Unknown theme style {style!r}; expected 'dark' or 'light'.")
+
+        # GSettings maps the theme's dark/light style to org.gnome.desktop.interface color-scheme.
+        # GTK settings.ini alone does not set the portal's color-scheme that apps and websites follow.
+        variables["%GSettings_COLOR_SCHEME%"] = "prefer-dark" if style == "dark" else "prefer-light"
+
+        variables["%CURRENT_WALLPAPER%"] = wallpaper_path(self._username)
+        variables["%CURRENT_LOCKSCREEN_WALLPAPER%"] = wallpaper_path(self._username, lockscreen=True)
+
+        return variables
+
+    @override
+    def files(self) -> dict[str, File]:
+        files: dict[str, File] = self._dotfiles.files("/usr/share/glib-2.0/schemas/90-nosarch-theme.gschema.override")
+
+        return files
+
     @override
     def directories(self) -> dict[str, Directory]:
         return {
@@ -48,3 +77,8 @@ class ThemingModule(nosarch.engine.Module):
             wallpaper_path(self._username): Symlink(target=wallpaper, owner=f"{self._username}"),
             wallpaper_path(self._username, lockscreen=True): Symlink(target=wallpaper, owner=f"{self._username}"),
         }
+
+    @override
+    def on_change(self, changes: nosarch.engine.Changes) -> None:
+        if changes.files_changed("/usr/share/glib-2.0/schemas/90-nosarch-theme.gschema.override"):
+            nosarch.definition.shared.apply.rebuild_gsettings()

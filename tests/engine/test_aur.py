@@ -53,8 +53,7 @@ def test_the_installer_package_is_kept_and_another_foreign_package_is_removed(
 def test_a_dependency_of_the_installer_package_is_demoted_instead_of_removed(
     box: harness.Box, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # The dependency stays installed, so the step asks the AUR whether to upgrade it. Nothing is published there.
-    monkeypatch.setattr(nosarch.engine.aur.Rpc, "_request", lambda self, url: {"results": []})
+    _block_aur(monkeypatch)
     monkeypatch.setattr(
         nosarch.engine.pacman_db,
         "local_packages",
@@ -90,9 +89,8 @@ class _DeclaresPacman(harness.Rec):
 
 
 def test_a_pacman_package_that_looks_foreign_is_not_removed(box: harness.Box, monkeypatch: pytest.MonkeyPatch) -> None:
-    # Its repository dropped it, or that repository's database is missing, so pacman lists it as foreign. Its
-    # dependency stays installed, so the step asks the AUR whether to upgrade it. Nothing is published there.
-    monkeypatch.setattr(nosarch.engine.aur.Rpc, "_request", lambda self, url: {"results": []})
+    # Its repository dropped it, or that repository's database is missing, so pacman lists it as foreign.
+    _block_aur(monkeypatch)
     monkeypatch.setattr(
         nosarch.engine.pacman_db,
         "local_packages",
@@ -214,3 +212,12 @@ def test_sources_download_into_a_temporary_directory_the_build_user_owns(
     assert os.path.dirname(sources) == str(tmp_path / "var-tmp")
     assert ["chown", "nobody", sources] in box.argv
     assert not os.path.exists(sources)
+
+
+def test_apply_does_not_upgrade_an_installed_foreign_package(box: harness.Box, monkeypatch: pytest.MonkeyPatch) -> None:
+    _block_aur(monkeypatch)
+    monkeypatch.setattr(nosarch.engine.pacman_db, "local_packages", lambda: _installed(_package("foo")))
+
+    box.apply(_DeclaresAur(box.log, {"foo"}), steps=STEPS)
+
+    assert box.argv == []

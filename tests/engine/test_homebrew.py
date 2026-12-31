@@ -46,7 +46,6 @@ def test_a_dropped_tap_is_untapped_after_its_formulae_and_casks_are_removed(
     assert [call[1:] for call in box.argv] == [
         ["uninstall", "--formula", "tool"],
         ["autoremove"],
-        ["upgrade", "--greedy", "--yes"],
         ["uninstall", "--cask", "app"],
         ["untap", "someone/tools"],
     ]

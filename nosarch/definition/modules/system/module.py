@@ -79,6 +79,7 @@ class SystemModule(nosarch.engine.Module):
                 "/etc/wireplumber/wireplumber.conf.d/bluetooth-a2dp-autoconnect.conf",
                 "/etc/mkinitcpio.conf",
                 "/etc/pacman.conf",
+                "/etc/paru.conf",
             )
         )
         files.update(self._dotfiles.files("/etc/profile.d/nosarch.sh", permissions=0o644))

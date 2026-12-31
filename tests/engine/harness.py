@@ -403,11 +403,6 @@ class Box:
         nosarch.engine.app.run(
             setup,
             argparse.Namespace(
-                dry_run=dry_run,
-                only=list(only),
-                skip=list(skip),
-                no_hooks=no_hooks,
-                aur_upgrade_devel=False,
-                aur_noconfirm=False,
+                dry_run=dry_run, only=list(only), skip=list(skip), no_hooks=no_hooks, aur_noconfirm=False
             ),
         )

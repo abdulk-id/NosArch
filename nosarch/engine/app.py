@@ -26,7 +26,6 @@ def _arguments() -> argparse.Namespace:
     parser.add_argument("--only", nargs="+", default=[], metavar="STEP", help="run only these steps")
     parser.add_argument("--skip", nargs="+", default=[], metavar="STEP", help="skip these steps")
     parser.add_argument("--no-hooks", action="store_true", help="run no module hooks")
-    parser.add_argument("--aur-upgrade-devel", action="store_true", help="rebuild VCS packages such as -git ones")
     parser.add_argument(
         "--aur-noconfirm",
         action="store_true",
@@ -100,7 +99,6 @@ def _save_pending(ctx: nosarch.engine.setup.Context, carried: dict[str, nosarch.
 def run(setup: nosarch.engine.setup.Setup, args: argparse.Namespace) -> None:
     dry: bool = args.dry_run
     hooks: bool = not args.no_hooks and not dry
-    setup.aur.upgrade_devel = args.aur_upgrade_devel
     if args.aur_noconfirm:
         setup.aur.confirm_builds = False
 

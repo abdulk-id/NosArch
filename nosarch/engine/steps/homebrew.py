@@ -10,7 +10,7 @@ BREW: str = "/home/linuxbrew/.linuxbrew/bin/brew"
 
 _PROTECTED_TAPS: set[str] = {"homebrew/core", "homebrew/cask"}
 
-# Homebrew asks before install and upgrade in a terminal. The declaration is the answer, so apply does not stop.
+# Homebrew asks before install in a terminal. The declaration is the answer, so apply does not stop.
 _ENV: dict[str, str] = {"HOMEBREW_NO_ENV_HINTS": "1", "HOMEBREW_NO_ASK": "1"}
 
 _NAME: re.Pattern[str] = re.compile(r"^[A-Za-z0-9][A-Za-z0-9+_.@/-]*$")
@@ -70,12 +70,6 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
     if to_remove and not dry:
         _brew(user, "uninstall", "--formula", *sorted(to_remove))
         _brew(user, "autoremove")
-
-    if dry:
-        nosarch.engine.output.print_info("Would upgrade Homebrew packages.")
-    else:
-        nosarch.engine.output.print_summary("Upgrading Homebrew packages.")
-        _brew(user, "upgrade", "--greedy", "--yes")
 
     nosarch.engine.output.print_list("Homebrew formulae to install:", to_install)
     if to_install and not dry:

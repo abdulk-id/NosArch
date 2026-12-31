@@ -29,3 +29,5 @@ no stable release yet. NosArch is alpha: every version is `0.x`, and an upgrade 
     ```sh
     python -m nosarch --dry-run
     ```
+
+Applying does not upgrade installed packages; `nosarch-package update` does.

@@ -58,9 +58,10 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
     # The files step may have just enabled a repository, such as multilib. Pacman warns
     # "database file for '…' does not exist (use -Sy to download)" on every command that is
     # not a sync, including the queries below, until that database has been downloaded.
+    # This is the one time apply upgrades: -Sy without -u leaves a partial upgrade, which Arch does not support.
     if not ctx.dry_run and missing_sync_databases():
-        nosarch.engine.output.print_summary("Synchronizing package databases.")
-        nosarch.engine.command.run(["pacman", "-Sy", "--noconfirm"])
+        nosarch.engine.output.print_summary("Downloading a missing package database and upgrading.")
+        nosarch.engine.command.run(["pacman", "-Syu", "--noconfirm"])
 
     nosarch.engine.output.print_summary("Checking pacman packages.")
 
@@ -88,15 +89,16 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
     if demote and not ctx.dry_run:
         nosarch.engine.command.run(["pacman", "-D", "--asdeps", *sorted(demote)])
 
-    if ctx.dry_run:
-        nosarch.engine.output.print_info("Would upgrade the system with `pacman -Syu`.")
-    else:
-        nosarch.engine.output.print_summary("Upgrading packages.")
-        nosarch.engine.command.run(["pacman", "-Syu", "--noconfirm"])
-
     nosarch.engine.output.print_list(
         "Installing pacman packages:" if not ctx.dry_run else "Pacman packages to install:", to_install
     )
     if to_install and not ctx.dry_run:
-        nosarch.engine.command.run(["pacman", "-S", "--needed", "--noconfirm", *sorted(to_install)])
+        # Installs from the databases as they are. Refreshing them here would need a full upgrade.
+        try:
+            nosarch.engine.command.run(["pacman", "-S", "--needed", "--noconfirm", *sorted(to_install)])
+        except nosarch.engine.command.CommandFailedError:
+            nosarch.engine.output.print_warning(
+                "If a download failed, the package databases are out of date. Run `sudo pacman -Syu`, then apply again."
+            )
+            raise
         nosarch.engine.command.run(["pacman", "-D", "--asexplicit", *sorted(to_install)], capture=True)

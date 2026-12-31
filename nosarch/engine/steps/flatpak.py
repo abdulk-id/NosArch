@@ -34,12 +34,6 @@ def _apply(ctx: nosarch.engine.setup.Context, user: str | None, wanted: set[str]
         nosarch.engine.command.run(["flatpak", "remove", scope, *sorted(to_remove)], user=user)
         nosarch.engine.command.run(["flatpak", "remove", "--unused", scope], user=user)
 
-    if dry:
-        nosarch.engine.output.print_info(f"Would update Flatpak apps{label}.")
-    else:
-        nosarch.engine.output.print_summary(f"Updating Flatpak apps{label}.")
-        nosarch.engine.command.run(["flatpak", "update", scope], user=user)
-
     nosarch.engine.output.print_list(
         f"Installing Flatpak apps{label}:" if not dry else f"Flatpak apps to install{label}:", to_install
     )

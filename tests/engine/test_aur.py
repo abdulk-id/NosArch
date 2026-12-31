@@ -53,8 +53,7 @@ def test_the_installer_package_is_kept_and_another_foreign_package_is_removed(
 def test_a_dependency_of_the_installer_package_is_demoted_instead_of_removed(
     box: harness.Box, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # The dependency stays installed, so the step asks the AUR whether to upgrade it. Nothing is published there.
-    monkeypatch.setattr(nosarch.engine.aur.Rpc, "_request", lambda self, url: {"results": []})
+    _block_aur(monkeypatch)
     monkeypatch.setattr(
         nosarch.engine.pacman_db,
         "local_packages",
@@ -90,9 +89,8 @@ class _DeclaresPacman(harness.Rec):
 
 
 def test_a_pacman_package_that_looks_foreign_is_not_removed(box: harness.Box, monkeypatch: pytest.MonkeyPatch) -> None:
-    # Its repository dropped it, or that repository's database is missing, so pacman lists it as foreign. Its
-    # dependency stays installed, so the step asks the AUR whether to upgrade it. Nothing is published there.
-    monkeypatch.setattr(nosarch.engine.aur.Rpc, "_request", lambda self, url: {"results": []})
+    # Its repository dropped it, or that repository's database is missing, so pacman lists it as foreign.
+    _block_aur(monkeypatch)
     monkeypatch.setattr(
         nosarch.engine.pacman_db,
         "local_packages",
@@ -214,3 +212,54 @@ def test_sources_download_into_a_temporary_directory_the_build_user_owns(
     assert os.path.dirname(sources) == str(tmp_path / "var-tmp")
     assert ["chown", "nobody", sources] in box.argv
     assert not os.path.exists(sources)
+
+
+def test_apply_does_not_upgrade_an_installed_foreign_package(box: harness.Box, monkeypatch: pytest.MonkeyPatch) -> None:
+    _block_aur(monkeypatch)
+    monkeypatch.setattr(nosarch.engine.pacman_db, "local_packages", lambda: _installed(_package("foo")))
+
+    box.apply(_DeclaresAur(box.log, {"foo"}), steps=STEPS)
+
+    assert box.argv == []
+
+
+def test_a_custom_package_listed_as_an_aur_package_is_built_from_its_recipe(
+    box: harness.Box, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # `packaging.aur.install-packages` holds custom packages too: nosarch-package records them there.
+    (tmp_path / "var-tmp").mkdir()
+    monkeypatch.setattr(nosarch.engine.aur, "_SOURCES_PARENT", str(tmp_path / "var-tmp"))
+    monkeypatch.setattr(nosarch.engine.aur.Rpc, "_request", lambda self, url: {"results": []})
+    monkeypatch.setattr(nosarch.engine.pacman_db, "local_packages", dict)
+    source: Path = tmp_path / "repo" / "tool-nosarch"
+    source.mkdir(parents=True)
+    box.commands.answer(
+        "makepkg", "--printsrcinfo", output="pkgbase = tool-nosarch\npkgver = 2\npkgrel = 1\npkgname = tool-nosarch\n"
+    )
+
+    def package(cmd: list[str]) -> None:
+        if "--printsrcinfo" not in cmd:
+            (tmp_path / "build" / "tool-nosarch" / "tool-nosarch-2-1-any.pkg.tar.zst").touch()
+
+    box.commands.on("makepkg", effect=package)
+    settings: nosarch.engine.setup.AurSettings = _host_build(tmp_path)
+    settings.confirm_builds = False
+    settings.custom_pkgbuild_dir = lambda name, fetch: str(source) if name == "tool-nosarch" else None
+
+    box.apply(_DeclaresAur(box.log, {"tool-nosarch"}), steps=STEPS, aur=settings)
+
+    assert ["pacman", "-D", "--asexplicit", "tool-nosarch"] in box.argv
+
+
+@pytest.mark.usefixtures("no_terminal")
+def test_an_unknown_package_does_not_stop_the_others(
+    box: harness.Box, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    nosarch.engine.state.State(aur_reviewed={"foo": "abc123"}).save()
+    _builds_foo(box, monkeypatch, tmp_path)
+
+    box.apply(_DeclaresAur(box.log, {"foo", "built-by-hand"}), steps=STEPS, aur=_host_build(tmp_path))
+
+    assert ["pacman", "-D", "--asexplicit", "foo"] in box.argv
+    output = capsys.readouterr()
+    assert "built-by-hand" in output.out + output.err

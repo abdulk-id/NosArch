@@ -21,7 +21,7 @@ PACKAGE_LIB_DIR="/usr/local/bin/util/package"
 # Every packaging method nosarch-package can drive, in the order the remove picker lists and removes them.
 # Arch and AUR are defined below, so they have no library file and are skipped here. The rest ship with the module
 # that enables them, and are absent once that module is disabled, which is how the CLI follows the switch.
-PACKAGE_METHODS="arch aur appimage flatpak homebrew snap"
+PACKAGE_METHODS="arch aur appimage flatpak homebrew"
 
 for method in $PACKAGE_METHODS; do
     if [ -f "$PACKAGE_LIB_DIR/$method.sh" ]; then
@@ -70,7 +70,7 @@ arch_summary() {
 }
 
 aur_summary() {
-    printf '%s\n' "Install packages from the AUR"
+    printf '%s\n' "Install packages from the AUR and NosArch"
 }
 
 # Registered twice rather than as one `[arch]|[aur]` arm: an arm is a literal case
@@ -110,17 +110,34 @@ aur_install() {
         _ensure_command "$cmd"
     done
 
-    candidates=$(paru --sync --list --quiet --aur)
+    # NosArch's custom packages come from the repository /etc/paru.conf adds. Offline, the list is the last download.
+    paru --sync --refresh --mode=pkgbuilds >/dev/null 2>&1 || true
 
+    custom=$(paru --sync --list --quiet nosarch 2>/dev/null || true)
+
+    # An AUR package that a custom one stands in for is left out. `paru -S` still installs it by name.
+    candidates=$(paru --sync --list --quiet --aur | aur_picker_rows "$custom")
+
+    # Only the shown name is searched. Equally good matches are ranked by where they match, then by their order above.
     fzf_output=$(
-        fzf_select "$candidates" 'paru --sync --info --info --aur {1}' --color 'pointer:green,marker:green'
+        fzf_select "$candidates" 'paru --sync --info --info {1}' \
+            --delimiter="$TAB_CHAR" \
+            --with-nth=2 \
+            --tiebreak=begin,index \
+            --preview-label='alt-p: toggle description, alt-b/B: toggle PKGBUILD, alt-j/k: scroll, tab: multi-select' \
+            --bind 'alt-b:change-preview:paru --getpkgbuild --print {1}' \
+            --bind 'alt-B:change-preview:paru --sync --info --info {1}' \
+            --color 'pointer:green,marker:green'
     ) || return 0
 
-    pkg_names=$(printf '%s\n' "$fzf_output" | tr '\n' ' ')
+    pkg_names=$(printf '%s\n' "$fzf_output" | cut --fields=1 | tr '\n' ' ')
 
     if [ -n "$pkg_names" ]; then
+        flags=--sync
+        confirm_aur_builds || flags="$flags --noconfirm"
+
         # shellcheck disable=SC2086
-        if with_sudo paru --sync --noconfirm $pkg_names; then
+        if with_sudo paru $flags $pkg_names; then
             update_db
 
             gum style --foreground 10 "✓ Installation complete!"
@@ -133,7 +150,7 @@ aur_install() {
 
 # `paru -Syu` upgrades the repositories and the AUR in one transaction, so there is no separate AUR step. It asks for
 # the password itself rather than going through with_sudo, since paru invokes sudo for the sync and again for the build.
-# Custom packages are not upgraded here: a version bump in NosArch-Packages arrives on the next `nosarch-apply`.
+# Custom packages are upgraded too: /etc/paru.conf adds their repository.
 arch_update() {
     _ensure_command gum
     _ensure_command paru
@@ -152,8 +169,11 @@ arch_update() {
 
     gum style --foreground 10 "▸ Updating Arch and AUR packages..."
 
-    if paru --sync --refresh --sysupgrade --noconfirm; then
-        # paru -Syu = paru --sync --refresh --sysupgrade
+    # paru -Syu. Without --noconfirm it offers each new PKGBUILD for review and asks before going ahead.
+    set -- --sync --refresh --sysupgrade
+    confirm_aur_builds || set -- "$@" --noconfirm
+
+    if paru "$@"; then
         update_db
 
         gum style --foreground 10 "✓ Arch and AUR packages updated!"
@@ -273,9 +293,9 @@ remove_packages() {
     # the columns it needs. {n} below is how fzf addresses them, so the numbering is the
     # one that matters when reading the --preview block:
     #
-    #   1  display type   "[arch]", "[aur]", "[flatpak]", "[appimage]", "[homebrew]", "[snap]"
+    #   1  display type   "[arch]", "[aur]", "[flatpak]", "[appimage]", "[homebrew]"
     #                     Tag shown in the fzf list, and what the preview switches on.
-    #   2  internal type  "arch", "aur", "flatpak", "appimage", "formula", "cask", "snap"
+    #   2  internal type  "arch", "aur", "flatpak", "appimage", "formula", "cask"
     #                     Hidden from the list (--with-nth 1,3). Only Homebrew needs it,
     #                     to tell a cask from a formula; for everything else it repeats
     #                     column 1 without the brackets.

@@ -12,7 +12,6 @@ import pytest
 import nosarch.definition.modules.flatpak.module
 import nosarch.engine
 import nosarch.engine.output
-import nosarch.engine.steps.snap
 
 REPO: Path = Path(__file__).resolve().parents[2]
 MODULES: Path = REPO / "nosarch" / "definition" / "modules"
@@ -76,19 +75,6 @@ def test_on_disable_asks_with_no_as_the_default(method: str, build: Build, monke
     )
     module.on_disable()
     assert defaults == [False]
-
-
-@pytest.mark.parametrize(
-    "name", ["bare", "snapd", "core", "core18", "core20", "core22", "core24", "kernel-common", "firefox", "hello"]
-)
-def test_both_snap_removal_paths_keep_the_same_base_snaps(name: str) -> None:
-    """Removing a base snap breaks every other snap. The engine step and `nosarch-package` each decide separately."""
-    shell: str = _sh(
-        f'. "{MODULES / "snap" / _PACKAGE_LIB / "snap.sh"}"; if snap_is_base {name} ""; then echo base; else echo not; fi'
-    )
-    step = nosarch.engine.steps.snap
-    engine_keeps: bool = name in step._BASE_SNAP_NAMES or name.startswith(step._BASE_SNAP_PREFIXES)
-    assert engine_keeps == (shell.strip() == "base")
 
 
 def test_flathub_hook_runs_the_same_command_as_before_update(build: Build, monkeypatch: pytest.MonkeyPatch) -> None:

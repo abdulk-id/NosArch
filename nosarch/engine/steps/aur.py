@@ -9,7 +9,7 @@ packages = nosarch.engine.module.declares("aur")
 custom_packages = nosarch.engine.module.declares("custom")
 
 # install.sh installs this with `pacman -U`. It is foreign, and the declaration does not list it:
-# apply does not build or upgrade it. Leaving it out of this set makes the step remove it, which
+# apply does not build it. Leaving it out of this set makes the step remove it, which
 # deletes the program that is running.
 _INSTALLER_PACKAGES: frozenset[str] = frozenset({"nosarch"})
 
@@ -37,42 +37,6 @@ def _custom_infos(ctx: nosarch.engine.setup.Context, names: set[str]) -> dict[st
         nosarch.engine.output.print_list("Custom packages not fetched yet, so not checked for upgrades:", unavailable)
 
     return infos
-
-
-def _upgrades(
-    ctx: nosarch.engine.setup.Context,
-    rpc: nosarch.engine.aur.Rpc,
-    custom: dict[str, nosarch.engine.aur.PackageInfo],
-    installed: dict[str, nosarch.engine.pacman_db.LocalPackage],
-    candidates: set[str],
-) -> set[str]:
-    try:
-        rpc.fetch(candidates - set(custom))
-    except nosarch.engine.aur.AurError as error:
-        nosarch.engine.output.print_warning(f"{error} Foreign packages are not upgraded this run.")
-        return set()
-
-    upgrades: set[str] = set()
-    unknown: list[str] = []
-
-    for name in sorted(candidates):
-        info: nosarch.engine.aur.PackageInfo | None = custom.get(name) or rpc.get(name)
-        if info is None:
-            if name not in ctx.declared("custom"):
-                unknown.append(name)
-
-            continue
-
-        devel: bool = ctx.setup.aur.upgrade_devel and nosarch.engine.aur.is_devel(name)
-        if (
-            devel
-            or int(nosarch.engine.command.run(["vercmp", installed[name].version, info.version], capture=True).strip())
-            < 0
-        ):
-            upgrades.add(name)
-
-    nosarch.engine.output.print_list("Foreign packages not in the AUR, so not upgraded:", unknown)
-    return upgrades
 
 
 def _build_and_install(
@@ -151,7 +115,9 @@ def _build_and_install(
     final: list[str] = [files[name] for name in sorted(to_install) if name not in installed_for_build]
     if final:
         nosarch.engine.output.print_summary("Installing foreign packages.")
-        nosarch.engine.command.run(["pacman", "-U", "--asdeps", "--noconfirm", *final])
+        # --ask 4 answers yes to "Remove the conflicting package?", which --noconfirm alone declines. What is declared
+        # replaces what was installed by hand.
+        nosarch.engine.command.run(["pacman", "-U", "--asdeps", "--noconfirm", "--ask", "4", *final])
     if explicit:
         nosarch.engine.command.run(["pacman", "-D", "--asexplicit", *sorted(explicit)], capture=True)
 
@@ -212,22 +178,16 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
     to_install: set[str] = declared - set(foreign) - protected
     to_mark: set[str] = {name for name in declared & set(foreign) if not foreign[name].explicit} - protected
 
-    rpc: nosarch.engine.aur.Rpc = nosarch.engine.aur.Rpc()
-    custom: dict[str, nosarch.engine.aur.PackageInfo] = _custom_infos(ctx, declared_custom - protected)
-    upgrades: set[str] = _upgrades(ctx, rpc, custom, installed, set(foreign) - remove - protected)
-
     dry: bool = ctx.dry_run
     nosarch.engine.output.print_list("Removing foreign packages:" if not dry else "Foreign packages to remove:", remove)
     nosarch.engine.output.print_list("Marking foreign packages nothing declares as dependencies:", demote)
     nosarch.engine.output.print_list("Marking declared foreign packages as explicitly installed:", to_mark)
     nosarch.engine.output.print_list(
-        "Upgrading foreign packages:" if not dry else "Foreign packages to upgrade:", upgrades
-    )
-    nosarch.engine.output.print_list(
         "Installing foreign packages:" if not dry else "Foreign packages to install:", to_install
     )
 
     if dry:
+        _custom_infos(ctx, declared_custom & to_install)
         return
 
     if remove:
@@ -239,12 +199,29 @@ def run(ctx: nosarch.engine.setup.Context) -> None:
     if to_mark:
         nosarch.engine.command.run(["pacman", "-D", "--asexplicit", *sorted(to_mark)], capture=True)
 
-    targets: set[str] = to_install | upgrades
-    if not targets:
+    if not to_install:
         return
 
-    explicit: set[str] = to_install | {name for name in upgrades if foreign[name].explicit}
+    # A name declared as an AUR package can be a custom one: `nosarch-package` records both in the same list.
+    lookup = settings.custom_pkgbuild_dir
+    listed: set[str] = {
+        name for name in ctx.declared("aur") if lookup is not None and lookup(name, not ctx.dry_run) is not None
+    }
+    custom: dict[str, nosarch.engine.aur.PackageInfo] = _custom_infos(ctx, (declared_custom | listed) - protected)
+    rpc: nosarch.engine.aur.Rpc = nosarch.engine.aur.Rpc()
+
+    # Such as a package built by hand on another machine, which the pacman hook recorded. The rest still install.
+    rpc.fetch(to_install - set(custom))
+    unknown: set[str] = {name for name in to_install - set(custom) if rpc.get(name) is None}
+    if unknown:
+        nosarch.engine.output.print_warning(
+            f"Neither in the AUR nor a custom package, so not installed: {', '.join(sorted(unknown))}."
+        )
+        to_install -= unknown
+    if not to_install:
+        return
+
     resolver: nosarch.engine.aur.Resolver = nosarch.engine.aur.Resolver(
         rpc, custom, host_satisfies=not settings.clean_chroot
     )
-    _build_and_install(ctx, resolver, targets, explicit, installed)
+    _build_and_install(ctx, resolver, to_install, to_install, installed)

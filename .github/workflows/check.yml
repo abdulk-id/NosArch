@@ -26,7 +26,7 @@ jobs:
         steps:
             # Before checkout, as in release.yml: with git, checkout clones instead of downloading a tarball.
             - name: Install tools
-              run: pacman --sync --refresh --sysupgrade --noconfirm git mise python python-pytest shellcheck
+              run: pacman --sync --refresh --sysupgrade --noconfirm git jq mise python python-pytest shellcheck
 
             - uses: actions/checkout@v7
               with:

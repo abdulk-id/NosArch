@@ -26,7 +26,6 @@ def _arguments() -> argparse.Namespace:
     parser.add_argument("--only", nargs="+", default=[], metavar="STEP", help="run only these steps")
     parser.add_argument("--skip", nargs="+", default=[], metavar="STEP", help="skip these steps")
     parser.add_argument("--no-hooks", action="store_true", help="run no module hooks")
-    parser.add_argument("--aur-upgrade-devel", action="store_true", help="rebuild VCS packages such as -git ones")
     parser.add_argument(
         "--aur-noconfirm",
         action="store_true",
@@ -100,7 +99,6 @@ def _save_pending(ctx: nosarch.engine.setup.Context, carried: dict[str, nosarch.
 def run(setup: nosarch.engine.setup.Setup, args: argparse.Namespace) -> None:
     dry: bool = args.dry_run
     hooks: bool = not args.no_hooks and not dry
-    setup.aur.upgrade_devel = args.aur_upgrade_devel
     if args.aur_noconfirm:
         setup.aur.confirm_builds = False
 
@@ -192,6 +190,9 @@ def main(build_setup: Callable[[], nosarch.engine.setup.Setup]) -> None:
 
     if not args.dry_run and not nosarch.engine.command.is_root():
         _rerun_as_root()
+
+    # Inherited by every pacman the run starts, so that its hooks do not record what is declared in the user's config.
+    os.environ["NOSARCH_APPLY"] = "1"
 
     try:
         run(build_setup(), args)

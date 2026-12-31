@@ -112,14 +112,14 @@ def test_a_symlink_is_owned_itself_and_so_are_its_parents(box: harness.Box) -> N
             "m",
             symlinks={
                 box.path("home/.x/y/link"): nosarch.engine.Symlink("/etc/target", owner="alice"),
-                box.path("snap"): "/s",
+                box.path("top"): "/s",
             },
         )
     )
 
     assert _owner(box, "home/.x/y/link") == (ALICE, ALICE)
     assert _owner(box, "home/.x") == (ALICE, ALICE)
-    assert _owner(box, "snap") == (0, 0)
+    assert _owner(box, "top") == (0, 0)
 
 
 def test_a_file_owned_by_a_user_created_in_the_same_run(box: harness.Box) -> None:

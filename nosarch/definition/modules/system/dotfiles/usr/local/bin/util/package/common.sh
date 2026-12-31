@@ -49,6 +49,42 @@ _ensure_command() {
     fi
 }
 
+NOSARCH_CONFIG_COMMAND=${NOSARCH_CONFIG_COMMAND:-/usr/local/bin/nosarch/nosarch-config}
+
+# The config's `advanced.confirm_aur_builds`, which is on unless the config turns it off. A config that cannot be read
+# counts as on.
+confirm_aur_builds() {
+    [ "$("$NOSARCH_CONFIG_COMMAND" get advanced.confirm_aur_builds 2>/dev/null)" != false ]
+}
+
+# Filters the package names on stdin, dropping those that the NosArch custom packages named in "$1" stand in for: what
+# their recipes provide or conflict with.
+without_replaced() {
+    # shellcheck disable=SC2046,SC2086  # Split into names, which have no spaces.
+    replaced=$(
+        [ -z "$1" ] || LC_ALL=C paru --sync --info $(printf 'nosarch/%s\n' $1) |
+            sed --quiet --regexp-extended 's/^(Provides|Conflicts With) *: //p' |
+            tr --squeeze-repeats ' ' '\n' |
+            sed 's/[<>=].*//' |
+            grep --invert-match --line-regexp None
+    ) || true
+
+    if [ -n "$replaced" ]; then
+        grep --invert-match --line-regexp --fixed-strings "$replaced" || true
+    else
+        cat
+    fi
+}
+
+# The AUR picker's rows from the custom package names in "$1" and the AUR names on stdin, as
+# package<TAB>shown name. The custom ones come first and lose their -nosarch suffix, so that they are found by the name
+# a user searches for. The AUR names are sorted, which puts an exact name before the longer ones.
+aur_picker_rows() {
+    printf '%s\n' "$1" |
+        awk --assign OFS="$TAB_CHAR" 'NF { name = $0; sub(/-nosarch$/, "", name); print $0, name }'
+    without_replaced "$1" | LC_ALL=C sort | awk --assign OFS="$TAB_CHAR" '{ print $0, $0 }'
+}
+
 update_db() {
     if command -v updatedb >/dev/null 2>&1; then
         sudo updatedb

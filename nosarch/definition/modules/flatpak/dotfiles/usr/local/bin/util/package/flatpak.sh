@@ -49,6 +49,12 @@ flatpak_install() {
 
         # shellcheck disable=SC2086
         if flatpak install --assumeyes $pkg_ids; then
+            # Flatpak has no hooks, so the config is updated here.
+            # shellcheck disable=SC2086
+            if ! "$NOSARCH_CONFIG_COMMAND" add packaging.flatpak.install-packages $pkg_ids; then
+                report_error "Installed, but not added to your config, so the next apply removes: $pkg_ids"
+                return 1
+            fi
             gum style --foreground 10 "✓ Installation complete!"
         else
             gum style --foreground 9 "x Installation failed."
@@ -88,6 +94,11 @@ flatpak_remove() {
     # shellcheck disable=SC2086
     if flatpak uninstall --assumeyes $flatpak_pkgs; then
         gum style --foreground 10 "✓ Flatpak packages removed!"
+        for list in install-packages install-user-packages; do
+            # shellcheck disable=SC2086
+            "$NOSARCH_CONFIG_COMMAND" remove "packaging.flatpak.$list" $flatpak_pkgs ||
+                report_error "Removed, but still in your config, so the next apply installs: $flatpak_pkgs"
+        done
     else
         gum style --foreground 9 "x Flatpak removal failed."
         return 1

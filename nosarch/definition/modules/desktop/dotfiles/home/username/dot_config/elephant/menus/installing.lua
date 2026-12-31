@@ -40,7 +40,6 @@ local METHODS = {
     { name = "appimage", icon = "󰆧", label = "AppImage" },
     { name = "flatpak", icon = "󰏖", label = "Flatpak" },
     { name = "homebrew", icon = "󰂘", label = "Homebrew" },
-    { name = "snap", icon = "󰋊", label = "Snap" },
 }
 
 function GetEntries()

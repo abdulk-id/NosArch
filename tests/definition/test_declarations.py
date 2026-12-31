@@ -21,7 +21,6 @@ MODULE_NAMES: tuple[str, ...] = (
     "theming",
     "homebrew",
     "flatpak",
-    "snap",
     "basic_setup",
     "ai_setup",
     "creative_setup",

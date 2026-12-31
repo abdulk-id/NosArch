@@ -36,8 +36,7 @@ def test_transactions_do_not_prompt(box: harness.Box) -> None:
     assert box.argv == [
         ["pacman", "-Qqn"],
         ["pacman", "-Qi"],
-        ["pacman", "-Syu", "--noconfirm"],
-        ["pacman", "-S", "--needed", "--noconfirm", "git"],
+        ["pacman", "-S", "--needed", "--noconfirm", "--ask", "4", "git"],
         ["pacman", "-D", "--asexplicit", "git"],
     ]
 
@@ -57,23 +56,18 @@ def test_removing_an_undeclared_package_does_not_prompt(box: harness.Box, monkey
 
     box.apply(box.rec("m"), steps=STEPS)
 
-    assert box.argv == [["pacman", "-Rs", "--noconfirm", "leftover"], ["pacman", "-Syu", "--noconfirm"]]
+    assert box.argv == [["pacman", "-Rs", "--noconfirm", "leftover"]]
 
 
 def test_a_missing_database_is_downloaded_before_pacman_is_queried(
     box: harness.Box, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Pacman warns about a missing database on every command except a sync. The queries have to come after -Sy.
+    # Pacman warns about a missing database on every command except a sync. The queries have to come after the sync.
     monkeypatch.setattr(pacman, "missing_sync_databases", lambda conf_path="/etc/pacman.conf": ["multilib"])
 
     box.apply(box.rec("m"), steps=STEPS)
 
-    assert box.argv == [
-        ["pacman", "-Sy", "--noconfirm"],
-        ["pacman", "-Qqn"],
-        ["pacman", "-Qi"],
-        ["pacman", "-Syu", "--noconfirm"],
-    ]
+    assert box.argv == [["pacman", "-Syu", "--noconfirm"], ["pacman", "-Qqn"], ["pacman", "-Qi"]]
 
 
 def test_a_dry_run_does_not_download_a_missing_database(box: harness.Box, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -1,7 +1,7 @@
 from collections.abc import Callable
 
 import nosarch.engine.setup
-from nosarch.engine.steps import aur, files, flatpak, homebrew, pacman, snap, systemd, users
+from nosarch.engine.steps import aur, files, flatpak, homebrew, pacman, systemd, users
 
 STEPS: dict[str, Callable[[nosarch.engine.setup.Context], None]] = {
     "users": users.run,
@@ -11,7 +11,6 @@ STEPS: dict[str, Callable[[nosarch.engine.setup.Context], None]] = {
     "systemd": systemd.run,
     "flatpak": flatpak.run,
     "homebrew": homebrew.run,
-    "snap": snap.run,
 }
 
 KINDS: dict[str, tuple[str, ...]] = {
@@ -20,5 +19,4 @@ KINDS: dict[str, tuple[str, ...]] = {
     "systemd": ("systemd", "systemd_user"),
     "flatpak": ("flatpak", "flatpak_user"),
     "homebrew": ("brew_formula", "brew_cask", "brew_tap"),
-    "snap": ("snap", "snap_classic"),
 }

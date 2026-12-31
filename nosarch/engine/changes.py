@@ -12,8 +12,6 @@ KINDS: tuple[str, ...] = (
     "brew_formula",
     "brew_cask",
     "brew_tap",
-    "snap",
-    "snap_classic",
 )
 
 

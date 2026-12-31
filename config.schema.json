@@ -255,38 +255,6 @@
                             "default": []
                         }
                     }
-                },
-                "snap": {
-                    "type": "object",
-                    "properties": {
-                        "enabled": {
-                            "type": "boolean",
-                            "description": "Add support for Snap packages to NosArch",
-                            "default": false
-                        },
-                        "install-snaps": {
-                            "type": "object",
-                            "description": "Add Snap packages to install, including the channel to install from",
-                            "additionalProperties": {
-                                "type": "string"
-                            },
-                            "propertyNames": {
-                                "type": "string"
-                            },
-                            "default": {}
-                        },
-                        "install-classic-snaps": {
-                            "type": "object",
-                            "description": "Add Snap classic packages to install, including the channel to install from",
-                            "additionalProperties": {
-                                "type": "string"
-                            },
-                            "propertyNames": {
-                                "type": "string"
-                            },
-                            "default": {}
-                        }
-                    }
                 }
             }
         },

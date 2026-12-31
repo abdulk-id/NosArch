@@ -10,7 +10,6 @@ from nosarch.definition.modules.dev_setup.module import DevSetupModule
 from nosarch.definition.modules.flatpak.module import FlatpakModule
 from nosarch.definition.modules.gaming_setup.module import GamingSetupModule
 from nosarch.definition.modules.homebrew.module import HomebrewModule
-from nosarch.definition.modules.snap.module import SnapModule
 from nosarch.definition.modules.system.module import SystemModule
 from nosarch.definition.modules.user_defined.module import UserDefinedModule
 from nosarch.definition.shared.apply import ApplyModule
@@ -41,10 +40,6 @@ def setup() -> nosarch.engine.Setup:
     elif user_config.packaging.homebrew.install_formulae or user_config.packaging.homebrew.install_casks:
         nosarch.engine.output.print_warning("[PACKAGING] Homebrew is disabled. Ignoring user packages")
 
-    if user_config.packaging.snap.enabled:
-        system.steps.append("snap")
-    elif user_config.packaging.snap.install_snaps or user_config.packaging.snap.install_classic_snaps:
-        nosarch.engine.output.print_warning("[PACKAGING] Snap is disabled. Ignoring user packages")
     # ===
 
     # Users and groups ===
@@ -71,7 +66,6 @@ def setup() -> nosarch.engine.Setup:
 
     system.add(HomebrewModule(username), enabled=user_config.packaging.homebrew.enabled)
     system.add(FlatpakModule(username), enabled=user_config.packaging.flatpak.enabled)
-    system.add(SnapModule(username), enabled=user_config.packaging.snap.enabled)
 
     desktop_enabled: bool = any(module.name == "desktop" for module in system.modules)
     setups: list[tuple[str, bool, nosarch.engine.Module]] = [

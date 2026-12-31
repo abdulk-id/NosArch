@@ -7,7 +7,6 @@ import nosarch.engine.fs
 _F = TypeVar("_F", bound=Callable[..., Any])
 
 USER_KINDS: tuple[str, ...] = ("systemd_user", "flatpak_user")
-DETAIL_KINDS: tuple[str, ...] = ("snap", "snap_classic")
 
 _ATTRIBUTE: str = "__nosarch_declares__"
 
@@ -75,9 +74,7 @@ class Module:
 
 
 def declarations(module: Module) -> dict[str, Any]:
-    result: dict[str, Any] = {
-        kind: {} if kind in USER_KINDS or kind in DETAIL_KINDS else set() for kind in nosarch.engine.changes.KINDS
-    }
+    result: dict[str, Any] = {kind: {} if kind in USER_KINDS else set() for kind in nosarch.engine.changes.KINDS}
 
     for attribute_name in dir(type(module)):
         attribute: Any = getattr(type(module), attribute_name, None)
@@ -96,7 +93,7 @@ def identities(kind: str, value: Any) -> set[str]:
 
 
 def collect(kind: str, by_module: dict[str, dict[str, Any]]) -> Any:
-    result: Any = {} if kind in USER_KINDS or kind in DETAIL_KINDS else set()
+    result: Any = {} if kind in USER_KINDS else set()
     for module_declarations in by_module.values():
         _absorb(kind, result, module_declarations[kind])
 

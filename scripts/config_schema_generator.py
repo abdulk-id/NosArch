@@ -87,10 +87,6 @@ def _field_schema(config_field: Any, hint: Any) -> dict[str, Any]:
         body = {"items": _items_schema(config_field.metadata.get("choices")), "uniqueItems": True}
         return _compose("array", description, body, _schema_default(config_field, hint))
 
-    if origin is dict:
-        body = {"additionalProperties": {"type": "string"}, "propertyNames": {"type": "string"}}
-        return _compose("object", description, body, _schema_default(config_field, hint))
-
     raise TypeError(f"Unsupported config field '{config_field.name}'")
 
 

@@ -58,6 +58,8 @@ class SystemModule(nosarch.engine.Module):
                 "/etc/sddm.conf.d/10-wayland.conf",
                 "/etc/NetworkManager/conf.d/wifi-powersave.conf",
                 "/etc/pacman.d/hooks/05-nosarch-package-backup.hook",
+                "/etc/pacman.d/hooks/90-nosarch-record-installs.hook",
+                "/etc/pacman.d/hooks/90-nosarch-record-removals.hook",
                 "/etc/pam.d/sddm",
                 "/etc/plymouth/plymouthd.conf",
                 "/etc/conf.d/snapper",
@@ -79,6 +81,7 @@ class SystemModule(nosarch.engine.Module):
                 "/etc/wireplumber/wireplumber.conf.d/bluetooth-a2dp-autoconnect.conf",
                 "/etc/mkinitcpio.conf",
                 "/etc/pacman.conf",
+                "/etc/paru.conf",
             )
         )
         files.update(self._dotfiles.files("/etc/profile.d/nosarch.sh", permissions=0o644))
@@ -151,10 +154,12 @@ class SystemModule(nosarch.engine.Module):
                 "/usr/local/bin/nosarch/nosarch",
                 "/usr/local/bin/nosarch/nosarch-battery",
                 "/usr/local/bin/nosarch/nosarch-close-windows",
+                "/usr/local/bin/nosarch/nosarch-config",
                 "/usr/local/bin/nosarch/nosarch-package",
                 "/usr/local/bin/nosarch/nosarch-security",
                 "/usr/local/bin/nosarch/nosarch-session",
                 "/usr/local/bin/util/nosarch-lock-helper.sh",
+                "/usr/local/bin/util/nosarch-record-packages.sh",
                 "/usr/local/bin/util/sudo-keepalive.sh",
                 permissions=0o755,  # Make executable
             )

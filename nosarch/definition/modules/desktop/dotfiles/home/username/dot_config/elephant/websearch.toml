@@ -3,4 +3,5 @@
 [[entries]]
 default = true
 name = "Search Google"
+icon = "󰖟"
 url = "https://www.google.com/search?udm=14&q=%TERM%"

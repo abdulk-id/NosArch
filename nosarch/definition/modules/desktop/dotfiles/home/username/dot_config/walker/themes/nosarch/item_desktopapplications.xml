@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Managed by NosArch -->
 <!-- Walker's default item.xml (https://github.com/abenz1267/walker/blob/v2.17.2/resources/themes/default/item.xml),
-     except the subtext is a fixed menu name: Elephant sends an app's description there instead. -->
+     laid out like item.xml, except the subtext is a fixed menu name: Elephant sends an app's description there. -->
 <interface>
   <requires lib="gtk" version="4.0"></requires>
   <object class="GtkBox" id="ItemBox">
@@ -12,6 +12,8 @@
     <property name="spacing">10</property>
     <child>
       <object class="GtkLabel" id="ItemImageFont">
+        <property name="valign">center</property>
+        <property name="halign">center</property>
         <style>
           <class name="item-image-text"></class>
         </style>
@@ -20,6 +22,8 @@
     </child>
     <child>
       <object class="GtkImage" id="ItemImage">
+        <property name="valign">center</property>
+        <property name="halign">center</property>
         <style>
           <class name="item-image"></class>
         </style>
@@ -28,6 +32,7 @@
     </child>
     <child>
       <object class="GtkBox" id="ItemTextBox">
+        <property name="valign">center</property>
         <style>
           <class name="item-text-box"></class>
         </style>
@@ -60,6 +65,15 @@
             <property name="label">Applications</property>
           </object>
         </child>
+      </object>
+    </child>
+    <child>
+      <object class="GtkLabel" id="ReturnHint">
+        <style>
+          <class name="return-hint"></class>
+        </style>
+        <property name="label">󰌑</property>
+        <property name="valign">center</property>
       </object>
     </child>
     <child>

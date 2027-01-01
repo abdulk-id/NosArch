@@ -18,7 +18,8 @@
             <property name="orientation">horizontal</property>
             <property name="valign">center</property>
             <property name="halign">center</property>
-            <property name="width-request">375</property>
+            <!-- The box keeps this size with few results. The width includes the padding and border. -->
+            <property name="width-request">419</property>
             <property name="height-request">500</property>
             <child>
             <object class="GtkBox" id="Box">
@@ -28,7 +29,7 @@
                 <property name="orientation">vertical</property>
                 <property name="hexpand-set">true</property>
                 <property name="hexpand">true</property>
-                <property name="spacing">10</property>
+                <property name="spacing">0</property>
                 <child>
                 <object class="GtkBox" id="SearchContainer">
                     <style>
@@ -39,6 +40,14 @@
                     <property name="halign">fill</property>
                     <property name="hexpand-set">true</property>
                     <property name="hexpand">true</property>
+                    <child>
+                    <object class="GtkImage">
+                        <style>
+                        <class name="search-icon" />
+                        </style>
+                        <property name="icon-name">system-search-symbolic</property>
+                    </object>
+                    </child>
                     <child>
                     <object class="GtkEntry" id="Input">
                         <style>
@@ -92,7 +101,7 @@
                         <property name="vexpand">true</property>
                         <property name="max-content-width">600</property>
                         <property name="min-content-width">375</property>
-                        <property name="max-content-height">500</property>
+                        <property name="max-content-height">521</property>
                         <property name="propagate-natural-height">true</property>
                         <property name="propagate-natural-width">true</property>
                         <property name="hscrollbar-policy">automatic</property>

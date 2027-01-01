@@ -19,6 +19,24 @@ _NVIDIA_VENDORS: set[str] = {
 }
 
 
+# The `Name` of each Lua menu, which is not always its filename.
+_LAUNCHER_MENUS: tuple[str, ...] = (
+    "capture",
+    "help",
+    "installing",
+    "main",
+    "packages",
+    "power-profiles",
+    "record",
+    "restart",
+    "security",
+    "session",
+    "settings",
+    "share",
+    "wellbeing",
+)
+
+
 class DesktopModule(nosarch.engine.Module):
     def __init__(self, user_config_reader: UserConfigReader) -> None:
         super().__init__(name="desktop")
@@ -115,7 +133,6 @@ class DesktopModule(nosarch.engine.Module):
                 "/.config/uwsm/fcitx",
                 "/.config/uwsm/wayland",
                 "/.config/walker/config.toml",
-                "/.config/walker/themes/nosarch/item_desktopapplications.xml",
                 "/.config/walker/themes/nosarch/layout.xml",
                 "/.config/walker/themes/nosarch/style.css",
                 "/.config/walker/themes/nosarch-apps/style.css",
@@ -162,7 +179,17 @@ class DesktopModule(nosarch.engine.Module):
             )
         )
 
-        # The Applications menu's theme differs from the main one in its stylesheet only.
+        # Walker only loads item_<provider>.xml, so each provider in the default search gets the same row.
+        row: File = self._userhome_dotfiles.files("/.config/walker/themes/nosarch/item.xml").popitem()[1]
+        apps_row: str = "/.config/walker/themes/nosarch/item_desktopapplications.xml"
+        themes: str = f"/home/{self._username}/.config/walker/themes"
+        files.update({f"{themes}/nosarch/item_menus-{menu}.xml": row for menu in _LAUNCHER_MENUS})
+        files[f"{themes}/nosarch/item_websearch.xml"] = row
+        files.update(self._userhome_dotfiles.files(apps_row))
+        # The Applications menu has no use for the "Applications" under each app.
+        files[f"{themes}/nosarch-apps/item_desktopapplications.xml"] = row
+
+        # The Applications menu's theme shares the layout, and differs in its stylesheet and rows.
         layout: File = files[f"/home/{self._username}/.config/walker/themes/nosarch/layout.xml"]
         files[f"/home/{self._username}/.config/walker/themes/nosarch-apps/layout.xml"] = layout
 

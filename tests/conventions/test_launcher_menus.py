@@ -30,3 +30,16 @@ def test_menu_icons_are_not_part_of_the_label() -> None:
         labels: list[str] = re.findall(r'Text = "([^"]*)"', menu.read_text(encoding="utf-8"))
 
         assert all(label[:1].isascii() for label in labels), menu.name
+
+
+def test_every_menu_gets_the_launcher_row() -> None:
+    """A menu missing from the module's list falls back to Walker's own row, without an icon tile."""
+    module: str = (MODULES / "desktop" / "module.py").read_text(encoding="utf-8")
+    listed: str = module.split("_LAUNCHER_MENUS: tuple[str, ...] = (", 1)[1].split(")", 1)[0]
+
+    names: list[str] = [
+        menu.read_text(encoding="utf-8").split('\nName = "', 1)[1].split('"', 1)[0]
+        for menu in MODULES.glob("*/dotfiles/**/elephant/menus/*.lua")
+    ]
+
+    assert sorted(re.findall(r'"([^"]+)"', listed)) == sorted(names)

@@ -115,6 +115,7 @@ class DesktopModule(nosarch.engine.Module):
                 "/.config/uwsm/fcitx",
                 "/.config/uwsm/wayland",
                 "/.config/walker/config.toml",
+                "/.config/walker/themes/nosarch/item_desktopapplications.xml",
                 "/.config/walker/themes/nosarch/layout.xml",
                 "/.config/walker/themes/nosarch/style.css",
                 "/.config/waybar/config.jsonc",

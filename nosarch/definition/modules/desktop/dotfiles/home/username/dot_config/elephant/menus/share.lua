@@ -1,7 +1,7 @@
 -- Managed by NosArch
 
 Name = "share"
-NamePretty = "share"
+NamePretty = "Share"
 Cache = false
 HideFromProviderlist = true
 FixedOrder = true

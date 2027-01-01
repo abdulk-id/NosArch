@@ -108,9 +108,16 @@ child:selected {
 .item-text {
 }
 
+/* In a search across menus, Elephant sends each item's menu name as its subtext. */
 .item-subtext {
-    font-size: 0px;
+    font-size: 12px;
     opacity: 0.5;
+}
+
+/* Their subtext is a date or a path, not a menu name. */
+.clipboard .item-subtext,
+.files .item-subtext {
+    font-size: 0px;
 }
 
 .item-image {

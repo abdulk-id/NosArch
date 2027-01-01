@@ -8,34 +8,41 @@ FixedOrder = true
 
 Action = "powerprofilesctl set %VALUE%; notify-send 'Power Profile' 'Set to %VALUE%'"
 
+-- The launcher's search runs this on every keystroke, so ask the daemon over D-Bus:
+-- powerprofilesctl is a Python script that takes over 100ms to start.
+local QUERY = "busctl --system get-property org.freedesktop.UPower.PowerProfiles"
+    .. " /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles"
+    .. " ActiveProfile Profiles 2>/dev/null"
+
 function GetEntries()
     local entries = {}
-    local handle = io.popen("powerprofilesctl")
+    local handle = io.popen(QUERY)
 
     if not handle then
         return entries
     end
 
-    for line in handle:lines() do
-        local profile_name = line:match("^[* ] ([%a-]+):")
-
-        if profile_name then
-            local is_current = line:match("^%*")
-            local display_name = profile_name:gsub("^%l", string.upper):gsub("-", " ")
-
-            if is_current then
-                display_name = "✓ " .. display_name
-            end
-
-            table.insert(entries, {
-                Text = display_name,
-                Value = profile_name,
-                state = is_current and { "current" } or nil,
-            })
-        end
-    end
+    -- One line per property: `s "balanced"`, then every profile as `... "Profile" s "<name>" ...`.
+    local current = (handle:read("*l") or ""):match('^s "(.-)"')
+    local profiles = handle:read("*a") or ""
 
     handle:close()
+
+    for profile_name in profiles:gmatch('"Profile" s "(.-)"') do
+        local is_current = profile_name == current
+        local display_name = profile_name:gsub("^%l", string.upper):gsub("-", " ")
+
+        if is_current then
+            display_name = "✓ " .. display_name
+        end
+
+        -- The daemon lists the slowest first, the menu the fastest.
+        table.insert(entries, 1, {
+            Text = display_name,
+            Value = profile_name,
+            state = is_current and { "current" } or nil,
+        })
+    end
 
     return entries
 end

@@ -1,7 +1,7 @@
 -- Managed by NosArch
 
 Name = "session"
-NamePretty = "session"
+NamePretty = "Session"
 Cache = false
 HideFromProviderlist = true
 FixedOrder = true

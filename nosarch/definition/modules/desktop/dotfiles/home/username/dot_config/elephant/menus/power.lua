@@ -2,6 +2,7 @@
 
 Name = "power-profiles"
 NamePretty = "Power profiles"
+Parent = "settings"
 Cache = false
 HideFromProviderlist = true
 FixedOrder = true

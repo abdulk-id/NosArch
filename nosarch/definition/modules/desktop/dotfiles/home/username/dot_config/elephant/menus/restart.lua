@@ -2,6 +2,7 @@
 
 Name = "restart"
 NamePretty = "Restart"
+Parent = "help"
 Cache = false
 HideFromProviderlist = true
 FixedOrder = true

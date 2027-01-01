@@ -2,6 +2,7 @@
 
 Name = "security"
 NamePretty = "Security"
+Parent = "settings"
 Cache = false
 HideFromProviderlist = true
 FixedOrder = true

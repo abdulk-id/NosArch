@@ -2,6 +2,7 @@
 
 Name = "record"
 NamePretty = "Record"
+Parent = "capture"
 Cache = false
 HideFromProviderlist = true
 FixedOrder = true

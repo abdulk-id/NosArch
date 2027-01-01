@@ -19,32 +19,32 @@ function GetEntries()
         {
             Text = "Capture",
             Icon = "",
-            Value = "walker -m menus:capture"
+            SubMenu = "capture"
         },
         {
             Text = "Share",
             Icon = "",
-            Value = "walker -m menus:share"
+            SubMenu = "share"
         },
         {
             Text = "Packages",
             Icon = "",
-            Value = "walker -m menus:packages"
+            SubMenu = "packages"
         },
         {
             Text = "Settings",
             Icon = "",
-            Value = "walker -m menus:settings"
+            SubMenu = "settings"
         },
         {
             Text = "Help",
             Icon = "󰋖",
-            Value = "walker -m menus:help"
+            SubMenu = "help"
         },
         {
             Text = "Session",
             Icon = "",
-            Value = "walker -m menus:session"
+            SubMenu = "session"
         }
     }
 end

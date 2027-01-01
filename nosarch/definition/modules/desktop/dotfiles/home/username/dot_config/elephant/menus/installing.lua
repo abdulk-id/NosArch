@@ -2,6 +2,7 @@
 
 Name = "installing"
 NamePretty = "Install package"
+Parent = "packages"
 Cache = false
 HideFromProviderlist = true
 FixedOrder = true

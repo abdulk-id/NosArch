@@ -2,6 +2,7 @@
 
 Name = "settings"
 NamePretty = "Settings"
+Parent = "home"
 Cache = false
 HideFromProviderlist = true
 FixedOrder = true
@@ -23,7 +24,7 @@ function GetEntries()
         {
             Text = "Security",
             Icon = "󰒃",
-            Value = "walker -m menus:security"
+            SubMenu = "security"
         },
         {
             Text = "Audio",
@@ -38,12 +39,12 @@ function GetEntries()
         {
             Text = "Power Profiles",
             Icon = "󱐋",
-            Value = "walker -m menus:power-profiles"
+            SubMenu = "power-profiles"
         },
         {
             Text = "Wellbeing",
             Icon = "󰋑",
-            Value = "walker -m menus:wellbeing"
+            SubMenu = "wellbeing"
         },
     }
 end

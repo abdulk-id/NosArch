@@ -23,6 +23,7 @@ _NVIDIA_VENDORS: set[str] = {
 _LAUNCHER_MENUS: tuple[str, ...] = (
     "capture",
     "help",
+    "home",
     "installing",
     "main",
     "packages",
@@ -147,6 +148,7 @@ class DesktopModule(nosarch.engine.Module):
                 "/.config/btop/btop.conf",
                 "/.config/elephant/menus/capture.lua",
                 "/.config/elephant/menus/help.lua",
+                "/.config/elephant/menus/home.lua",
                 "/.config/elephant/menus/installing.lua",
                 "/.config/elephant/menus/main.lua",
                 "/.config/elephant/menus/packages.lua",

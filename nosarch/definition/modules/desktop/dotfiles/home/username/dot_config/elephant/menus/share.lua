@@ -2,6 +2,7 @@
 
 Name = "share"
 NamePretty = "Share"
+Parent = "home"
 Cache = false
 HideFromProviderlist = true
 FixedOrder = true

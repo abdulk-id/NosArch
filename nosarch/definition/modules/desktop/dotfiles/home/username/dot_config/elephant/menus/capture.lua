@@ -2,6 +2,7 @@
 
 Name = "capture"
 NamePretty = "Capture"
+Parent = "home"
 Cache = false
 HideFromProviderlist = true
 FixedOrder = true
@@ -28,7 +29,7 @@ function GetEntries()
         {
             Text = "Record",
             Icon = "",
-            Value = "walker -m menus:record"
+            SubMenu = "record"
         },
         {
             Text = "Extract text from screen",

@@ -2,6 +2,7 @@
 
 Name = "packages"
 NamePretty = "Packages"
+Parent = "home"
 Cache = false
 HideFromProviderlist = true
 FixedOrder = true
@@ -13,7 +14,7 @@ function GetEntries()
         {
             Text = "Install",
             Icon = "󰐕",
-            Value = "walker -m menus:installing"
+            SubMenu = "installing"
         },
         {
             Text = "Update",

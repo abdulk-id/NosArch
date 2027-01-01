@@ -2,6 +2,7 @@
 
 Name = "help"
 NamePretty = "Help"
+Parent = "home"
 Cache = false
 HideFromProviderlist = true
 FixedOrder = true
@@ -13,7 +14,7 @@ function GetEntries()
         {
             Text = "Restart service",
             Icon = "󰜉",
-            Value = "walker -m menus:restart"
+            SubMenu = "restart"
         }
     }
 end

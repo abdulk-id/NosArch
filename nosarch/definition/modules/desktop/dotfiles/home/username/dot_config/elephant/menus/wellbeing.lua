@@ -2,6 +2,7 @@
 
 Name = "wellbeing"
 NamePretty = "Wellbeing"
+Parent = "settings"
 Cache = false
 HideFromProviderlist = true
 FixedOrder = true

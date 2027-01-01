@@ -2,6 +2,7 @@
 
 Name = "session"
 NamePretty = "Session"
+Parent = "home"
 Cache = false
 HideFromProviderlist = true
 FixedOrder = true

@@ -43,3 +43,25 @@ def test_every_menu_gets_the_launcher_row() -> None:
     ]
 
     assert sorted(re.findall(r'"([^"]+)"', listed)) == sorted(names)
+
+
+def test_esc_leads_back_to_the_menu_that_opened_this_one() -> None:
+    """Walker goes to a menu's `Parent` on Esc. The main menu has none, so Esc closes the launcher there."""
+    menus: dict[str, str] = {}
+    for menu in MODULES.glob("*/dotfiles/**/elephant/menus/*.lua"):
+        source: str = menu.read_text(encoding="utf-8")
+        menus[source.split('\nName = "', 1)[1].split('"', 1)[0]] = source
+
+    for name, source in menus.items():
+        for opened in re.findall(r'SubMenu = "([\w-]+)"', source):
+            # `home` stands in for `main`, see home.lua.
+            parent: str = "home" if name == "main" else name
+            assert f'\nParent = "{parent}"\n' in menus[opened], opened
+
+    assert "\nParent = " not in menus["main"]
+
+
+def test_submenus_open_in_the_same_window() -> None:
+    """`walker -m` from an entry closes the launcher and opens it again. `SubMenu` switches it in place."""
+    for menu in MODULES.glob("*/dotfiles/**/elephant/menus/*.lua"):
+        assert "walker -m menus:" not in menu.read_text(encoding="utf-8"), menu.name

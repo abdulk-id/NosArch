@@ -1,10 +1,16 @@
 /* Managed by NosArch */
 
-@define-color background     #%BACKGROUND_PRIMARY%;
+@define-color background     #%BACKGROUND_SECONDARY%; /* Waybar's background */
 @define-color foreground     #%FOREGROUND_PRIMARY%;
+@define-color muted          #%FOREGROUND_SECONDARY%;
 @define-color border         #%ACCENT%;
 @define-color error_bg_color #C34043;
 @define-color error_fg_color #DCD7BA;
+
+/* Layout rules:
+   - Corners are concentric: 14px box, 8px rows and tiles, 5px keys.
+   - The search icon is centred over the tiles, and the typed text starts where the labels do.
+   - The accent marks only where you are: the caret and the selected icon. */
 
 * {
     all: unset;
@@ -12,6 +18,7 @@
 
 * {
     font-family: %NORMAL_FONT%;
+    /* Not 15px: at 1x scale the top bars of capitals such as B and D come out faint. */
     font-size: 16px;
     color: @foreground;
 }
@@ -28,182 +35,171 @@ scrollbar {
 }
 
 .box-wrapper {
-    background: alpha(@background, 0.9);
-    border: 2px solid @border;
-    border-radius: 20px;
+    background: @background;
+    border: 2px solid mix(@background, @foreground, 0.18);
+    border-radius: 14px;
     box-shadow:
-        0 19px 38px rgba(0, 0, 0, 0.3),
-        0 15px 12px rgba(0, 0, 0, 0.22);
-    padding: 20px;
+        0 24px 48px rgba(0, 0, 0, 0.35),
+        0 8px 16px rgba(0, 0, 0, 0.2);
 }
 
-.preview-box {
-}
-
-.box {
-}
-
+/* Search */
 .search-container {
-    border-radius: 10px;
+    padding: 17px 18px 17px 26px;
+    border-bottom: 1px solid alpha(@foreground, 0.08);
 }
 
-/* Input Area */
+.search-icon {
+    color: @muted;
+    -gtk-icon-size: 16px;
+    margin-right: 20px;
+}
+
 .input {
-    color: @foreground;
-    caret-color: @foreground;
-    background: darker(alpha(@background, 0.8));
-    padding: 10px;
+    font-size: 17px;
+    caret-color: @border;
 }
 .input placeholder {
-    opacity: 0.5;
+    color: @muted;
 }
-.input:focus,
-.input:active {
-    box-shadow: none;
-    outline: none;
+.input selection {
+    background: alpha(@border, 0.35);
 }
 
+/* Results */
 .content-container {
+    padding: 8px;
 }
 
-.placeholder {
-}
-
-.scroll {
-}
-
-.list {
-    color: @foreground;
-}
-
-child,
-child > * {
-}
-
-child:hover .item-box {
-}
-
-child:selected .item-box {
-}
-
-child:selected .item-box * {
-    color: @selected-text;
-}
-
-child:selected {
-    background: alpha(@text, 0.07);
+.placeholder,
+.elephant-hint {
+    color: @muted;
 }
 
 .item-box {
-    border-radius: 10px;
-    /* padding: 10px; */
-    padding-left: 14px;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 2px;
 }
 
-.item-text-box {
-    all: unset;
-    padding: 14px 0;
+child:selected .item-box {
+    background: alpha(@foreground, 0.07);
 }
 
 .item-text {
+    font-weight: 500;
 }
 
+/* In a search across menus, Elephant sends each item's menu name as its subtext. */
 .item-subtext {
+    color: @muted;
+    font-size: 12px;
+    margin-top: 1px;
+}
+
+/* Their subtext is a date or a path, not a menu name. */
+.clipboard .item-subtext,
+.files .item-subtext {
     font-size: 0px;
-    opacity: 0.5;
+}
+
+/* Glyphs sit in a 32px tile. App icons are drawn to stand on their own, so they fill the same column without one. */
+.item-image,
+.item-image-text {
+    margin-right: 2px;
 }
 
 .item-image {
-    margin-right: 14px;
-    -gtk-icon-transform: scale(0.9);
+    padding: 2px;
+    -gtk-icon-size: 28px;
+}
+
+.item-image-text {
+    background: alpha(@foreground, 0.05);
+    box-shadow: inset 0 0 0 1px alpha(@foreground, 0.07);
+    border-radius: 8px;
+}
+
+/* A Nerd Font glyph is often wider than one character and spills to the right. The Propo variant gives each glyph
+   its own width, so it centres. */
+.item-image-text,
+.return-hint {
+    font-family: "%NORMAL_FONT% Propo";
+}
+
+.item-image-text {
+    color: mix(@foreground, @muted, 0.5);
+    font-size: 16px;
+    min-width: 32px;
+    min-height: 32px;
+}
+
+child:selected .item-image-text {
+    background: alpha(@border, 0.16);
+    box-shadow: inset 0 0 0 1px alpha(@border, 0.35);
+    color: mix(@border, @foreground, 0.3);
+}
+
+.return-hint {
+    background: alpha(@foreground, 0.08);
+    color: @muted;
+    border-radius: 5px;
+    min-width: 22px;
+    min-height: 20px;
+    font-size: 12px;
+    opacity: 0;
+}
+
+child:selected .return-hint {
+    opacity: 1;
 }
 
 .current {
     font-style: italic;
 }
-
-.keybind-hints {
-    background: @background;
-    padding: 10px;
-    margin-top: 10px;
+:not(.calc).current {
+    font-style: italic;
 }
 
 .preview {
-    border: 1px solid alpha(@background, 0.25);
-    /* padding: 10px; */
-    border-radius: 10px;
-    color: @foreground;
-}
-
-.elephant-hint,
-.placeholder {
-    color: @foreground;
-}
-
-.input selection {
-    background: lighter(lighter(lighter(@background)));
-}
-
-.item-quick-activation {
-    color: darker(@foreground);
-    background: transparent;
-    border-radius: 5px;
-    padding: 10px;
-    font-size: 12px;
-}
-
-/* child:hover .item-box, */
-child:selected .item-box {
-    background: darker(alpha(@background, 0.6));
-}
-
-.providerlist .item-subtext {
-    font-size: unset;
-    opacity: 0.75;
-}
-
-.item-image-text {
-    font-size: 28px;
-}
-
-.calc .item-text {
-    font-size: 24px;
-}
-
-.calc .item-subtext {
-}
-
-.symbols .item-image {
-    font-size: 24px;
+    border: 1px solid alpha(@foreground, 0.08);
+    border-radius: 8px;
 }
 
 .preview .large-icons {
     -gtk-icon-size: 48px;
 }
 
+.providerlist .item-subtext {
+    font-size: 12px;
+}
+
+.calc .item-text {
+    font-size: 24px;
+}
+
+.symbols .item-image {
+    font-size: 24px;
+}
+
+.item-quick-activation {
+    color: @muted;
+    border-radius: 5px;
+    padding: 10px;
+    font-size: 12px;
+}
+
 .keybinds {
-    padding-top: 10px;
-    border-top: 1px solid lighter(@background);
+    padding: 10px 14px;
+    border-top: 1px solid alpha(@foreground, 0.08);
     font-size: 8px;
-    color: @foreground;
-}
-
-.global-keybinds {
-}
-
-.item-keybinds {
-}
-
-.keybind {
 }
 
 .keybind-button {
     opacity: 0.5;
 }
-
 .keybind-button:hover {
     opacity: 0.75;
-    /* cursor: pointer; */
 }
 
 .keybind-bind {
@@ -213,16 +209,12 @@ child:selected .item-box {
 
 .keybind-label {
     padding: 5px;
-    border-radius: 4px;
-    border: 1px solid @foreground;
+    border-radius: 5px;
+    border: 1px solid alpha(@foreground, 0.2);
 }
 
 .error {
-    padding: 10px;
+    padding: 10px 14px;
     background: @error_bg_color;
     color: @error_fg_color;
-}
-
-:not(.calc).current {
-    font-style: italic;
 }

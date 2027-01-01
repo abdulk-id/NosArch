@@ -2,6 +2,7 @@
 
 Name = "settings"
 NamePretty = "Settings"
+Parent = "home"
 Cache = false
 HideFromProviderlist = true
 FixedOrder = true
@@ -11,32 +12,39 @@ Action = "%VALUE%"
 function GetEntries()
     return {
         {
-            Text = "󰤨    Network",
+            Text = "Network",
+            Icon = "󰤨",
             Value = "nosarch-launch-tui nmtui"
         },
         {
-            Text = "    Bluetooth",
+            Text = "Bluetooth",
+            Icon = "",
             Value = "nosarch-launch-tui bluetui"
         },
         {
-            Text = "󰒃    Security",
-            Value = "walker -m menus:security"
+            Text = "Security",
+            Icon = "󰒃",
+            SubMenu = "security"
         },
         {
-            Text = "    Audio",
+            Text = "Audio",
+            Icon = "",
             Value = "nosarch-launch-tui wiremix"
         },
         {
-            Text = "󰍹    Displays",
+            Text = "Displays",
+            Icon = "󰍹",
             Value = "nosarch-launch-tui hyprmoncfg"
         },
         {
-            Text = "󱐋    Power Profiles",
-            Value = "walker -m menus:power-profiles"
+            Text = "Power Profiles",
+            Icon = "󱐋",
+            SubMenu = "power-profiles"
         },
         {
-            Text = "󰋑    Wellbeing",
-            Value = "walker -m menus:wellbeing"
+            Text = "Wellbeing",
+            Icon = "󰋑",
+            SubMenu = "wellbeing"
         },
     }
 end

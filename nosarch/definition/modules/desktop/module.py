@@ -19,6 +19,25 @@ _NVIDIA_VENDORS: set[str] = {
 }
 
 
+# The `Name` of each Lua menu, which is not always its filename.
+_LAUNCHER_MENUS: tuple[str, ...] = (
+    "capture",
+    "help",
+    "home",
+    "installing",
+    "main",
+    "packages",
+    "power-profiles",
+    "record",
+    "restart",
+    "security",
+    "session",
+    "settings",
+    "share",
+    "wellbeing",
+)
+
+
 class DesktopModule(nosarch.engine.Module):
     def __init__(self, user_config_reader: UserConfigReader) -> None:
         super().__init__(name="desktop")
@@ -117,6 +136,7 @@ class DesktopModule(nosarch.engine.Module):
                 "/.config/walker/config.toml",
                 "/.config/walker/themes/nosarch/layout.xml",
                 "/.config/walker/themes/nosarch/style.css",
+                "/.config/walker/themes/nosarch-apps/style.css",
                 "/.config/waybar/config.jsonc",
                 "/.config/xdg-desktop-portal/portals.conf",
             )
@@ -128,6 +148,7 @@ class DesktopModule(nosarch.engine.Module):
                 "/.config/btop/btop.conf",
                 "/.config/elephant/menus/capture.lua",
                 "/.config/elephant/menus/help.lua",
+                "/.config/elephant/menus/home.lua",
                 "/.config/elephant/menus/installing.lua",
                 "/.config/elephant/menus/main.lua",
                 "/.config/elephant/menus/packages.lua",
@@ -159,6 +180,20 @@ class DesktopModule(nosarch.engine.Module):
                 "/.config/waybar/style.css",  # waybar's stylesheet reloads on its own, `reload_style_on_change` is set.
             )
         )
+
+        # Walker only loads item_<provider>.xml, so each provider in the default search gets the same row.
+        row: File = self._userhome_dotfiles.files("/.config/walker/themes/nosarch/item.xml").popitem()[1]
+        apps_row: str = "/.config/walker/themes/nosarch/item_desktopapplications.xml"
+        themes: str = f"/home/{self._username}/.config/walker/themes"
+        files.update({f"{themes}/nosarch/item_menus-{menu}.xml": row for menu in _LAUNCHER_MENUS})
+        files[f"{themes}/nosarch/item_websearch.xml"] = row
+        files.update(self._userhome_dotfiles.files(apps_row))
+        # The Applications menu has no use for the "Applications" under each app.
+        files[f"{themes}/nosarch-apps/item_desktopapplications.xml"] = row
+
+        # The Applications menu's theme shares the layout, and differs in its stylesheet and rows.
+        layout: File = files[f"/home/{self._username}/.config/walker/themes/nosarch/layout.xml"]
+        files[f"/home/{self._username}/.config/walker/themes/nosarch-apps/layout.xml"] = layout
 
         # ~/.local/ files
         files.update(

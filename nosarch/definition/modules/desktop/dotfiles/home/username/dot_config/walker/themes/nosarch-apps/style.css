@@ -1,0 +1,9 @@
+/* Managed by NosArch */
+
+/* The Applications menu's theme: a subtext under every app would only repeat the menu or describe the app. */
+@import url("../nosarch/style.css");
+
+.item-subtext {
+    font-size: 0px;
+    margin-top: 0;
+}

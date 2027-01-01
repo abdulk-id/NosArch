@@ -12,32 +12,39 @@ Action = "%VALUE%"
 function GetEntries()
     return {
         {
-            Text = "󰀻    Applications",
-            Value = "walker -m desktopapplications"
+            Text = "Applications",
+            Icon = "󰀻",
+            Value = "walker -m desktopapplications -t nosarch-apps"
         },
         {
-            Text = "    Capture",
-            Value = "walker -m menus:capture"
+            Text = "Capture",
+            Icon = "",
+            SubMenu = "capture"
         },
         {
-            Text = "    Share",
-            Value = "walker -m menus:share"
+            Text = "Share",
+            Icon = "",
+            SubMenu = "share"
         },
         {
-            Text = "    Packages",
-            Value = "walker -m menus:packages"
+            Text = "Packages",
+            Icon = "",
+            SubMenu = "packages"
         },
         {
-            Text = "    Settings",
-            Value = "walker -m menus:settings"
+            Text = "Settings",
+            Icon = "",
+            SubMenu = "settings"
         },
         {
-            Text = "󰋖    Help",
-            Value = "walker -m menus:help"
+            Text = "Help",
+            Icon = "󰋖",
+            SubMenu = "help"
         },
         {
-            Text = "    Session",
-            Value = "walker -m menus:session"
+            Text = "Session",
+            Icon = "",
+            SubMenu = "session"
         }
     }
 end

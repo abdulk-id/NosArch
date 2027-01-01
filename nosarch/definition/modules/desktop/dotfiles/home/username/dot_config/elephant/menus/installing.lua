@@ -48,7 +48,8 @@ function GetEntries()
     if #available == 0 then
         return {
             {
-                Text = "󰋗    No packaging methods available",
+                Text = "No packaging methods available",
+                Icon = "󰋗",
                 Value = "nosarch-launch-tui nosarch-package help",
             },
         }
@@ -68,7 +69,8 @@ function GetEntries()
                 end
 
                 table.insert(entries, {
-                    Text = method.icon .. "    " .. method.label,
+                    Text = method.label,
+                    Icon = method.icon,
                     Value = value,
                 })
             end

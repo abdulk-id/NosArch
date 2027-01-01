@@ -25,7 +25,8 @@ function GetEntries()
     if eyesight_reminders_enabled() then
         return {
             {
-                Text = "󰈉    Disable Eyesight reminders",
+                Text = "Disable Eyesight reminders",
+                Icon = "󰈉",
                 Value = "nosarch-wellbeing eyesight disable"
             }
         }
@@ -33,7 +34,8 @@ function GetEntries()
 
     return {
         {
-            Text = "󰈈    Enable Eyesight reminders",
+            Text = "Enable Eyesight reminders",
+            Icon = "󰈈",
             Value = "nosarch-wellbeing eyesight enable"
         }
     }

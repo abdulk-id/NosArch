@@ -11,23 +11,28 @@ Action = "%VALUE%"
 function GetEntries()
     return {
         {
-            Text = "󰐕    Install",
+            Text = "Install",
+            Icon = "󰐕",
             Value = "walker -m menus:installing"
         },
         {
-            Text = "    Update",
+            Text = "Update",
+            Icon = "",
             Value = "nosarch-launch-tui nosarch-package update"
         },
         {
-            Text = "󰭌    Remove",
+            Text = "Remove",
+            Icon = "󰭌",
             Value = "nosarch-launch-tui nosarch-package remove"
         },
         {
-            Text = "󰩹    Remove unused",
+            Text = "Remove unused",
+            Icon = "󰩹",
             Value = "nosarch-launch-tui nosarch-package remove-unused"
         },
         {
-            Text = "    Clean uninstalled package data",
+            Text = "Clean uninstalled package data",
+            Icon = "",
             Value = "nosarch-launch-tui nosarch-package cleanup"
         },
     }

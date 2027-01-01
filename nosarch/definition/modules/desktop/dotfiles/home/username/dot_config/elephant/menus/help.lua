@@ -11,7 +11,8 @@ Action = "%VALUE%"
 function GetEntries()
     return {
         {
-            Text = "󰜉    Restart service",
+            Text = "Restart service",
+            Icon = "󰜉",
             Value = "walker -m menus:restart"
         }
     }

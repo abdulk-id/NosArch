@@ -11,23 +11,28 @@ Action = "%VALUE%"
 function GetEntries()
     return {
         {
-            Text = "󰤥    Wi-Fi",
+            Text = "Wi-Fi",
+            Icon = "󰤥",
             Value = "nosarch-restart wifi"
         },
         {
-            Text = "    Bluetooth",
+            Text = "Bluetooth",
+            Icon = "",
             Value = "nosarch-restart bluetooth"
         },
         {
-            Text = "󱔓    Waybar",
+            Text = "Waybar",
+            Icon = "󱔓",
             Value = "nosarch-restart waybar"
         },
         {
-            Text = "󰖔    Hyprsunset",
+            Text = "Hyprsunset",
+            Icon = "󰖔",
             Value = "nosarch-restart hyprsunset"
         },
         {
-            Text = "󰌧    Launcher",
+            Text = "Launcher",
+            Icon = "󰌧",
             Value = "nosarch-restart launcher"
         }
     }

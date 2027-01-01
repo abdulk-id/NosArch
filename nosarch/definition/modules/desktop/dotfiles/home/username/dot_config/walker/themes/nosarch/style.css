@@ -169,8 +169,11 @@ child:selected .item-box {
     opacity: 0.75;
 }
 
+/* Glyph icons take the same column as app icons, so every label starts at the same place. */
 .item-image-text {
-    font-size: 28px;
+    font-size: 18px;
+    min-width: 24px;
+    margin-right: 14px;
 }
 
 .calc .item-text {

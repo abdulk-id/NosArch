@@ -32,13 +32,11 @@ function GetEntries()
         local is_current = profile_name == current
         local display_name = profile_name:gsub("^%l", string.upper):gsub("-", " ")
 
-        if is_current then
-            display_name = "✓ " .. display_name
-        end
-
         -- The daemon lists the slowest first, the menu the fastest.
         table.insert(entries, 1, {
             Text = display_name,
+            -- Every profile has an icon, so their labels line up. The current one is ticked.
+            Icon = is_current and "✓" or "󱐋",
             Value = profile_name,
             state = is_current and { "current" } or nil,
         })

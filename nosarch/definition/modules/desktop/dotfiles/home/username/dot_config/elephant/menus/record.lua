@@ -11,15 +11,18 @@ Action = "%VALUE%"
 function GetEntries()
     return {
         {
-            Text = "    Record screen",
+            Text = "Record screen",
+            Icon = "",
             Value = "sleep 0.2s; nosarch-record start --record-output"
         },
         {
-            Text = "    Record Screen with Camera and Mic",
+            Text = "Record Screen with Camera and Mic",
+            Icon = "",
             Value = "sleep 0.2s; nosarch-record start --record-output --record-input --show-webcam"
         },
         {
-            Text = "    Stop Recording",
+            Text = "Stop Recording",
+            Icon = "",
             Value = "nosarch-record stop"
         }
     }

@@ -118,6 +118,7 @@ class DesktopModule(nosarch.engine.Module):
                 "/.config/walker/themes/nosarch/item_desktopapplications.xml",
                 "/.config/walker/themes/nosarch/layout.xml",
                 "/.config/walker/themes/nosarch/style.css",
+                "/.config/walker/themes/nosarch-apps/style.css",
                 "/.config/waybar/config.jsonc",
                 "/.config/xdg-desktop-portal/portals.conf",
             )
@@ -160,6 +161,10 @@ class DesktopModule(nosarch.engine.Module):
                 "/.config/waybar/style.css",  # waybar's stylesheet reloads on its own, `reload_style_on_change` is set.
             )
         )
+
+        # The Applications menu's theme differs from the main one in its stylesheet only.
+        layout: File = files[f"/home/{self._username}/.config/walker/themes/nosarch/layout.xml"]
+        files[f"/home/{self._username}/.config/walker/themes/nosarch-apps/layout.xml"] = layout
 
         # ~/.local/ files
         files.update(

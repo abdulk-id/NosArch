@@ -25,7 +25,8 @@ function GetEntries()
     if firewall_enabled() then
         return {
             {
-                Text = "󰟾    Disable Firewall",
+                Text = "Disable Firewall",
+                Icon = "󰟾",
                 Value = "nosarch-security firewall disable"
             }
         }
@@ -33,7 +34,8 @@ function GetEntries()
 
     return {
         {
-            Text = "󱨑    Enable Firewall",
+            Text = "Enable Firewall",
+            Icon = "󱨑",
             Value = "nosarch-security firewall enable"
         }
     }

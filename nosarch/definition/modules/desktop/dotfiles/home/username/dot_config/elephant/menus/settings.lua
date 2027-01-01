@@ -11,31 +11,38 @@ Action = "%VALUE%"
 function GetEntries()
     return {
         {
-            Text = "󰤨    Network",
+            Text = "Network",
+            Icon = "󰤨",
             Value = "nosarch-launch-tui nmtui"
         },
         {
-            Text = "    Bluetooth",
+            Text = "Bluetooth",
+            Icon = "",
             Value = "nosarch-launch-tui bluetui"
         },
         {
-            Text = "󰒃    Security",
+            Text = "Security",
+            Icon = "󰒃",
             Value = "walker -m menus:security"
         },
         {
-            Text = "    Audio",
+            Text = "Audio",
+            Icon = "",
             Value = "nosarch-launch-tui wiremix"
         },
         {
-            Text = "󰍹    Displays",
+            Text = "Displays",
+            Icon = "󰍹",
             Value = "nosarch-launch-tui hyprmoncfg"
         },
         {
-            Text = "󱐋    Power Profiles",
+            Text = "Power Profiles",
+            Icon = "󱐋",
             Value = "walker -m menus:power-profiles"
         },
         {
-            Text = "󰋑    Wellbeing",
+            Text = "Wellbeing",
+            Icon = "󰋑",
             Value = "walker -m menus:wellbeing"
         },
     }

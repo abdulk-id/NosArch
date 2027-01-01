@@ -34,19 +34,8 @@ anchor_right = true
 "websearch" = { input = "Search Web", list = "No Options Found" }
 "clipboard" = { input = "Clipboard", list = "Clipboard Empty" }
 
-"menus:capture" = { input = "Capture...", list = "No Options Found" }
-"menus:share" = { input = "Share...", list = "No Options Found" }
-"menus:packages" = { input = "Manage packages", list = "No Options Found" }
-"menus:settings" = { input = "Configure", list = "No Settings Found" }
-"menus:session" = { input = "Manage session", list = "No Options Found" }
-"menus:help" = { input = "Help", list = "No Options Found" }
-"menus:restart" = { input = "Restart", list = "No Options Found" }
 
-"menus:installing" = { input = "Install packages", list = "No Options Found" }
 
-"menus:security" = { input = "Security", list = "No Options Found" }
-"menus:power-profiles" = { input = "Select Power profile", list = "No Power Profiles Found" }
-"menus:wellbeing" = { input = "Wellbeing", list = "No Options Found" }
 
 [keybinds]
 close = ["Escape"]

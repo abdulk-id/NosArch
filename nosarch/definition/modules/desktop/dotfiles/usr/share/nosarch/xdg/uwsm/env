@@ -1,0 +1,5 @@
+# Managed by NosArch
+
+# The login shell only adds this in .bashrc after its interactive check, so the graphical session
+# lacked it. AppImages are linked into it.
+export PATH="$HOME/.local/bin:$PATH"

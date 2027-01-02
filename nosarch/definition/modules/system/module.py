@@ -85,6 +85,8 @@ class SystemModule(nosarch.engine.Module):
             )
         )
         files.update(self._dotfiles.files("/etc/profile.d/nosarch.sh", permissions=0o644))
+        # A user's ~/.gitconfig is read after this one, so what it sets wins.
+        files.update(self._dotfiles.files("/etc/gitconfig"))
 
         if self._swapfile_enabled:
             files.update(self._dotfiles.files("/etc/systemd/system/swap-swapfile.swap"))
@@ -174,9 +176,8 @@ class SystemModule(nosarch.engine.Module):
         )
 
         # ~/ files
-        files.update(
-            self._userhome_dotfiles.files("/.config/yay/config.json", "/.bash_profile", "/.bashrc", "/.gitconfig")
-        )
+        # The bash files stay in home: /etc/bash.bashrc belongs to the bash package, and reads no directory of drop-ins.
+        files.update(self._userhome_dotfiles.files("/.config/yay/config.json", "/.bash_profile", "/.bashrc"))
 
         return files
 

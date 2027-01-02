@@ -1,0 +1,5 @@
+# Managed by NosArch
+
+min_score = 50
+# Read before ~/.config/elephant/menus, so a menu of yours replaces the one of the same name here.
+paths = ["/usr/share/nosarch/elephant/menus"]

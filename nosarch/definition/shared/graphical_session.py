@@ -7,10 +7,13 @@ import nosarch.engine
 _SESSION_ENV_KEYS: tuple[str, ...] = (
     "DBUS_SESSION_BUS_ADDRESS",
     "DISPLAY",
+    "HYPRLAND_CONFIG",
     "HYPRLAND_INSTANCE_SIGNATURE",
     "PATH",
     "WAYLAND_DISPLAY",
     "XAUTHORITY",
+    # An app started here, such as walker, finds NosArch's config through it.
+    "XDG_CONFIG_DIRS",
     "XDG_RUNTIME_DIR",
     "XDG_SESSION_TYPE",
 )

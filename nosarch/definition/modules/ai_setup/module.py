@@ -2,6 +2,7 @@ from typing import override
 
 import nosarch.definition.shared.apply
 import nosarch.definition.shared.dotfiles
+import nosarch.definition.shared.paths
 import nosarch.engine
 from nosarch.definition.user_config import UserConfigReader
 from nosarch.engine import File
@@ -18,10 +19,8 @@ class AISetupModule(nosarch.engine.Module):
         self._apps: list[str] = self._user_config.setups.ai.apps
         self._control_planes: list[str] = self._user_config.setups.ai.control_planes
 
-        self._userhome_dotfiles: nosarch.definition.shared.dotfiles.UserhomeDotfiles = (
-            nosarch.definition.shared.dotfiles.UserhomeDotfiles(
-                nosarch.definition.shared.dotfiles.beside(__file__), self._username
-            )
+        self._dotfiles: nosarch.definition.shared.dotfiles.Dotfiles = nosarch.definition.shared.dotfiles.Dotfiles(
+            nosarch.definition.shared.dotfiles.beside(__file__)
         )
 
     @override
@@ -34,8 +33,9 @@ class AISetupModule(nosarch.engine.Module):
 
         if "t3code-desktop" in self._control_planes:
             files.update(
-                self._userhome_dotfiles.files(
-                    "/.config/hypr/app-permissions/t3code.lua", "/.config/hypr/binds/t3code.lua"
+                self._dotfiles.files(
+                    f"{nosarch.definition.shared.paths.HYPR_DIR}/app-permissions/t3code.lua",
+                    f"{nosarch.definition.shared.paths.HYPR_DIR}/binds/t3code.lua",
                 )
             )
 
@@ -43,7 +43,7 @@ class AISetupModule(nosarch.engine.Module):
 
     @override
     def on_change(self, changes: nosarch.engine.Changes) -> None:
-        if changes.files_changed_in_dirs(f"/home/{self._username}/.config/hypr"):
+        if changes.files_changed_in_dirs(nosarch.definition.shared.paths.HYPR_DIR):
             nosarch.definition.shared.apply.reload_hyprland()
 
     @pacman.packages

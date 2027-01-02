@@ -2,6 +2,7 @@ from typing import override
 
 import nosarch.definition.shared.apply
 import nosarch.definition.shared.dotfiles
+import nosarch.definition.shared.paths
 import nosarch.engine
 from nosarch.definition.user_config import UserConfigReader
 from nosarch.engine import File
@@ -18,11 +19,6 @@ class GamingSetupModule(nosarch.engine.Module):
         self._dotfiles: nosarch.definition.shared.dotfiles.Dotfiles = nosarch.definition.shared.dotfiles.Dotfiles(
             nosarch.definition.shared.dotfiles.beside(__file__)
         )
-        self._userhome_dotfiles: nosarch.definition.shared.dotfiles.UserhomeDotfiles = (
-            nosarch.definition.shared.dotfiles.UserhomeDotfiles(
-                nosarch.definition.shared.dotfiles.beside(__file__), self._username
-            )
-        )
 
     @override
     def files(self) -> dict[str, File]:
@@ -36,15 +32,14 @@ class GamingSetupModule(nosarch.engine.Module):
             )
         )
         files.update(self._dotfiles.files("/usr/share/wayland-sessions/nosarch/steam-big-picture.desktop"))
-        files.update(self._userhome_dotfiles.files("/.config/hypr/app-windows/steam.lua"))
-        files.update(self._userhome_dotfiles.files("/.local/bin/steamos-session-select", permissions=0o754))
-        # 0o754 - Make executable
+        files.update(self._dotfiles.files(f"{nosarch.definition.shared.paths.HYPR_DIR}/app-windows/steam.lua"))
+        files.update(self._dotfiles.files("/usr/local/bin/steamos-session-select", permissions=0o755))
 
         return files
 
     @override
     def on_change(self, changes: nosarch.engine.Changes) -> None:
-        if changes.files_changed_in_dirs(f"/home/{self._username}/.config/hypr"):
+        if changes.files_changed_in_dirs(nosarch.definition.shared.paths.HYPR_DIR):
             nosarch.definition.shared.apply.reload_hyprland()
 
         # Read at boot. Unloading xpad while a controller is in use is not safe, so a change waits for reboot.

@@ -56,9 +56,7 @@ def test_default_editor(editors: list[str], expected: str) -> None:
 
 
 def test_editor_is_not_hardcoded() -> None:
-    dev_conf: Path = Path(
-        "nosarch/definition/modules/dev_setup/dotfiles/home/username/dot_config/environment.d/dev.conf"
-    )
+    dev_conf: Path = Path("nosarch/definition/modules/dev_setup/dotfiles/usr/lib/environment.d/30-nosarch-dev.conf")
     text: str = dev_conf.read_text()
     assert "zeditor" not in text
     assert "EDITOR=%EDITOR%" in text
@@ -67,7 +65,10 @@ def test_editor_is_not_hardcoded() -> None:
 
 def test_mise_is_left_alone_for_an_unrelated_change(commands: list[list[str]]) -> None:
     changes: nosarch.engine.Changes = nosarch.engine.Changes()
-    changes.changed_files = {f"{_HOME}/.config/hypr/app-windows/jetbrains.lua", f"{_HOME}/.config/zed/settings.json"}
+    changes.changed_files = {
+        "/usr/share/nosarch/xdg/hypr/app-windows/jetbrains.lua",
+        f"{_HOME}/.config/zed/settings.json",
+    }
 
     _module(["zed"]).on_change(changes)
 

@@ -1,7 +1,8 @@
 # Managed by NosArch
 
 # Dynamic theme colors
-config-file = ?"~/.config/ghostty/theme.conf"
+# Put your own settings in ~/.config/ghostty/config.ghostty. It is read after this file, so it wins.
+theme = /usr/share/nosarch/ghostty/theme
 
 # Font
 font-family = "%MONOSPACE_FONT%"

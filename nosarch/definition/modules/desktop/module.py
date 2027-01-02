@@ -20,6 +20,25 @@ _NVIDIA_VENDORS: set[str] = {
 }
 
 
+# The `Name` of each Lua menu, which is not always its filename.
+_LAUNCHER_MENUS: tuple[str, ...] = (
+    "capture",
+    "help",
+    "home",
+    "installing",
+    "main",
+    "packages",
+    "power-profiles",
+    "record",
+    "restart",
+    "security",
+    "session",
+    "settings",
+    "share",
+    "wellbeing",
+)
+
+
 class DesktopModule(nosarch.engine.Module):
     def __init__(self, user_config_reader: UserConfigReader) -> None:
         super().__init__(name="desktop")
@@ -133,6 +152,7 @@ class DesktopModule(nosarch.engine.Module):
                 f"{config}/walker/config.toml",
                 f"{config}/walker/themes/nosarch/layout.xml",
                 f"{config}/walker/themes/nosarch/style.css",
+                f"{config}/walker/themes/nosarch-apps/style.css",
                 "/usr/share/nosarch/layered/waybar/config.jsonc",
                 f"{config}/xdg-desktop-portal/portals.conf",
             )
@@ -156,6 +176,7 @@ class DesktopModule(nosarch.engine.Module):
                 f"{config}/xdg-terminals.list",
                 "/usr/share/nosarch/elephant/menus/capture.lua",
                 "/usr/share/nosarch/elephant/menus/help.lua",
+                "/usr/share/nosarch/elephant/menus/home.lua",
                 "/usr/share/nosarch/elephant/menus/installing.lua",
                 "/usr/share/nosarch/elephant/menus/main.lua",
                 "/usr/share/nosarch/elephant/menus/packages.lua",
@@ -172,6 +193,18 @@ class DesktopModule(nosarch.engine.Module):
                 "/usr/share/nosarch/layered/waybar/style.css",
             )
         )
+        # Walker only loads item_<provider>.xml, so each provider in the default search gets the same row.
+        themes: str = f"{config}/walker/themes"
+        row: File = self._dotfiles.files(f"{themes}/nosarch/item.xml").popitem()[1]
+        files.update({f"{themes}/nosarch/item_menus-{menu}.xml": row for menu in _LAUNCHER_MENUS})
+        files[f"{themes}/nosarch/item_websearch.xml"] = row
+        files.update(self._dotfiles.files(f"{themes}/nosarch/item_desktopapplications.xml"))
+        # The Applications menu has no use for the "Applications" under each app.
+        files[f"{themes}/nosarch-apps/item_desktopapplications.xml"] = row
+
+        # The Applications menu's theme shares the layout, and differs in its stylesheet and rows.
+        files[f"{themes}/nosarch-apps/layout.xml"] = files[f"{themes}/nosarch/layout.xml"]
+
         files.update(
             {
                 f"{config}/mimeapps.list": File(

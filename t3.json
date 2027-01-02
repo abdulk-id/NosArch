@@ -1,5 +1,25 @@
 {
     "$schema": "https://t3.codes/schema/t3.json",
     "iconPath": "assets/icon/nosarch.png",
-    "defaultThreadEnvMode": "worktree"
+    "defaultThreadEnvMode": "worktree",
+    "scripts": [
+        {
+            "name": "Dry Run Definition",
+            "icon": "test",
+            "command": "mise dryrun",
+            "runOnWorktreeCreate": false,
+            "runOnSettle": false,
+            "stopOnSettle": false,
+            "async": false
+        },
+        {
+            "name": "Apply Definition",
+            "icon": "play",
+            "command": "mise apply",
+            "runOnWorktreeCreate": false,
+            "runOnSettle": false,
+            "stopOnSettle": false,
+            "async": false
+        }
+    ]
 }

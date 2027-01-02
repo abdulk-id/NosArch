@@ -18,7 +18,6 @@ keybind_symbols = true            # render keybind hints with key symbols (e.g. 
 resume_last_query = false         # open walker with the last query in place
 actions_as_menu = false           # display all possible actions in a submenu
 autoplay_videos = false           # auto-play video previews
-ext_background_effect_blur = true # request the compositor to blur behind the box-wrapper via ext-background-effect-v1 (compositor must support it)
 
 [shell]
 exclusive_zone = -1
@@ -29,25 +28,14 @@ anchor_left = true
 anchor_right = true
 
 [placeholders]
-"default" = { input = "  Search...", list = "No Results" }
+"default" = { input = "Search...", list = "No Results" }
 "desktopapplications" = { input = "Launch...", list = "No Applications" }
 "files" = { input = "Browse Files", list = "No Files Found" }
 "websearch" = { input = "Search Web", list = "No Options Found" }
 "clipboard" = { input = "Clipboard", list = "Clipboard Empty" }
 
-"menus:capture" = { input = "Capture...", list = "No Options Found" }
-"menus:share" = { input = "Share...", list = "No Options Found" }
-"menus:packages" = { input = "Manage packages", list = "No Options Found" }
-"menus:settings" = { input = "Configure", list = "No Settings Found" }
-"menus:session" = { input = "Manage session", list = "No Options Found" }
-"menus:help" = { input = "Help", list = "No Options Found" }
-"menus:restart" = { input = "Restart", list = "No Options Found" }
 
-"menus:installing" = { input = "Install packages", list = "No Options Found" }
 
-"menus:security" = { input = "Security", list = "No Options Found" }
-"menus:power-profiles" = { input = "Select Power profile", list = "No Power Profiles Found" }
-"menus:wellbeing" = { input = "Wellbeing", list = "No Options Found" }
 
 [keybinds]
 close = ["Escape"]

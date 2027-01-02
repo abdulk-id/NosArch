@@ -2,6 +2,12 @@
 
 NosArch is in the early stages and its conventions are still evolving.
 
+Issues are for bugs. Take ideas and questions to [Discussions](https://github.com/abdulk-id/NosArch/discussions).
+
+## Working on NosArch
+
+See [development](docs/operations/development.md) for setup and testing, and [releasing](docs/operations/release.md).
+
 ## Commit Messages
 
 Write commit messages in the following format: `Area: Action summary`
@@ -19,7 +25,3 @@ All recognised areas:
 - `Repo`: Repository changes such as documentation, repo config files (`.gitignore` etc.), `opencode.jsonc` etc.
 
 Add an area here before using a new one.
-
-## Working on NosArch
-
-See [development](docs/operations/development.md) for setup and testing, and [releasing](docs/operations/release.md).

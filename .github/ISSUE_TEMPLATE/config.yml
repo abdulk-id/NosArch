@@ -1,0 +1,9 @@
+# Issues are for bugs. Blank issues are off, so everything else is sent to Discussions.
+blank_issues_enabled: false
+contact_links:
+  - name: Idea or change request
+    url: https://github.com/abdulk-id/NosArch/discussions/categories/ideas
+    about: Suggest a new feature or a change to an existing one in Discussions.
+  - name: Question or help
+    url: https://github.com/abdulk-id/NosArch/discussions/categories/q-a
+    about: Ask in Discussions. Issues are only for bugs.

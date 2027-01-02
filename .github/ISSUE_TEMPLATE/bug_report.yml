@@ -1,0 +1,36 @@
+name: Bug report
+description: Something isn't working
+labels: [bug]
+body:
+  - type: checkboxes
+    id: checks
+    attributes:
+        label: Before submitting
+        options:
+        - label: This is a bug. Ideas and questions go in Discussions.
+          required: true
+        - label: I searched the existing issues and did not find a duplicate.
+          required: true
+  - type: input
+    id: system-details
+    attributes:
+        label: System details
+        placeholder: e.g. AMD 9950X, NVIDIA 5090
+    validations:
+        required: true
+  - type: input
+    id: nosarch-version
+    attributes:
+        label: NosArch version
+        description: The output of `pacman -Q nosarch`.
+        placeholder: e.g. nosarch 0.1.0-1
+    validations:
+        required: true
+  - type: textarea
+    id: problem
+    attributes:
+        label: What's wrong?
+        description: Describe the problem. Add steps to recreate it if possible. Add output from `nosarch-apply --debug` or `journalctl` if possible.
+            Remove any private information from logs.
+    validations:
+        required: true

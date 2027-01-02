@@ -79,6 +79,10 @@ def test_home_files_are_only_those_with_no_system_place(build: Build) -> None:
     found: set[str] = {target.removeprefix(home) for _, target, _, _ in _declared(build()) if target.startswith(home)}
     found = {path for path in found if not path.startswith(".local/share/nosarch/current-theme/")}
     assert sorted(found) == [
+        ".bash_profile",
+        ".bashrc",  # Only /etc/bash.bashrc is system-wide, and the bash package owns it. Users add to ~/.bashrc.d
+        ".bashrc.d/dev.bashrc",
+        ".bashrc.d/homebrew.bashrc",
         ".config/btop/btop.conf",  # btop has no system-wide config
         ".config/ghostty/config",  # Nor has Ghostty. The user's config.ghostty is read after it
         ".config/hypr/xdph.conf",  # The portal reads only this path

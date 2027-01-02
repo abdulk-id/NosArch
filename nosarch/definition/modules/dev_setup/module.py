@@ -127,15 +127,14 @@ class DevSetupModule(nosarch.engine.Module):
         # ~/ files
         files.update(
             self._userhome_dotfiles.files(
+                "/.bashrc.d/dev.bashrc",
                 "/Codespace/Language-Tooling/.npmrc",
                 "/Codespace/Language-Tooling/.trackerignore",
                 "/Codespace/Tries/.trackerignore",
             )
         )
 
-        files.update(
-            self._dotfiles.files("/usr/share/nosarch/bash/dev.bashrc", "/usr/lib/environment.d/30-nosarch-dev.conf")
-        )
+        files.update(self._dotfiles.files("/usr/lib/environment.d/30-nosarch-dev.conf"))
 
         if "jetbrains" in self._editors:
             files.update(self._dotfiles.files(f"{nosarch.definition.shared.paths.HYPR_DIR}/app-windows/jetbrains.lua"))

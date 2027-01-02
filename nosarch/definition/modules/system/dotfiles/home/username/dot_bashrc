@@ -1,8 +1,10 @@
-# shellcheck shell=bash
 # Managed by NosArch
 #
-# NosArch's shell settings, sourced by /etc/bash.bashrc. ~/.bashrc runs afterwards, so what it sets wins. The prompt is
-# set before each command line, so to use your own PS1 also `unset PROMPT_COMMAND`.
+# ~/.bashrc
+#
+
+# If not running interactively, don't do anything
+[[ $- != *i* ]] && return
 
 alias ls='ls --color=auto'
 alias grep='grep --color=auto'
@@ -40,7 +42,6 @@ __set_prompt1() {
 
 PROMPT_COMMAND=__set_prompt1
 PS2="${GREEN}>${RESET} "
-
 
 
 # Source all `.bashrc` files in `~/.bashrc.d/`

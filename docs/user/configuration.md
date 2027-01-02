@@ -14,7 +14,7 @@ Write only what you want to change.
 | SwayNC styling | `~/.config/swaync/style.css` |
 | SwayOSD styling | `~/.config/swayosd/style.css` |
 | Ghostty | `~/.config/ghostty/config.ghostty` |
-| Bash | `~/.bashrc`, `~/.bashrc.d/*.bashrc` |
+| Bash | `~/.bashrc.d/*.bashrc`, in a file of your own |
 | Git | `~/.gitconfig` |
 | Session variables | `~/.config/environment.d/*.conf`, `~/.config/uwsm/env` |
 | systemd user units | a drop-in in `~/.config/systemd/user/<unit>.d/` |
@@ -44,7 +44,8 @@ To use your own Hyprland config instead of NosArch's, set `HYPRLAND_CONFIG` to i
 
 ### Bash
 
-NosArch sets the prompt before every command line. To use your own `PS1`, also `unset PROMPT_COMMAND`.
+`~/.bashrc` is NosArch's and gets overwritten, and it loads your files in `~/.bashrc.d/`. NosArch sets the prompt before
+every command line, so to use your own `PS1`, also `unset PROMPT_COMMAND`.
 
 ## Your file replaces NosArch's
 
@@ -59,6 +60,6 @@ These apps read one file of each name. Copy NosArch's file from `/usr/share/nosa
 
 ## Still written into your home folder
 
-These apps have no other place to read from, so `mise apply` overwrites them: `~/.config/btop/btop.conf`,
-`~/.config/ghostty/config`, `~/.config/hypr/xdph.conf`, `~/.config/obsidian/user-flags.conf` and
+These have no other place to go, so `mise apply` overwrites them: `~/.bashrc`, `~/.bash_profile`, NosArch's files in
+`~/.bashrc.d/`, `~/.config/btop/btop.conf`, `~/.config/ghostty/config`, `~/.config/hypr/xdph.conf`, `~/.config/obsidian/user-flags.conf` and
 `~/.config/yay/config.json`.

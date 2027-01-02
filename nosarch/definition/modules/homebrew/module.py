@@ -42,7 +42,11 @@ class HomebrewModule(nosarch.engine.Module):
             + 'eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"'
         )
 
-        return files | {"/usr/share/nosarch/bash/homebrew.bashrc": File(content=homebrew_bashrc_contents, owner="root")}
+        return files | {
+            f"/home/{self._username}/.bashrc.d/homebrew.bashrc": File(
+                content=homebrew_bashrc_contents, owner=f"{self._username}"
+            )
+        }
 
     @pacman.packages
     def brew_prereqs(self) -> set[str]:

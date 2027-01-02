@@ -1,0 +1,6 @@
+# Managed by NosArch
+#
+# ~/.bash_profile
+#
+
+[[ -f ~/.bashrc ]] && . ~/.bashrc

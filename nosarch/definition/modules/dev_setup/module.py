@@ -4,6 +4,7 @@ from typing import override
 import nosarch.definition.shared.apply
 import nosarch.definition.shared.dotfiles
 import nosarch.definition.shared.leftovers
+import nosarch.definition.shared.paths
 import nosarch.engine
 import nosarch.engine.output
 from nosarch.definition.user_config import UserConfigReader
@@ -67,12 +68,10 @@ class DevSetupModule(nosarch.engine.Module):
 
     @override
     def on_change(self, changes: nosarch.engine.Changes) -> None:
-        home: str = f"/home/{self._username}"
-
-        if changes.files_changed_in_dirs(f"{home}/.config/hypr"):
+        if changes.files_changed_in_dirs(nosarch.definition.shared.paths.HYPR_DIR):
             nosarch.definition.shared.apply.reload_hyprland()
 
-        if changes.files_changed_in_dirs(f"{home}/.config/environment.d"):
+        if changes.files_changed_in_dirs("/usr/lib/environment.d"):
             # Read by `systemd-environment-d-generator` when the user manager starts.
             nosarch.definition.shared.apply.request_logout("development environment variables")
 
@@ -128,24 +127,26 @@ class DevSetupModule(nosarch.engine.Module):
         # ~/ files
         files.update(
             self._userhome_dotfiles.files(
-                "/.bashrc.d/dev.bashrc",
-                "/.config/environment.d/dev.conf",
                 "/Codespace/Language-Tooling/.npmrc",
                 "/Codespace/Language-Tooling/.trackerignore",
                 "/Codespace/Tries/.trackerignore",
             )
         )
 
+        files.update(
+            self._dotfiles.files("/usr/share/nosarch/bash/dev.bashrc", "/usr/lib/environment.d/30-nosarch-dev.conf")
+        )
+
         if "jetbrains" in self._editors:
-            files.update(self._userhome_dotfiles.files("/.config/hypr/app-windows/jetbrains.lua"))
+            files.update(self._dotfiles.files(f"{nosarch.definition.shared.paths.HYPR_DIR}/app-windows/jetbrains.lua"))
 
         if "zed" in self._editors:
-            files.update(self._userhome_dotfiles.files("/.config/hypr/app-windows/zed.lua"))
+            files.update(self._dotfiles.files(f"{nosarch.definition.shared.paths.HYPR_DIR}/app-windows/zed.lua"))
 
         # Hiding unneeded desktop entries
         files.update(
-            self._userhome_dotfiles.files(
-                "/.local/share/applications/cmake-gui.desktop", "/.local/share/applications/lstopo.desktop"
+            self._dotfiles.files(
+                "/usr/local/share/applications/cmake-gui.desktop", "/usr/local/share/applications/lstopo.desktop"
             )
         )
 

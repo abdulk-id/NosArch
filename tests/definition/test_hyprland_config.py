@@ -49,13 +49,60 @@ def _deploy(setup: nosarch.engine.Setup, root: Path) -> None:
             path.write_bytes(file.render(variables))
 
 
-@pytest.mark.parametrize("config", ["home/alice/.config/hypr/hyprland.lua", "usr/share/sddm/hyprland.lua"])
+_NOSARCH_CONFIG: str = "usr/share/nosarch/xdg/hypr/hyprland.lua"
+
+
+@pytest.mark.parametrize("config", [_NOSARCH_CONFIG, "usr/share/sddm/hyprland.lua"])
 def test_hyprland_accepts_the_config(config: str, build: Callable[..., nosarch.engine.Setup], tmp_path: Path) -> None:
     _deploy(build(), tmp_path)
 
     result: CompletedProcess[str] = _verify(tmp_path / config, tmp_path / "home" / "alice")
 
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def _user_file(home: Path, name: str, log: Path, body: str = "") -> None:
+    """A file in the user's ~/.config/hypr that appends its name to `log` when Hyprland runs it."""
+    path: Path = home / ".config" / "hypr" / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f'io.open("{log}", "a"):write("{name}\\n"):close()\n{body}', encoding="utf-8")
+
+
+def test_the_users_files_load_after_nosarchs(build: Callable[..., nosarch.engine.Setup], tmp_path: Path) -> None:
+    _deploy(build(), tmp_path)
+    home: Path = tmp_path / "home" / "alice"
+    log: Path = tmp_path / "loaded"
+    # Every name loads, `hyprland.lua` included, and hyprmoncfg's monitor rules come after all of them, once.
+    _user_file(home, "hyprmoncfg-monitors.lua", log)
+    _user_file(home, "hyprland.lua", log)
+    _user_file(home, "my-custom-input.lua", log, 'hl.config({ input = { kb_layout = "de" } })\n')
+    _user_file(
+        home,
+        "a.lua",
+        log,
+        # NosArch's input settings are already applied, so what the user sets replaces them.
+        'assert(hl.get_config("input.kb_layout") == "us", "loaded before NosArch")\n',
+    )
+
+    result: CompletedProcess[str] = _verify(tmp_path / _NOSARCH_CONFIG, home)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert log.read_text().split() == ["a.lua", "hyprland.lua", "my-custom-input.lua", "hyprmoncfg-monitors.lua"]
+
+
+def test_a_broken_user_file_does_not_stop_the_others(
+    build: Callable[..., nosarch.engine.Setup], tmp_path: Path
+) -> None:
+    _deploy(build(), tmp_path)
+    home: Path = tmp_path / "home" / "alice"
+    log: Path = tmp_path / "loaded"
+    _user_file(home, "a.lua", log, "this is not Lua\n")
+    _user_file(home, "b.lua", log)
+
+    result: CompletedProcess[str] = _verify(tmp_path / _NOSARCH_CONFIG, home)
+
+    assert result.returncode != 0
+    assert log.read_text().split() == ["b.lua"]
 
 
 def test_a_mistake_fails_the_check(tmp_path: Path) -> None:

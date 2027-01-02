@@ -1,0 +1,81 @@
+#!/bin/sh
+# Managed by NosArch
+# nosarch:summary=Start an app with your config layered over NosArch's
+
+# These apps read one file of a kind, so yours would replace NosArch's. Each is handed a generated file that loads
+# NosArch's and then yours. Yours is picked up if it exists when the app starts: restart the app after creating it.
+
+set -eu
+
+SYSTEM="/usr/share/nosarch/layered"
+USER_CONFIG="${XDG_CONFIG_HOME:-${HOME}/.config}"
+
+show_help() {
+    cat <<EOF
+Usage:
+    nosarch-layered <app> [arguments]
+
+Apps:
+    waybar                  ~/.config/waybar/config.jsonc (or config) and style.css
+    swaync                  ~/.config/swaync/style.css
+    swayosd                 ~/.config/swayosd/style.css
+
+Commands:
+    help                    Show this help message
+EOF
+}
+
+## === Features ===
+# Print a stylesheet that imports NosArch's, then yours. Later rules win.
+stylesheet() {
+    printf '@import "%s";\n' "${SYSTEM}/$1/style.css"
+    if [ -f "${USER_CONFIG}/$1/style.css" ]; then
+        printf '@import "%s";\n' "${USER_CONFIG}/$1/style.css"
+    fi
+}
+
+# Print a waybar config that includes yours, then NosArch's. Between includes, the first value of a key wins.
+# A config of yours holding several bars (a top-level array) cannot be merged this way.
+waybar_config() {
+    includes="\"${SYSTEM}/waybar/config.jsonc\""
+    for name in config config.jsonc; do
+        if [ -f "${USER_CONFIG}/waybar/${name}" ]; then
+            includes="\"${USER_CONFIG}/waybar/${name}\", ${includes}"
+            break
+        fi
+    done
+    printf '{ "include": [%s] }\n' "$includes"
+}
+
+## ===
+main() {
+    case "${1:-}" in
+        waybar|swaync|swayosd)
+            app=$1
+            shift
+            ;;
+        help|-h|--help)
+            show_help
+            return
+            ;;
+        *)
+            show_help >&2
+            return 2
+            ;;
+    esac
+
+    runtime="${XDG_RUNTIME_DIR:?}/nosarch"
+    mkdir --parents "$runtime"
+    stylesheet "$app" >"${runtime}/${app}.css"
+
+    case "$app" in
+        waybar)
+            waybar_config >"${runtime}/waybar.jsonc"
+            exec waybar --config "${runtime}/waybar.jsonc" --style "${runtime}/waybar.css" "$@"
+            ;;
+        swaync) exec swaync --style "${runtime}/swaync.css" "$@" ;;
+        swayosd) exec swayosd-server --style "${runtime}/swayosd.css" "$@" ;;
+    esac
+}
+
+main "$@"

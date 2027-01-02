@@ -85,6 +85,10 @@ class SystemModule(nosarch.engine.Module):
             )
         )
         files.update(self._dotfiles.files("/etc/profile.d/nosarch.sh", permissions=0o644))
+        # A user's ~/.gitconfig and ~/.bashrc are read after these, so what they set wins.
+        files.update(
+            self._dotfiles.files("/etc/gitconfig", "/etc/bash.bashrc", "/usr/share/nosarch/bash/00-nosarch.bashrc")
+        )
 
         if self._swapfile_enabled:
             files.update(self._dotfiles.files("/etc/systemd/system/swap-swapfile.swap"))
@@ -174,9 +178,7 @@ class SystemModule(nosarch.engine.Module):
         )
 
         # ~/ files
-        files.update(
-            self._userhome_dotfiles.files("/.config/yay/config.json", "/.bash_profile", "/.bashrc", "/.gitconfig")
-        )
+        files.update(self._userhome_dotfiles.files("/.config/yay/config.json"))
 
         return files
 

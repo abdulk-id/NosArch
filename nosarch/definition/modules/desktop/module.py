@@ -8,6 +8,7 @@ import nosarch.definition.shared.apply
 import nosarch.definition.shared.dotfiles
 import nosarch.definition.shared.hardware.chassis_type
 import nosarch.definition.shared.hardware.gpu_vendor
+import nosarch.definition.shared.paths
 import nosarch.engine
 from nosarch.definition.user_config import UserConfigReader
 from nosarch.engine import File
@@ -71,125 +72,136 @@ class DesktopModule(nosarch.engine.Module):
     @override
     def files(self) -> dict[str, File]:
         files: dict[str, File] = {}
+        config: str = nosarch.definition.shared.paths.CONFIG_DIR
+        hypr: str = nosarch.definition.shared.paths.HYPR_DIR
 
-        # ~/ files
-        files.update(self._userhome_dotfiles.files("/Templates/Textfile.txt"))
-
-        # ~/.config files that need a change applied after they are written
+        # ~/ files. Only what has no system-wide place: see `test_home_files_are_only_those_with_no_system_place`.
         files.update(
             self._userhome_dotfiles.files(
-                "/.config/environment.d/defaults.conf",
-                "/.config/hypr/app-windows/1password.lua",
-                "/.config/hypr/app-windows/bitwarden.lua",
-                "/.config/hypr/app-windows/browsers.lua",
-                "/.config/hypr/app-windows/chromium.lua",
-                "/.config/hypr/app-windows/core.lua",
-                "/.config/hypr/app-windows/firefox.lua",
-                "/.config/hypr/app-windows/localsend.lua",
-                "/.config/hypr/app-windows/qemu.lua",
-                "/.config/hypr/app-windows/spotify.lua",
-                "/.config/hypr/binds/hyprbinds.lua",
-                "/.config/hypr/binds/mediabinds.lua",
-                "/.config/hypr/binds/userbinds.lua",
-                "/.config/hypr/autostart.lua",
-                "/.config/hypr/hypridle.conf",
-                "/.config/hypr/hyprland.lua",
-                "/.config/hypr/hyprpaper.conf",
-                "/.config/hypr/hyprsunset.conf",
-                "/.config/hypr/input.lua",
-                "/.config/hypr/looknfeel.lua",
-                "/.config/hypr/permissions.lua",
-                "/.config/hypr/app-permissions/nosarch.lua",
-                "/.config/hypr/windows.lua",
-                "/.config/hypr/xdph.conf",
-                "/.config/swaync/config.json",
-                "/.config/swaync/style.css",
-                "/.config/swayosd/config.toml",
-                "/.config/swayosd/style.css",
-                "/.config/systemd/user/nosarch-eyesight-reminder.service",
-                "/.config/systemd/user/nosarch-eyesight-reminder.timer",
-                "/.config/systemd/user/elephant.service",
-                "/.config/systemd/user/swayosd.service",
-                "/.config/uwsm/env",
-                "/.config/uwsm/env-hyprland",
-                "/.config/uwsm/fcitx",
-                "/.config/uwsm/wayland",
-                "/.config/walker/config.toml",
-                "/.config/walker/themes/nosarch/layout.xml",
-                "/.config/walker/themes/nosarch/style.css",
-                "/.config/waybar/config.jsonc",
-                "/.config/xdg-desktop-portal/portals.conf",
-            )
-        )
-
-        # ~/.config files applied by the process that reads them
-        files.update(
-            self._userhome_dotfiles.files(
+                "/Templates/Textfile.txt",
                 "/.config/btop/btop.conf",
-                "/.config/elephant/menus/capture.lua",
-                "/.config/elephant/menus/help.lua",
-                "/.config/elephant/menus/installing.lua",
-                "/.config/elephant/menus/main.lua",
-                "/.config/elephant/menus/packages.lua",
-                "/.config/elephant/menus/power.lua",
-                "/.config/elephant/menus/record.lua",
-                "/.config/elephant/menus/restart.lua",
-                "/.config/elephant/menus/security.lua",
-                "/.config/elephant/menus/session.lua",
-                "/.config/elephant/menus/settings.lua",
-                "/.config/elephant/menus/share.lua",
-                "/.config/elephant/menus/wellbeing.lua",
-                "/.config/elephant/desktopapplications.toml",
-                "/.config/elephant/menus.toml",
-                "/.config/elephant/websearch.toml",
                 "/.config/ghostty/config",
-                "/.config/ghostty/theme.conf",
-                "/.config/gtk-3.0/settings.ini",
-                "/.config/gtk-4.0/settings.ini",
-                "/.config/hypr/.luarc.json",
-                "/.config/hypr/application-style.conf",
-                "/.config/hypr/hyprlock.conf",
-                "/.config/hypr/hyprqt6engine.conf",
-                "/.config/hypr/hyprtoolkit.conf",
-                "/.config/hyprland-preview-share-picker/config.yaml",
-                "/.config/hyprland-preview-share-picker/style.css",
-                "/.config/satty/config.toml",
-                "/.config/user-dirs.dirs",
-                "/.config/xdg-terminals.list",
-                "/.config/waybar/style.css",  # waybar's stylesheet reloads on its own, `reload_style_on_change` is set.
+                "/.config/hypr/xdph.conf",
             )
         )
 
-        # ~/.local/ files
+        # Where the session and login shells are told to read NosArch's config
         files.update(
-            self._userhome_dotfiles.files(
-                "/.local/share/applications/nosarch-appimage-installer.desktop",
-                "/.local/share/nautilus-python/extensions/localsend-share.py",
-                "/.local/share/nautilus-python/extensions/open-in-terminal.py",
+            self._dotfiles.files("/usr/lib/environment.d/10-nosarch-xdg.conf", "/etc/profile.d/nosarch-xdg.sh")
+        )
+
+        # Config that needs a change applied after it is written
+        files.update(
+            self._dotfiles.files(
+                "/usr/lib/environment.d/20-nosarch-defaults.conf",
+                f"{hypr}/app-windows/1password.lua",
+                f"{hypr}/app-windows/bitwarden.lua",
+                f"{hypr}/app-windows/browsers.lua",
+                f"{hypr}/app-windows/chromium.lua",
+                f"{hypr}/app-windows/core.lua",
+                f"{hypr}/app-windows/firefox.lua",
+                f"{hypr}/app-windows/localsend.lua",
+                f"{hypr}/app-windows/qemu.lua",
+                f"{hypr}/app-windows/spotify.lua",
+                f"{hypr}/binds/hyprbinds.lua",
+                f"{hypr}/binds/mediabinds.lua",
+                f"{hypr}/binds/userbinds.lua",
+                f"{hypr}/autostart.lua",
+                f"{hypr}/hypridle.conf",
+                f"{hypr}/hyprland.lua",
+                f"{hypr}/hyprpaper.conf",
+                f"{hypr}/hyprsunset.conf",
+                f"{hypr}/input.lua",
+                f"{hypr}/looknfeel.lua",
+                f"{hypr}/permissions.lua",
+                f"{hypr}/app-permissions/nosarch.lua",
+                f"{hypr}/windows.lua",
+                f"{config}/swaync/config.json",
+                "/usr/share/nosarch/layered/swaync/style.css",
+                f"{config}/swayosd/config.toml",
+                "/usr/share/nosarch/layered/swayosd/style.css",
+                "/usr/lib/systemd/user/nosarch-eyesight-reminder.service",
+                "/usr/lib/systemd/user/nosarch-eyesight-reminder.timer",
+                "/usr/lib/systemd/user/elephant.service",
+                "/usr/lib/systemd/user/swayosd.service",
+                "/usr/lib/systemd/user/swaync.service.d/10-nosarch.conf",
+                "/usr/lib/systemd/user/waybar.service.d/10-nosarch.conf",
+                f"{config}/uwsm/env",
+                f"{config}/uwsm/env-hyprland",
+                f"{config}/uwsm/env.d/10-fcitx",
+                f"{config}/uwsm/env.d/20-wayland",
+                f"{config}/walker/config.toml",
+                f"{config}/walker/themes/nosarch/layout.xml",
+                f"{config}/walker/themes/nosarch/style.css",
+                "/usr/share/nosarch/layered/waybar/config.jsonc",
+                f"{config}/xdg-desktop-portal/portals.conf",
+            )
+        )
+
+        # Config applied by the process that reads it
+        files.update(
+            self._dotfiles.files(
+                f"{config}/elephant/desktopapplications.toml",
+                f"{config}/elephant/menus.toml",
+                f"{config}/elephant/websearch.toml",
+                f"{config}/gtk-3.0/settings.ini",
+                f"{config}/gtk-4.0/settings.ini",
+                f"{hypr}/application-style.conf",
+                f"{hypr}/hyprlock.conf",
+                f"{hypr}/hyprqt6engine.conf",
+                f"{hypr}/hyprtoolkit.conf",
+                f"{config}/hyprland-preview-share-picker/config.yaml",
+                f"{config}/hyprland-preview-share-picker/style.css",
+                f"{config}/satty/config.toml",
+                f"{config}/xdg-terminals.list",
+                "/usr/share/nosarch/elephant/menus/capture.lua",
+                "/usr/share/nosarch/elephant/menus/help.lua",
+                "/usr/share/nosarch/elephant/menus/installing.lua",
+                "/usr/share/nosarch/elephant/menus/main.lua",
+                "/usr/share/nosarch/elephant/menus/packages.lua",
+                "/usr/share/nosarch/elephant/menus/power.lua",
+                "/usr/share/nosarch/elephant/menus/record.lua",
+                "/usr/share/nosarch/elephant/menus/restart.lua",
+                "/usr/share/nosarch/elephant/menus/security.lua",
+                "/usr/share/nosarch/elephant/menus/session.lua",
+                "/usr/share/nosarch/elephant/menus/settings.lua",
+                "/usr/share/nosarch/elephant/menus/share.lua",
+                "/usr/share/nosarch/elephant/menus/wellbeing.lua",
+                "/usr/share/nosarch/ghostty/theme",
+                # waybar's stylesheet reloads on its own, `reload_style_on_change` is set.
+                "/usr/share/nosarch/layered/waybar/style.css",
             )
         )
         files.update(
             {
-                f"/home/{self._username}/.local/share/applications/mimeapps.list": File(
+                f"{config}/mimeapps.list": File(
                     content=nosarch.definition.modules.desktop.mimeapps_list.render_mimeapps(
                         self._user_config.setups.dev
                     ),
-                    owner=f"{self._username}",
+                    owner="root",
                 )
             }
         )
 
+        files.update(
+            self._dotfiles.files(
+                "/usr/local/share/applications/nosarch-appimage-installer.desktop",
+                "/usr/share/nautilus-python/extensions/localsend-share.py",
+                "/usr/share/nautilus-python/extensions/open-in-terminal.py",
+            )
+        )
+
         # Hiding unneeded desktop entries
         files.update(
-            self._userhome_dotfiles.files(
-                "/.local/share/applications/fcitx5-configtool.desktop",
-                "/.local/share/applications/hyprmoncfg.desktop",
-                "/.local/share/applications/qv4l2.desktop",
-                "/.local/share/applications/qvidcap.desktop",
-                "/.local/share/applications/uuctl.desktop",
-                "/.local/share/applications/wiremix.desktop",
-                "/.local/share/applications/xgps.desktop",
-                "/.local/share/applications/xgpsspeed.desktop",
+            self._dotfiles.files(
+                "/usr/local/share/applications/fcitx5-configtool.desktop",
+                "/usr/local/share/applications/hyprmoncfg.desktop",
+                "/usr/local/share/applications/qv4l2.desktop",
+                "/usr/local/share/applications/qvidcap.desktop",
+                "/usr/local/share/applications/uuctl.desktop",
+                "/usr/local/share/applications/wiremix.desktop",
+                "/usr/local/share/applications/xgps.desktop",
+                "/usr/local/share/applications/xgpsspeed.desktop",
             )
         )
 
@@ -204,9 +216,11 @@ class DesktopModule(nosarch.engine.Module):
                 "/usr/local/bin/nosarch/nosarch-launch-app",
                 "/usr/local/bin/nosarch/nosarch-launch-tui",
                 "/usr/local/bin/nosarch/nosarch-launcher",
+                "/usr/local/bin/nosarch/nosarch-layered",
                 "/usr/local/bin/nosarch/nosarch-record",
                 "/usr/local/bin/nosarch/nosarch-restart",
                 "/usr/local/bin/nosarch/nosarch-share",
+                "/usr/local/bin/nosarch/nosarch-share-picker",
                 "/usr/local/bin/nosarch/nosarch-toggle",
                 "/usr/local/bin/nosarch/nosarch-wellbeing",
                 "/usr/local/bin/util/detect-screen-sharing.sh",
@@ -216,7 +230,7 @@ class DesktopModule(nosarch.engine.Module):
 
         # Conditional files
         ## Nvidia config
-        def get_nvidia_uwsm_user_config() -> str:
+        def get_nvidia_uwsm_config() -> str:
             # These variables send every GLX and VA-API client to the NVIDIA GPU. On a machine with another GPU
             # the integrated one drives the display, and the NVIDIA GPU is used for offload.
             if self._gpu_vendors - _NVIDIA_VENDORS:
@@ -227,70 +241,68 @@ class DesktopModule(nosarch.engine.Module):
 
         if self._gpu_vendors & _NVIDIA_VENDORS:
             files.update(self._dotfiles.files("/etc/mkinitcpio.conf.d/nvidia.conf", "/etc/modprobe.d/nvidia.conf"))
-            files.update(
-                {
-                    f"/home/{self._username}/.config/uwsm/env-nvidia": File(
-                        content=get_nvidia_uwsm_user_config(), owner=f"{self._username}"
-                    )
-                }
-            )
+            files.update({f"{config}/uwsm/env.d/30-nvidia": File(content=get_nvidia_uwsm_config(), owner="root")})
 
         return files
 
     @override
     def on_change(self, changes: nosarch.engine.Changes) -> None:
         home: str = f"/home/{self._username}"
+        config: str = nosarch.definition.shared.paths.CONFIG_DIR
+        hypr: str = nosarch.definition.shared.paths.HYPR_DIR
+        layered: str = "/usr/share/nosarch/layered"
 
-        if changes.files_changed_in_dirs(f"{home}/.config/systemd/user"):
+        if changes.files_changed_in_dirs("/usr/lib/systemd/user"):
+            nosarch.definition.shared.apply.reload_systemd()
             nosarch.definition.shared.apply.reload_user_systemd(self._username)
             nosarch.definition.shared.apply.try_restart_eyesight_timer(self._username)
 
         if changes.files_changed("/usr/share/glib-2.0/schemas/90-nosarch-localsearch.gschema.override"):
             nosarch.definition.shared.apply.rebuild_gsettings()
 
-        if changes.files_changed_in_dirs(f"{home}/.config/hypr"):
+        if changes.files_changed_in_dirs(hypr) or changes.files_changed(f"{home}/.config/hypr/xdph.conf"):
             nosarch.definition.shared.apply.reload_hyprland()
 
-        if changes.files_changed(f"{home}/.config/waybar/config.jsonc"):
+        if changes.files_changed(f"{layered}/waybar/config.jsonc"):
             nosarch.definition.shared.apply.reload_waybar()
 
-        if changes.files_changed(f"{home}/.config/swaync/config.json"):
+        if changes.files_changed(f"{config}/swaync/config.json"):
             nosarch.definition.shared.apply.reload_swaync_config()
 
-        if changes.files_changed(f"{home}/.config/swaync/style.css"):
+        if changes.files_changed(f"{layered}/swaync/style.css"):
             nosarch.definition.shared.apply.reload_swaync_style()
 
         # Both files are read once, when the portal starts.
-        if changes.files_changed(f"{home}/.config/hypr/xdph.conf", f"{home}/.config/xdg-desktop-portal/portals.conf"):
+        if changes.files_changed(f"{home}/.config/hypr/xdph.conf", f"{config}/xdg-desktop-portal/portals.conf"):
             nosarch.definition.shared.apply.restart_desktop_portal()
 
         # These have no reload command. Restart the user service.
-        if changes.files_changed(f"{home}/.config/hypr/hypridle.conf"):
+        if changes.files_changed(f"{hypr}/hypridle.conf"):
             nosarch.definition.shared.apply.restart_hypridle()
 
-        if changes.files_changed(f"{home}/.config/hypr/hyprpaper.conf"):
+        if changes.files_changed(f"{hypr}/hyprpaper.conf"):
             nosarch.definition.shared.apply.restart_hyprpaper()
 
-        if changes.files_changed(f"{home}/.config/hypr/hyprsunset.conf"):
+        if changes.files_changed(f"{hypr}/hyprsunset.conf"):
             nosarch.definition.shared.apply.restart_hyprsunset()
 
-        if changes.files_changed_in_dirs(f"{home}/.config/walker"):
+        if changes.files_changed_in_dirs(f"{config}/walker"):
             nosarch.definition.shared.apply.restart_walker()
 
-        if changes.files_changed_in_dirs(f"{home}/.config/swayosd"):
+        if changes.files_changed_in_dirs(f"{config}/swayosd", f"{layered}/swayosd"):
             nosarch.definition.shared.apply.restart_swayosd()
 
-        if changes.files_changed_in_dirs(f"{home}/.local/share/nautilus-python"):
+        if changes.files_changed_in_dirs("/usr/share/nautilus-python"):
             nosarch.definition.shared.apply.quit_nautilus()
 
         if changes.files_changed_in_dirs("/etc/mkinitcpio.conf.d"):
             nosarch.definition.shared.apply.rebuild_initramfs()
 
-        if changes.files_changed_in_dirs(f"{home}/.config/environment.d"):
+        if changes.files_changed_in_dirs("/usr/lib/environment.d"):
             # Read by `systemd-environment-d-generator` when the user manager starts.
             nosarch.definition.shared.apply.request_logout("environment.d variables")
 
-        if changes.files_changed_in_dirs(f"{home}/.config/uwsm"):
+        if changes.files_changed_in_dirs(f"{config}/uwsm"):
             # Sourced by the compositor at session start.
             nosarch.definition.shared.apply.request_logout("uwsm session environment")
 

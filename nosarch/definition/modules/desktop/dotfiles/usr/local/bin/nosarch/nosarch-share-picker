@@ -1,0 +1,37 @@
+#!/bin/sh
+# Managed by NosArch
+# nosarch:summary=Open the screen share picker
+
+# The picker only looks in ~/.config, so NosArch's config is passed to it when you have none.
+# xdg-desktop-portal-hyprland runs this (custom_picker_binary in xdph.conf), which takes one program and no arguments.
+
+set -eu
+
+show_help() {
+    cat <<EOF
+Usage:
+    nosarch-share-picker [arguments]
+
+Arguments are passed on to hyprland-preview-share-picker. Your config, if you have one:
+    ~/.config/hyprland-preview-share-picker/config.yaml
+
+Commands:
+    help                    Show this help message
+EOF
+}
+
+main() {
+    case "${1:-}" in
+        help|-h|--help)
+            show_help
+            ;;
+        *)
+            if [ ! -f "${HOME}/.config/hyprland-preview-share-picker/config.yaml" ]; then
+                set -- --config /usr/share/nosarch/xdg/hyprland-preview-share-picker/config.yaml "$@"
+            fi
+            exec hyprland-preview-share-picker "$@"
+            ;;
+    esac
+}
+
+main "$@"

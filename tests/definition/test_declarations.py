@@ -70,6 +70,27 @@ def test_every_dotfile_is_declared(build: Build) -> None:
     assert sorted(str(path.relative_to(MODULES)) for path in present - declared) == []
 
 
+def test_home_files_are_only_those_with_no_system_place(build: Build) -> None:
+    """NosArch's config goes outside the home folder, so the user's files there override it and are never overwritten.
+
+    Add a path here only for an app that reads nowhere else, or for a file that is the user's own data.
+    """
+    home: str = "/home/alice/"
+    found: set[str] = {target.removeprefix(home) for _, target, _, _ in _declared(build()) if target.startswith(home)}
+    found = {path for path in found if not path.startswith(".local/share/nosarch/current-theme/")}
+    assert sorted(found) == [
+        ".config/btop/btop.conf",  # btop has no system-wide config
+        ".config/ghostty/config",  # Nor has Ghostty. The user's config.ghostty is read after it
+        ".config/hypr/xdph.conf",  # The portal reads only this path
+        ".config/obsidian/user-flags.conf",
+        ".config/yay/config.json",
+        "Codespace/Language-Tooling/.npmrc",
+        "Codespace/Language-Tooling/.trackerignore",
+        "Codespace/Tries/.trackerignore",
+        "Templates/Textfile.txt",
+    ]
+
+
 def test_only_theming_declares_whole_directories(build: Build) -> None:
     """A directory declaration ships whatever is in the tree, editor backups included. Name files one by one."""
     assert [module.name for module in build().modules if module.directories()] == ["theming"]

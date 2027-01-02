@@ -15,3 +15,7 @@
 On Arch Linux, follow the [manual install](docs/user/manual-install.md) guide to install NosArch on top.
 
 Proper ISOs for installation will be released Soon&trade;.
+
+## Configure
+
+[Changing NosArch's config](docs/user/configuration.md) explains where your own settings go.
